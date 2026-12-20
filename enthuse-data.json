@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-20T11:06:35.199Z",
+  "updatedAt": "2026-12-20T11:06:53.468Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -50,7 +50,7 @@
     "4": "She has skipped most of the score test \n.",
     "9": "She was almost absent through out the session. Father picks up the calls but there hasn't been any communication with the student. I taught her in class 11 - then she was quite regular.",
     "10": "She is from St Joseph School. A sincere studios student but hasn't been able to do well in JEE. Did not study at Allen in class 11",
-    "12": "Very weak student. Main priority is that he sails through school board exams properly. His parents have been meeting quite a lot and are very positive towards allen. Not written pre board at Anant utsav School.",
+    "12": "Very weak student. Main priority is that he sails through school board exams properly. His parents have been meeting quite a lot and are very positive towards allen. Not written pre board at Anant utsav School. • Parent Spoken",
     "15": "Weak students. Often demotivated. strong desire to do well but i don't think she can do much in JEE. She can do very well in boards.",
     "16": "He keeps me very updated about his prep. sort of has his own plans and follows his own thinking. his father too is very favourable. ",
     "17": "Very promising from JEE point of view. can do well in advanced too.",
@@ -74,7 +74,12 @@
     "9": 1,
     "10": 1
   },
-  "lastContact": {},
+  "lastContact": {
+    "12": {
+      "type": "Parent Spoken",
+      "date": "2026-12-20"
+    }
+  },
   "nextFollowup": {},
   "waTemplate": "Hello {name}. Hope your preparation is going well.\n\nCould you please share these quick details for my information:\n1. School Board (CBSE / ISC / MP)\n2. Pre-board status (upcoming / ongoing / done)\n3. Practical start date (tentative if not out)\n\nFeel free to add a line on how prep is going.\n\nBest,\nPAC Sir"
 }
