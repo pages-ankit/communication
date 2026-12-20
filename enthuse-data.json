@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-20T14:23:24.121Z",
+  "updatedAt": "2026-12-20T14:24:36.075Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -28,6 +28,7 @@
   },
   "boardTypes": {
     "3": "MP",
+    "6": "MP",
     "11": "CBSE",
     "12": "CBSE",
     "15": "CBSE",
