@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-20T03:32:30.104Z",
+  "updatedAt": "2026-12-20T03:32:32.520Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -35,5 +35,5 @@
   "priority": {},
   "lastContact": {},
   "nextFollowup": {},
-  "waTemplate": "Hello . Hope your preparation is going well.\n\nPlease share these quick details so I can plan our sessions better:\n1. School Board (CBSE / ICSE / State)\n2. Pre-board status (upcoming / ongoing / done)\n3. Pre-board start date (tentative if not out)\n\nFeel free to add a line on how prep is going.\n\nBest,\nPAC Sir"
+  "waTemplate": "Hello {. Hope your preparation is going well.\n\nPlease share these quick details so I can plan our sessions better:\n1. School Board (CBSE / ICSE / State)\n2. Pre-board status (upcoming / ongoing / done)\n3. Pre-board start date (tentative if not out)\n\nFeel free to add a line on how prep is going.\n\nBest,\nPAC Sir"
 }
