@@ -1,0 +1,18 @@
+{
+  "app": "enthuse-exam-prep-directory",
+  "batch": "BITE-I6-M01",
+  "version": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "formNumbers": {},
+  "fatherNames": {},
+  "boardTypes": {},
+  "examPrep": {},
+  "notes": {},
+  "extraPhones": {},
+  "phoneRoles": {},
+  "noWa": {},
+  "priority": {},
+  "lastContact": {},
+  "nextFollowup": {},
+  "waTemplate": "Hello {name} ({batch}), this is PAC Sir. How is your preparation going for School Boards and JEE Main? Please share your recent mock score and any topic where you need help."
+}
