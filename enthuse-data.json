@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-20T12:08:10.554Z",
+  "updatedAt": "2026-12-20T12:09:23.220Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -83,7 +83,8 @@
     "17": "Very promising from JEE point of view. can do well in advanced too. Has written few score tests with marks above and below 100. ",
     "18": "Not written any SCORE test \n",
     "19": "can do very well in JEE Main. Skeptical kind of student. Has not written any SCORE test.",
-    "20": "Has written few score tests with marks less than 50."
+    "20": "Has written few score tests with marks less than 50.",
+    "21": "Has written few score test with very well less marks"
   },
   "extraPhones": {},
   "primaryPhones": {
