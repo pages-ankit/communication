@@ -307,7 +307,7 @@
       <textarea
         id="global-wa-template"
         rows="3"
-        placeholder="Write a custom message template... Placeholders: {name}, {father}, {fno}, {srn}, {batch}, {mentor}"
+        placeholder="Write a custom message template... Placeholders: {name}, {fno}, {srn}, {batch}, {mentor}"
         class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-xs sm:text-sm text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition"
       ></textarea>
       <p class="text-[11px] text-orange-200/65">
@@ -327,6 +327,9 @@
           Restore Backup
           <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
         </label>
+        <button id="btn-copy-bookmarklet" type="button" title="Copy Astra auto-paste bookmarklet code" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition active:scale-[0.98]">
+          Copy Astra Bookmarklet
+        </button>
       </div>
       <p class="text-[11px] text-orange-200/65">
         All notes, phone labels, and exam prep records are linked to each student's permanent <strong>SRN</strong>, so adding or updating Form Numbers later will never erase any saved progress.
@@ -417,6 +420,7 @@
 
     const ASTRA_REPORT_URL = "https://astra.allen.in/report-management/student-performance";
     const KEEP_LABEL_URL = "https://keep.google.com/#label/Enthuse%2520Mentee";
+    const BOOKMARKLET_CODE = `javascript:(async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!t)return window['al'+'ert']('Clipboard is empty. Copy a Form No. first.');const inp=document.querySelector('input[type="text"],input:not([type])');if(!inp)return window['al'+'ert']('Form No. input box not found on this page.');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,t);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{const btn=[...document.querySelectorAll('button')].find(b=>/search/i.test(b.textContent));if(btn)btn.click();},150);}catch(e){window['al'+'ert']('Allow clipboard permission or paste manually: '+e.message);}})();`;
 
     const WA_PRESETS = [
       {
@@ -427,7 +431,7 @@
       {
         id: "boards",
         label: "Boards Balance",
-        text: "Namaste {father} ji, this is PAC Sir (Mentor, {batch}) regarding {name}. Let's connect briefly today to check how {name} is balancing School Boards with JEE Main preparation."
+        text: "Namaste Parent, this is PAC Sir (Mentor, {batch}) regarding {name}. Let's connect briefly today to check how {name} is balancing School Boards with JEE Main preparation."
       },
       {
         id: "jm1",
@@ -455,7 +459,6 @@
     const STORAGE_PREFIX = "enthuse_mentees_26_27_";
     const KEYS = {
       formNumbers: STORAGE_PREFIX + "form_numbers_v1",
-      fatherNames: STORAGE_PREFIX + "father_names_v1",
       boardTypes: STORAGE_PREFIX + "board_types_v1",
       examPrep: STORAGE_PREFIX + "exam_prep_v1",
       notes: STORAGE_PREFIX + "notes_v1",
@@ -474,7 +477,6 @@
       search: "",
       filter: "ALL",
       formNumbers: {},    // { [srn]: "2460..." }
-      fatherNames: {},    // { [srn]: "..." }
       boardTypes: {},     // { [srn]: "CBSE" | "ICSE" | "MP" }
       examPrep: {},       // { [srn]: { boards: { status, score }, jm1: {...}, jm2: {...}, jadv: {...} } }
       notes: {},          // { [srn]: "..." }
@@ -528,7 +530,6 @@
       if (savedConfig) ghConfig = { ...ghConfig, ...savedConfig };
 
       state.formNumbers = safeGetJSON(KEYS.formNumbers, {});
-      state.fatherNames = safeGetJSON(KEYS.fatherNames, {});
       state.boardTypes = safeGetJSON(KEYS.boardTypes, {});
       state.examPrep = safeGetJSON(KEYS.examPrep, {});
       state.notes = safeGetJSON(KEYS.notes, {});
@@ -561,10 +562,6 @@
 
     function getFormNo(student) {
       return (state.formNumbers[student.key] || "").trim();
-    }
-
-    function getFatherName(student) {
-      return (state.fatherNames[student.key] || "").trim();
     }
 
     function getBoardType(student) {
@@ -662,10 +659,8 @@
     function formatWaMessage(template, student) {
       if (!template || !template.trim()) return "";
       const fno = getFormNo(student) || "Pending";
-      const father = getFatherName(student) || "Parent";
       return template
         .replace(/\{name\}/gi, student.name)
-        .replace(/\{father\}/gi, father)
         .replace(/\{fno\}/gi, fno)
         .replace(/\{srn\}/gi, String(student.srn))
         .replace(/\{batch\}/gi, student.batch)
@@ -758,7 +753,6 @@
     // ---------- Persistence & GitHub Sync ----------
     function persistAllLocal() {
       safeSetItem(KEYS.formNumbers, JSON.stringify(state.formNumbers));
-      safeSetItem(KEYS.fatherNames, JSON.stringify(state.fatherNames));
       safeSetItem(KEYS.boardTypes, JSON.stringify(state.boardTypes));
       safeSetItem(KEYS.examPrep, JSON.stringify(state.examPrep));
       safeSetItem(KEYS.notes, JSON.stringify(state.notes));
@@ -837,7 +831,6 @@
         version: 1,
         updatedAt: state.updatedAt,
         formNumbers: state.formNumbers,
-        fatherNames: state.fatherNames,
         boardTypes: state.boardTypes,
         examPrep: state.examPrep,
         notes: state.notes,
@@ -853,7 +846,6 @@
 
     function applyRemotePayload(parsed) {
       if (parsed.formNumbers && typeof parsed.formNumbers === "object") state.formNumbers = parsed.formNumbers;
-      if (parsed.fatherNames && typeof parsed.fatherNames === "object") state.fatherNames = parsed.fatherNames;
       if (parsed.boardTypes && typeof parsed.boardTypes === "object") state.boardTypes = parsed.boardTypes;
       if (parsed.examPrep && typeof parsed.examPrep === "object") state.examPrep = parsed.examPrep;
       if (parsed.notes && typeof parsed.notes === "object") state.notes = parsed.notes;
@@ -1102,7 +1094,6 @@
       const q = state.search.trim().toLowerCase();
       const filtered = STUDENTS.filter((s) => {
         const fno = getFormNo(s);
-        const father = getFatherName(s);
         const noteVal = (state.notes[s.key] || "").trim();
         const extras = state.extraPhones[s.key] || [];
         const hasNoWa = getStudentAllNumbers(s).some((item) => !!state.noWa[`${s.key}_${item.number}`]);
@@ -1143,7 +1134,6 @@
           s.name.toLowerCase().includes(q) ||
           String(s.srn) === q ||
           `#${String(s.srn).padStart(2, "0")}`.includes(q) ||
-          father.toLowerCase().includes(q) ||
           fno.toLowerCase().includes(q) ||
           s.m1.includes(q) ||
           (s.m2 !== "0" && s.m2.includes(q)) ||
@@ -1394,7 +1384,6 @@
       grid.innerHTML = visible.map((s) => {
         const snoStr = String(s.srn).padStart(2, "0");
         const fno = getFormNo(s);
-        const father = getFatherName(s);
         const noteText = state.notes[s.key] || "";
         const hasNote = noteText.trim().length > 0;
         const prio = getStudentPriority(s);
@@ -1539,7 +1528,6 @@
                   </div>
                   <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-orange-200/65 flex-wrap">
                     ${fno ? `<span class="font-mono text-orange-200/85">Fno: ${escapeHTML(fno)}</span>` : `<span class="text-amber-300/80">Fno: Not added</span>`}
-                    ${father ? `<span class="text-red-300/40">&middot;</span><span class="truncate">Father: ${escapeHTML(father)}</span>` : ""}
                   </div>
                 </div>
               </div>
@@ -1604,19 +1592,18 @@
                     >
                       Copy
                     </button>
+                    <a
+                      href="${ASTRA_REPORT_URL}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-astra-key="${s.key}"
+                      title="${fno ? `Copy Fno ${escapeHTML(fno)} & open Astra Report` : "Add Form Number first, then open Astra Report"}"
+                      class="min-h-[30px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-orange-400/15 hover:bg-orange-400/25 text-orange-200 border border-orange-400/45 text-[11px] font-bold transition shrink-0"
+                    >
+                      <span>Astra &#8599;</span>
+                    </a>
                   </div>
 
-                  <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2 flex items-center gap-2">
-                    <label for="father-input-${s.key}" class="text-[11px] font-bold text-orange-200/65 shrink-0">Father:</label>
-                    <input
-                      id="father-input-${s.key}"
-                      type="text"
-                      value="${escapeHTML(father)}"
-                      data-father-input-key="${s.key}"
-                      placeholder="Optional father / guardian name..."
-                      class="min-w-0 flex-1 bg-transparent text-xs sm:text-sm text-orange-50 placeholder-orange-200/40 focus:outline-none"
-                    />
-                  </div>
                 </div>
 
                 <!-- Quick Action Buttons -->
@@ -1628,13 +1615,16 @@
                   >
                     <span class="truncate">Copy Info</span>
                   </button>
-                  <button
-                    type="button"
+                  <a
+                    href="${ASTRA_REPORT_URL}"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     data-astra-key="${s.key}"
+                    title="${fno ? `Copy Fno ${escapeHTML(fno)} & open Astra Performance Report` : "Open Astra Performance Report (add Form No. first to auto-copy)"}"
                     class="min-h-[40px] px-2 py-1.5 rounded-xl bg-orange-400/15 hover:bg-orange-400/25 border border-orange-400/45 text-orange-100 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.99]"
                   >
-                    <span class="truncate">Astra</span>
-                  </button>
+                    <span class="truncate">Astra Report &#8599;</span>
+                  </a>
                   <button
                     type="button"
                     data-keep-key="${s.key}"
@@ -1750,7 +1740,7 @@
         return;
       }
       const headers = [
-        "SRN", "Form Number", "Student Name", "Father Name", "Batch", "Mentor",
+        "SRN", "Form Number", "Student Name", "Batch", "Mentor",
         "Priority", "Last Contact", "Next Follow-up",
         "Board", "Boards Status", "Boards Score/Target",
         "JEE Main R1 Status", "JEE Main R1 Score/Target",
@@ -1776,7 +1766,6 @@
           s.srn,
           csvCell(getFormNo(s)),
           csvCell(s.name),
-          csvCell(getFatherName(s)),
           csvCell(s.batch),
           csvCell(s.mentor),
           prio ? `P${prio}` : "",
@@ -1821,7 +1810,6 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed.formNumbers && typeof parsed.formNumbers === "object") state.formNumbers = { ...state.formNumbers, ...parsed.formNumbers };
-          if (parsed.fatherNames && typeof parsed.fatherNames === "object") state.fatherNames = { ...state.fatherNames, ...parsed.fatherNames };
           if (parsed.boardTypes && typeof parsed.boardTypes === "object") state.boardTypes = { ...state.boardTypes, ...parsed.boardTypes };
           if (parsed.examPrep && typeof parsed.examPrep === "object") state.examPrep = { ...state.examPrep, ...parsed.examPrep };
           if (parsed.notes && typeof parsed.notes === "object") state.notes = { ...state.notes, ...parsed.notes };
@@ -1982,6 +1970,12 @@
       document.getElementById("toggle-wa-panel").addEventListener("click", () => togglePanel("wa-panel"));
       document.getElementById("toggle-backup-panel").addEventListener("click", () => togglePanel("backup-panel"));
       document.getElementById("btn-backup-json").addEventListener("click", downloadJsonBackup);
+      const copyBookmarkletBtn = document.getElementById("btn-copy-bookmarklet");
+      if (copyBookmarkletBtn) {
+        copyBookmarkletBtn.addEventListener("click", () => {
+          copyTextToClipboard(BOOKMARKLET_CODE, "Copied Astra Bookmarklet! Save it as a browser bookmark URL");
+        });
+      }
       document.getElementById("input-restore-json").addEventListener("change", (e) => {
         restoreJsonBackup(e.target.files[0]);
         e.target.value = "";
@@ -2103,13 +2097,11 @@
           const student = STUDENTS.find((s) => s.key === copyDetailsBtn.dataset.copyDetailsKey);
           if (!student) return;
           const fno = getFormNo(student);
-          const father = getFatherName(student);
           const lines = [
             `*Enthuse Mentee Details*`,
             `Name: *${student.name}* (SRN #${student.srn})`,
             `Batch: ${student.batch}`,
             fno ? `Form No.: *${fno}*` : `Form No.: Not added`,
-            father ? `Father: ${father}` : "",
             `--- Exam Prep ---`,
             ...EXAM_STAGES.map((st) => {
               const en = getExamEntry(student, st.id);
@@ -2131,9 +2123,8 @@
           const student = STUDENTS.find((s) => s.key === astraBtn.dataset.astraKey);
           if (!student) return;
           const fno = getFormNo(student);
-          if (fno) copyTextToClipboard(fno, `Copied Fno ${fno} — Opening Astra Report`);
+          if (fno) copyTextToClipboard(fno, `Copied Fno ${fno} (${student.name}) — Opening Astra Report`);
           else showToast("Form No. not added yet — Opening Astra Report");
-          window.open(ASTRA_REPORT_URL, "_blank", "noopener,noreferrer");
           return;
         }
 
@@ -2142,12 +2133,10 @@
           const student = STUDENTS.find((s) => s.key === keepBtn.dataset.keepKey);
           if (!student) return;
           const fno = getFormNo(student);
-          const father = getFatherName(student);
           const note = (state.notes[student.key] || "").trim();
           const payload = [
             `${student.name} (SRN #${student.srn}${fno ? `, Fno: ${fno}` : ""}) - ${student.batch}`,
             `Label: Enthuse Mentee | Mentor: ${student.mentor}`,
-            father ? `Father: ${father}` : "",
             `Exam Prep:`,
             ...EXAM_STAGES.map((st) => {
               const en = getExamEntry(student, st.id);
@@ -2379,15 +2368,6 @@
           return;
         }
 
-        const fatherInp = e.target.closest("[data-father-input-key]");
-        if (fatherInp) {
-          const key = fatherInp.dataset.fatherInputKey;
-          const val = fatherInp.value.trim();
-          if (val) state.fatherNames[key] = val;
-          else delete state.fatherNames[key];
-          touchAndPersist(KEYS.fatherNames, state.fatherNames);
-          return;
-        }
 
         const scoreInp = e.target.closest("[data-exam-score-key]");
         if (scoreInp) {
