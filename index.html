@@ -469,6 +469,7 @@
       examPrep: STORAGE_PREFIX + "exam_prep_v1",
       notes: STORAGE_PREFIX + "notes_v1",
       extraPhones: STORAGE_PREFIX + "extra_phones_v1",
+      primaryPhones: STORAGE_PREFIX + "primary_phones_v1",
       phoneRoles: STORAGE_PREFIX + "phone_roles_v1",
       noWa: STORAGE_PREFIX + "no_wa_v1",
       waTemplate: STORAGE_PREFIX + "wa_template_v1",
@@ -487,6 +488,7 @@
       examPrep: {},       // { [srn]: { boards: { status, score }, jm1: {...}, jm2: {...}, jadv: {...} } }
       notes: {},          // { [srn]: "..." }
       extraPhones: {},    // { [srn]: ["98..."] }
+      primaryPhones: {},  // { [srn]: "98..." }
       phoneRoles: {},     // { [`${srn}_${label}`]: "Father" }
       noWa: {},           // { [`${srn}_${phone}`]: true }
       priority: {},       // { [srn]: 1|2|3 }
@@ -540,6 +542,7 @@
       state.examPrep = safeGetJSON(KEYS.examPrep, {});
       state.notes = safeGetJSON(KEYS.notes, {});
       state.extraPhones = safeGetJSON(KEYS.extraPhones, {});
+      state.primaryPhones = safeGetJSON(KEYS.primaryPhones, {});
       state.phoneRoles = safeGetJSON(KEYS.phoneRoles, {});
       state.noWa = safeGetJSON(KEYS.noWa, {});
       state.priority = safeGetJSON(KEYS.priority, {});
@@ -697,6 +700,14 @@
         seen.add(clean);
         unique.push({ ...item, number: clean });
       }
+      const chosen = String(state.primaryPhones[s.key] || "").trim();
+      if (chosen) {
+        const idx = unique.findIndex((item) => item.number === chosen);
+        if (idx > 0) {
+          const [picked] = unique.splice(idx, 1);
+          unique.unshift(picked);
+        }
+      }
       return unique;
     }
 
@@ -763,6 +774,7 @@
       safeSetItem(KEYS.examPrep, JSON.stringify(state.examPrep));
       safeSetItem(KEYS.notes, JSON.stringify(state.notes));
       safeSetItem(KEYS.extraPhones, JSON.stringify(state.extraPhones));
+      safeSetItem(KEYS.primaryPhones, JSON.stringify(state.primaryPhones));
       safeSetItem(KEYS.phoneRoles, JSON.stringify(state.phoneRoles));
       safeSetItem(KEYS.noWa, JSON.stringify(state.noWa));
       safeSetItem(KEYS.priority, JSON.stringify(state.priority));
@@ -841,6 +853,7 @@
         examPrep: state.examPrep,
         notes: state.notes,
         extraPhones: state.extraPhones,
+        primaryPhones: state.primaryPhones,
         phoneRoles: state.phoneRoles,
         noWa: state.noWa,
         priority: state.priority,
@@ -856,6 +869,7 @@
       if (parsed.examPrep && typeof parsed.examPrep === "object") state.examPrep = parsed.examPrep;
       if (parsed.notes && typeof parsed.notes === "object") state.notes = parsed.notes;
       if (parsed.extraPhones && typeof parsed.extraPhones === "object") state.extraPhones = parsed.extraPhones;
+      if (parsed.primaryPhones && typeof parsed.primaryPhones === "object") state.primaryPhones = parsed.primaryPhones;
       if (parsed.phoneRoles && typeof parsed.phoneRoles === "object") state.phoneRoles = parsed.phoneRoles;
       if (parsed.noWa && typeof parsed.noWa === "object") state.noWa = parsed.noWa;
       if (parsed.priority && typeof parsed.priority === "object") state.priority = parsed.priority;
@@ -1225,7 +1239,7 @@
       return parts.join(`<span class="text-red-300/40"> &middot; </span>`);
     }
 
-    function renderPhoneRow(student, item) {
+    function renderPhoneRow(student, item, isPrimary = false) {
       const waMsg = formatWaMessage(state.waTemplate, student);
       const waHref = buildWaUrl(item.number, waMsg);
       const roleKey = `${student.key}_${item.label}`;
@@ -1292,7 +1306,7 @@
       `;
 
       return `
-        <div class="bg-[#140b09] border ${isEditingRole ? "border-[#fb923c]/45" : isNoWa ? "border-red-500/40" : "border-[#432119]"} rounded-xl px-2.5 py-1.5 transition-colors">
+        <div class="bg-[#140b09] border ${isEditingRole ? "border-[#fb923c]/45" : isNoWa ? "border-red-500/40" : isPrimary ? "border-orange-400/45" : "border-[#432119]"} rounded-xl px-2.5 py-1.5 transition-colors">
           <div class="flex items-center justify-between gap-1.5 flex-wrap sm:flex-nowrap">
             <div class="flex items-center gap-1.5 min-w-0">
               <button
@@ -1314,6 +1328,21 @@
             </div>
 
             <div class="flex items-center gap-1 shrink-0 ml-auto">
+              ${isPrimary ? `
+                <span class="min-h-[30px] px-2 inline-flex items-center justify-center rounded-lg bg-orange-400/20 text-orange-300 border border-orange-400/45 text-[10px] font-extrabold select-none" title="Current primary number used for Call & WA on the collapsed card">
+                  Primary
+                </span>
+              ` : `
+                <button
+                  type="button"
+                  data-set-primary-key="${student.key}"
+                  data-set-primary-phone="${escapeHTML(item.number)}"
+                  title="Make ${escapeHTML(item.number)} the primary number for Call & WA"
+                  class="min-h-[30px] px-2 inline-flex items-center justify-center rounded-lg bg-[#2a1712] hover:bg-orange-400/20 text-orange-200/75 hover:text-orange-200 border border-[#5a2b20] hover:border-orange-400/45 text-[10px] font-bold transition active:scale-95"
+                >
+                  Make Primary
+                </button>
+              `}
               <button
                 type="button"
                 data-copy-phone="${escapeHTML(item.number)}"
@@ -1656,7 +1685,7 @@
                     </button>
                   </div>
 
-                  ${phones.map((item) => renderPhoneRow(s, item)).join("")}
+                  ${phones.map((item, idx) => renderPhoneRow(s, item, idx === 0)).join("")}
 
                   ${isAdding ? `
                     <div class="flex items-center gap-2 pt-1.5">
@@ -1820,6 +1849,7 @@
           if (parsed.examPrep && typeof parsed.examPrep === "object") state.examPrep = { ...state.examPrep, ...parsed.examPrep };
           if (parsed.notes && typeof parsed.notes === "object") state.notes = { ...state.notes, ...parsed.notes };
           if (parsed.extraPhones && typeof parsed.extraPhones === "object") state.extraPhones = { ...state.extraPhones, ...parsed.extraPhones };
+          if (parsed.primaryPhones && typeof parsed.primaryPhones === "object") state.primaryPhones = { ...state.primaryPhones, ...parsed.primaryPhones };
           if (parsed.phoneRoles && typeof parsed.phoneRoles === "object") state.phoneRoles = { ...state.phoneRoles, ...parsed.phoneRoles };
           if (parsed.noWa && typeof parsed.noWa === "object") state.noWa = { ...state.noWa, ...parsed.noWa };
           if (parsed.priority && typeof parsed.priority === "object") state.priority = { ...state.priority, ...parsed.priority };
@@ -2198,6 +2228,19 @@
           return;
         }
 
+        const setPrimaryBtn = e.target.closest("[data-set-primary-key]");
+        if (setPrimaryBtn) {
+          const key = setPrimaryBtn.dataset.setPrimaryKey;
+          const phone = setPrimaryBtn.dataset.setPrimaryPhone;
+          const student = STUDENTS.find((s) => s.key === key);
+          if (!student) return;
+          state.primaryPhones[key] = phone;
+          touchAndPersist(KEYS.primaryPhones, state.primaryPhones);
+          showToast(`Set ${phone} as primary for ${student.name}`);
+          renderCards();
+          return;
+        }
+
         const copyPhoneBtn = e.target.closest("[data-copy-phone]");
         if (copyPhoneBtn) {
           copyTextToClipboard(copyPhoneBtn.dataset.copyPhone, `Copied ${copyPhoneBtn.dataset.copyPhone}`);
@@ -2262,6 +2305,10 @@
           const num = removePhoneBtn.dataset.removePhoneNum;
           state.extraPhones[key] = (state.extraPhones[key] || []).filter((p) => p !== num);
           delete state.noWa[`${key}_${num}`];
+          if (state.primaryPhones[key] === num) {
+            delete state.primaryPhones[key];
+            touchAndPersist(KEYS.primaryPhones, state.primaryPhones);
+          }
           touchAndPersist(KEYS.extraPhones, state.extraPhones);
           touchAndPersist(KEYS.noWa, state.noWa);
           showToast(`Removed ${num}`);
