@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-21T02:50:14.716Z",
+  "updatedAt": "2026-12-21T02:50:18.871Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -209,12 +209,6 @@
       }
     },
     "12": {
-      "earlier": {
-        "at": "2026-12-20",
-        "who": "Parent",
-        "outcome": "Spoke",
-        "note": "Earlier record"
-      },
       "mxwog6i1h9at": {
         "at": "2026-12-20T16:19",
         "who": "Mother",
