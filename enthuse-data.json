@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-21T02:06:54.277Z",
+  "updatedAt": "2026-12-21T02:07:25.121Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -150,12 +150,6 @@
   "nextFollowup": {},
   "callHistory": {
     "16": {
-      "earlier": {
-        "at": "2026-12-20",
-        "who": "",
-        "outcome": "WhatsApp sent",
-        "note": "Earlier record"
-      },
       "mxwmwhffs361": {
         "at": "2026-12-20T17:00",
         "who": "Father",
