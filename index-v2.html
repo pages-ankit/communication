@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Class 11 JEE Process Tracker — 44 Students (PAC Sir)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            slatebg: '#0f172a',
+            surface: '#1e293b',
+            surfaceAlt: '#0b1120',
+            accent: '#38bdf8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media screen and (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased selection:bg-sky-400/25 selection:text-sky-200 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+  <!-- Add Student Modal -->
+  <div id="student-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="w-full sm:max-w-md bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-700/80 flex items-center justify-between gap-3">
+        <h3 class="text-sm sm:text-base font-extrabold text-sky-300">Add Student</h3>
+        <button id="student-modal-close" type="button" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Student Name</label>
+            <input id="stu-name" type="text" placeholder="e.g. Aarav Sharma" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Form No. (optional)</label>
+            <input id="stu-fno" type="text" placeholder="e.g. 2460123456" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Batch</label>
+            <input id="stu-batch" type="text" placeholder="e.g. BITN-I6-M01" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Mobile (10-digit)</label>
+            <input id="stu-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="student-modal-cancel" type="button" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[#0b1120] text-slate-300 border border-slate-700">Cancel</button>
+          <button id="student-modal-save" type="button" class="min-h-[42px] px-5 rounded-xl text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-[#0f172a]">Save Student</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Tap Micro-Goal Modal -->
+  <div id="goal-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="w-full sm:max-w-md bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-700/80 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="goal-modal-title" class="text-sm sm:text-base font-extrabold text-sky-300 truncate">New Micro-Goal</h3>
+          <p id="goal-modal-sub" class="text-xs text-slate-400 truncate"></p>
+        </div>
+        <button id="goal-modal-close" type="button" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-1.5" id="goal-type-tabs">
+          <button type="button" data-gtype="paper_analysis" class="min-h-[36px] rounded-xl text-[11px] font-bold border transition">Paper Analysis</button>
+          <button type="button" data-gtype="bundle" class="min-h-[36px] rounded-xl text-[11px] font-bold border transition">Question Bundle</button>
+          <button type="button" data-gtype="revision" class="min-h-[36px] rounded-xl text-[11px] font-bold border transition">Revision / Notes</button>
+          <button type="button" data-gtype="custom" class="min-h-[36px] rounded-xl text-[11px] font-bold border transition">Custom Goal</button>
+        </div>
+
+        <div id="goal-chapter-wrap" class="hidden">
+          <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Chapter</label>
+          <select id="goal-chapter" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"></select>
+        </div>
+
+        <div id="goal-source-wrap" class="hidden">
+          <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Source</label>
+          <select id="goal-source" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400">
+            <option value="Module">Module</option>
+            <option value="RACE">RACE</option>
+            <option value="HCV">HCV</option>
+            <option value="Cengage">Cengage</option>
+            <option value="SBT">SBT</option>
+            <option value="PYQs">PYQs</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="goal-title-label" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Goal Title / Details</label>
+          <input id="goal-title" type="text" placeholder="e.g. Minor Test 3" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Deadline</label>
+          <input id="goal-deadline" type="date" style="color-scheme:dark" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="goal-modal-cancel" type="button" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[#0b1120] text-slate-300 border border-slate-700">Cancel</button>
+          <button id="goal-modal-save" type="button" class="min-h-[42px] px-5 rounded-xl text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-[#0f172a]">Create Goal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Nudge Modal -->
+  <div id="wa-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="w-full sm:max-w-lg bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-slate-700/80 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-extrabold text-sky-300 truncate">WhatsApp Nudge</h3>
+          <p id="wa-modal-subtitle" class="text-xs text-slate-400 truncate"></p>
+        </div>
+        <button id="wa-modal-close" type="button" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <textarea id="wa-modal-text" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button id="wa-modal-copy" type="button" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[#0b1120] text-sky-300 border border-slate-700">Copy Message</button>
+          <a id="wa-modal-send" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="min-h-[42px] inline-flex items-center px-5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-[#052e16]">Send on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Auto-Sync Settings Modal -->
+  <div id="gh-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="w-full sm:max-w-lg bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-4 py-3.5 border-b border-slate-700/80 flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-extrabold text-sky-300 truncate">GitHub Auto-Sync</h3>
+          <p id="gh-modal-status-line" class="text-xs text-slate-400 truncate">Sync changes across phone &amp; computer</p>
+        </div>
+        <button id="gh-modal-close" type="button" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">GitHub Username</label>
+            <input id="gh-owner" type="text" placeholder="e.g. pages-ankit" autocomplete="off" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Repository Name</label>
+            <input id="gh-repo" type="text" placeholder="e.g. c11-process-tracker" autocomplete="off" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Branch</label>
+            <input id="gh-branch" type="text" value="main" autocomplete="off" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Data File Path</label>
+            <input id="gh-path" type="text" value="process-data.json" autocomplete="off" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Fine-Grained PAT</label>
+          <div class="relative">
+            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full min-h-[42px] pl-3 pr-16 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
+            <button id="gh-toggle-token" type="button" class="absolute inset-y-0 right-1.5 my-1 px-2.5 rounded-lg text-[11px] font-semibold text-slate-300 bg-[#1e293b]">Show</button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">Stored only in this browser. Requires Contents: Read &amp; write. Creates <code class="text-sky-300">process-data.json</code> automatically.</p>
+        </div>
+        <div id="gh-last-sync-box" class="hidden px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-[11px] text-slate-300"></div>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="col-span-2 sm:col-span-1 flex gap-2">
+            <button id="gh-btn-pull" type="button" class="flex-1 sm:flex-none min-h-[42px] px-3.5 rounded-xl text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35">Pull Now</button>
+            <button id="gh-btn-push" type="button" class="flex-1 sm:flex-none min-h-[42px] px-3.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Push Now</button>
+          </div>
+          <div class="col-span-2 sm:col-span-1 flex justify-end gap-2">
+            <button id="gh-btn-disconnect" type="button" class="min-h-[42px] px-3 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/35">Disconnect</button>
+            <button id="gh-btn-save" type="button" class="min-h-[42px] px-4 rounded-xl text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-[#0f172a]">Save &amp; Sync</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <div class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 pt-2.5 pb-2 space-y-2">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Mentor: PAC Sir</span>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40">Class 11 JEE · 25 Chapters</span>
+      <span id="showing-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#1e293b] text-sky-300 border border-sky-400/30">Showing 44 of 44</span>
+    </div>
+
+    <h1 class="text-sm sm:text-xl font-extrabold tracking-tight text-sky-300 truncate">Class 11 Process &amp; Micro-Goal Tracker</h1>
+
+    <!-- Summary Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <div class="bg-[#1e293b] border border-slate-700/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Students</span>
+        <span id="stat-students" class="text-[12px] font-extrabold text-sky-300">44</span>
+      </div>
+      <div class="bg-[#1e293b] border border-rose-500/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+        <span class="text-[10px] font-semibold text-rose-300 uppercase tracking-wider">Overdue</span>
+        <span id="stat-overdue" class="text-[12px] font-extrabold text-rose-300">0</span>
+      </div>
+      <div class="bg-[#1e293b] border border-amber-500/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+        <span class="text-[10px] font-semibold text-amber-300 uppercase tracking-wider">Due ≤ 2d</span>
+        <span id="stat-duesoon" class="text-[12px] font-extrabold text-amber-300">0</span>
+      </div>
+      <div class="bg-[#1e293b] border border-emerald-500/40 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+        <span class="text-[10px] font-semibold text-emerald-300 uppercase tracking-wider">Goals Done</span>
+        <span id="stat-done" class="text-[12px] font-extrabold text-emerald-300">0</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button id="btn-add-student" type="button" class="min-h-[34px] inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11px] font-extrabold bg-sky-400 hover:bg-sky-300 text-[#0f172a] transition">+ Add Student</button>
+      <button id="btn-gh-sync" type="button" class="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#1e293b] hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        <span id="gh-sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="gh-sync-label">GitHub Sync</span>
+      </button>
+      <button id="btn-undo" type="button" disabled class="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-[#1e293b] text-sky-300 border border-slate-700 disabled:opacity-40">&#8630; Undo</button>
+      <button id="toggle-backup-panel" type="button" class="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-[#1e293b] text-amber-200 border border-slate-700">Backup / Sync</button>
+    </div>
+
+    <div id="backup-panel" class="hidden bg-[#1e293b] border border-slate-700 rounded-2xl p-3 space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="version-select" class="min-h-[34px] flex-1 min-w-[180px] px-2 rounded-lg bg-[#0b1120] border border-slate-700 text-[11px] text-slate-100"></select>
+        <button id="btn-restore-version" type="button" class="min-h-[34px] px-3 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35">Restore version</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-backup-json" type="button" class="min-h-[34px] px-3 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Backup Data (JSON)</button>
+        <label class="min-h-[34px] inline-flex items-center px-3 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35 cursor-pointer">
+          Restore JSON
+          <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Search + Filter Chips -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 space-y-2">
+      <div class="relative">
+        <input id="search-input" type="text" placeholder="Search name, Form No., batch, father, phone, active goal..." class="w-full min-h-[40px] pl-3.5 pr-9 bg-[#0b1120] border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+        <button id="clear-search-btn" type="button" class="hidden absolute inset-y-0 right-0 w-9 flex items-center justify-center text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div id="filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+    </div>
+  </header>
+
+  <!-- Main Student Cards -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3">
+    <div id="cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
+    <div id="empty-state" class="hidden bg-[#1e293b] border border-slate-700 rounded-2xl p-8 text-center space-y-2">
+      <h2 class="text-base font-bold text-sky-300">No students match this view</h2>
+      <p class="text-xs text-slate-400">Add a student or clear your search/filter.</p>
+      <button id="empty-add-btn" type="button" class="mt-2 min-h-[40px] px-4 rounded-xl text-xs font-extrabold bg-sky-400 text-[#0f172a]">+ Add Student</button>
+    </div>
+  </main>
+
+  <script>
+    const ASTRA_REPORT_URL = "https://astra.allen.in/report-management/student-performance";
+
+    const RAW_NURTURE_STUDENTS = [
+      { sno: 1, fno: "2460334514", name: "DIVYANSHU SINGH", father: "DILIP KUMAR RAI", batch: "BITN-I6-E01", m1: "7505022598", m2: "6296228453", m3: "7505022598" },
+      { sno: 2, fno: "2460277107", name: "PALAK KHATARKAR", father: "PRAMOD KHATARKAR", batch: "BITN-I6-E01", m1: "7697421291", m2: "8085376352", m3: "7697421291" },
+      { sno: 3, fno: "2460503549", name: "NAMIT SHIVAPORI", father: "AMITAB SHAVAPORI", batch: "BITN-I6-E01", m1: "7869695117", m2: "9893760345", m3: "9893760345" },
+      { sno: 4, fno: "2460154863", name: "ARNAV MISHRA", father: "RITESH MISHRA", batch: "BITN-I6-E01", m1: "7999370847", m2: "8989646360", m3: "9425043140" },
+      { sno: 5, fno: "2460400978", name: "AYUSHMAN SINGH", father: "DEEPAK KUMAR", batch: "BITN-I6-E01", m1: "8120857066", m2: "9926794374", m3: "8839384826" },
+      { sno: 6, fno: "2460535578", name: "AASTHA SAHU", father: "DINESH KUMAR SAHU", batch: "BITN-I6-E01", m1: "8236047501", m2: "0", m3: "9826600839" },
+      { sno: 7, fno: "2460917533", name: "AMAN RAIKWAR", father: "VIRENDRA RAIKWAR", batch: "BITN-I6-E01", m1: "8839180069", m2: "8085458121", m3: "8085458121" },
+      { sno: 8, fno: "2460052636", name: "MOHD AAMIR AFTAB", father: "AFTAB ALAM", batch: "BITN-I6-E01", m1: "8962677106", m2: "9630422110", m3: "7415896304" },
+      { sno: 9, fno: "2460351504", name: "SOHAM BELAWAT", father: "KUDEEP BELAWAT", batch: "BITN-I6-E01", m1: "9406921590", m2: "0", m3: "9406921590" },
+      { sno: 10, fno: "2460156586", name: "AAGYA SHANKHWAR", father: "ARVIND KUMAR", batch: "BITN-I6-E01", m1: "9425009812", m2: "9425365768", m3: "9425009812" },
+      { sno: 11, fno: "2460202774", name: "TANVEER SHAFI", father: "ABDUL KAYYUM SHAFI", batch: "BITN-I6-E01", m1: "9425637850", m2: "8989848989", m3: "8989848989" },
+      { sno: 12, fno: "2460156690", name: "NAVYA", father: "DHARMENDRA SINGH CHAUHAN", batch: "BITN-I6-E01", m1: "9568487907", m2: "8528697842", m3: "9568487907" },
+      { sno: 13, fno: "2460180073", name: "DHRUVA MALANI", father: "JAYESH KUMAR MALANI", batch: "BITN-I6-E01", m1: "9575981000", m2: "0", m3: "9575981000" },
+      { sno: 14, fno: "2460205364", name: "SURYANSH SINGH THAKUR", father: "SUSHIL THAKUR", batch: "BITN-I6-E01", m1: "9623267200", m2: "9623277200", m3: "9623277200" },
+      { sno: 15, fno: "2460202510", name: "IBRAHIM SHAIKH", father: "AIJAZ AHMED SHAIKH", batch: "BITN-I6-E01", m1: "9819814644", m2: "9920549207", m3: "6265039113" },
+      { sno: 16, fno: "2460145602", name: "KANISHK RISHISHWAR", father: "BRIJENDRA RISHISHWAR", batch: "BITN-I6-E01", m1: "9926124247", m2: "9826224247", m3: "9926124247" },
+      { sno: 17, fno: "2460213661", name: "ADARSH KHAKRE", father: "SUBASH KHAKRE", batch: "BITN-I6-E01", m1: "9990180521", m2: "9284653696", m3: "9990180521" },
+      { sno: 18, fno: "2460670906", name: "NEEL UTTAMCHANDANI", father: "DEEPAK UTTAMCHANDANI", batch: "BITN-I6-M01", m1: "9893406876", m2: "8602006876", m3: "7415116876" },
+      { sno: 19, fno: "2460201362", name: "AARJAV JAIN", father: "PRADEEP JAIN", batch: "BITN-I6-M01", m1: "8319035332", m2: "9893606305", m3: "8319035332" },
+      { sno: 20, fno: "2460353788", name: "RISHANN SHARMA", father: "RISHI SHARMA", batch: "BITN-I6-M01", m1: "7354608186", m2: "7049661648", m3: "7354608186" },
+      { sno: 21, fno: "2460274446", name: "AKSHAT JAIN", father: "NITESH JAIN", batch: "BITN-I6-M01", m1: "7869003282", m2: "9413102311", m3: "9131179662" },
+      { sno: 22, fno: "2460377591", name: "KRISHNA CHADAR", father: "", batch: "BITN-I6-M01", m1: "7999844573", m2: "7999844573", m3: "7999844573" },
+      { sno: 23, fno: "2460497131", name: "UNNATI BILWE", father: "RAMDAS SAKHARAM BILWE", batch: "BITN-I6-M01", m1: "8275733047", m2: "9404690325", m3: "9111444626" },
+      { sno: 24, fno: "2460571447", name: "PRATEEK PATEL", father: "NARENDRA PATEL", batch: "BITN-I6-M01", m1: "8287686785", m2: "8109658264", m3: "8287686785" },
+      { sno: 25, fno: "2460186956", name: "AKSHAT SINGH", father: "RAJESH SINGH", batch: "BITN-I6-M01", m1: "8318069062", m2: "8840533882", m3: "8840533882" },
+      { sno: 26, fno: "2460350110", name: "PAWAN PATIL", father: "PRAKASH PATIL", batch: "BITN-I6-M01", m1: "9039831320", m2: "9424476605", m3: "9039831320" },
+      { sno: 27, fno: "2460384728", name: "DIVYA RAMCHANDANI", father: "JAGDISH RAMCHANDANI", batch: "BITN-I6-M01", m1: "9098426429", m2: "9827308311", m3: "9827308311" },
+      { sno: 28, fno: "2460404742", name: "RISHIK KALE", father: "MANGALMURTI KALE", batch: "BITN-I6-M01", m1: "9179743304", m2: "6264433280", m3: "9179743304" },
+      { sno: 29, fno: "2460574623", name: "PINTU PRAJAPATI", father: "VINOD KUMAR PRAJAPATI", batch: "BITN-I6-M01", m1: "9399875869", m2: "7987878219", m3: "7987878219" },
+      { sno: 30, fno: "2460390213", name: "NAMAN RAGHUWANSHI", father: "KESHAV SINGH RAGHUWANSHI", batch: "BITN-I6-M01", m1: "9425036934", m2: "9479776934", m3: "9425036934" },
+      { sno: 31, fno: "2460579038", name: "ATHARV PATEL", father: "RAMLAKHAN PATEL", batch: "BITN-I6-M01", m1: "9425372388", m2: "7440536392", m3: "7440536392" },
+      { sno: 32, fno: "2460408019", name: "KAVYA LAKHERA", father: "AMIT LAKHERA", batch: "BITN-I6-M01", m1: "9691107790", m2: "9340537687", m3: "9691107790" },
+      { sno: 33, fno: "2460541498", name: "CHARVEESAXENA", father: "VIKAS SAXENA", batch: "BITN-I6-M01", m1: "9753913157", m2: "9826069117", m3: "9753913157" },
+      { sno: 34, fno: "2460437873", name: "DEV RAWAL", father: "ANIL", batch: "BITN-I6-M01", m1: "9826706408", m2: "8470994394", m3: "8470994394" },
+      { sno: 35, fno: "2460365645", name: "BHARAT SONAKIYA", father: "PRANAV KUMAR SONAKIYA", batch: "BITN-I6-M01", m1: "9826923551", m2: "9981744379", m3: "9826923551" },
+      { sno: 36, fno: "2460219659", name: "ATHARVA JAIN", father: "ASHISH JAIN", batch: "BITN-I6-M01", m1: "9827535795", m2: "9755659597", m3: "9827535795" },
+      { sno: 37, fno: "2460263521", name: "AYUSH CHIKANE", father: "NANDKISHOR CHIKANE", batch: "BITN-I6-M01", m1: "9827557684", m2: "9685833258", m3: "9827557684" },
+      { sno: 38, fno: "2460282830", name: "EKANSH DESHMUKH", father: "ASHISH DESHMUKH", batch: "BITN-I6-M01", m1: "9892900036", m2: "9937002436", m3: "9136011511" },
+      { sno: 39, fno: "2460493302", name: "DEWANSH PRAJAPATI", father: "SURESH PRAJAPATI", batch: "BITN-I6-M01", m1: "9893588701", m2: "8839249045", m3: "9893588701" },
+      { sno: 40, fno: "2460545162", name: "AASHNA TIWARI", father: "DR PRITESH TIWARI", batch: "BITN-I6-M01", m1: "9893749294", m2: "9993078883", m3: "9893749294" },
+      { sno: 41, fno: "2460288663", name: "ANAY SHRIVASTAVA", father: "RAJESH SHRIVASTAVA", batch: "BITN-I6-M01", m1: "9993171850", m2: "9131061939", m3: "9589904289" },
+      { sno: 42, fno: "2460445868", name: "ABHYA SINGH", father: "DINESH KUMAR", batch: "BITN-I6-M01", m1: "9993271199", m2: "9630991555", m3: "9993271199" },
+      { sno: 43, fno: "2460580606", name: "PURVI", father: "SUNIL KUMAR RATHORE", batch: "BITN-I6-M01", m1: "9993724180", m2: "9171906046", m3: "8085862282" },
+      { sno: 44, fno: "2460546429", name: "SIDDHARTH RAO", father: "RAJA RANJAN RAO", batch: "BITN-I6-M01", m1: "9997326000", m2: "9870691235", m3: "9997326000" }
+    ];
+
+    function toTitleCase(str) {
+      return String(str || "").trim().replace(/\s+/g, " ").split(" ").filter(Boolean)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    }
+
+    function extractUniquePhones(s) {
+      const raw = [
+        { label: "M1", number: s.m1 },
+        { label: "M2", number: s.m2 },
+        { label: "M3", number: s.m3 }
+      ];
+      const seen = new Set();
+      const out = [];
+      raw.forEach((item) => {
+        const clean = String(item.number || "").trim();
+        if (!clean || clean === "0" || clean.length < 10 || seen.has(clean)) return;
+        seen.add(clean);
+        out.push({ label: item.label, number: clean });
+      });
+      return out;
+    }
+
+    function getOrderedPhones(s) {
+      const base = (s.phones && s.phones.length)
+        ? s.phones.map((p) => ({ label: p.label, number: String(p.number || "").trim() }))
+        : (s.phone ? [{ label: "M1", number: String(s.phone).trim() }] : []);
+      const seen = new Set();
+      const unique = [];
+      base.forEach((item) => {
+        if (!item.number || item.number === "0" || item.number.length < 10 || seen.has(item.number)) return;
+        seen.add(item.number);
+        unique.push(item);
+      });
+      const chosen = String(state.primaryPhones[s.id] || "").trim();
+      if (chosen) {
+        const idx = unique.findIndex((item) => item.number === chosen);
+        if (idx > 0) {
+          const [picked] = unique.splice(idx, 1);
+          unique.unshift(picked);
+        }
+      }
+      return unique;
+    }
+
+    function buildSeedStudentsMap() {
+      const map = {};
+      RAW_NURTURE_STUDENTS.forEach((s) => {
+        const phones = extractUniquePhones(s);
+        map[s.fno] = {
+          id: s.fno,
+          sno: s.sno,
+          fno: s.fno,
+          name: toTitleCase(s.name),
+          father: s.father ? toTitleCase(s.father) : "",
+          batch: s.batch,
+          phone: phones[0] ? phones[0].number : "",
+          phones
+        };
+      });
+      return map;
+    }
+
+    const CHAPTERS = [
+      "Basic Maths (Non Calculus)",
+      "Calculus",
+      "Vectors",
+      "Units And Dimensions",
+      "Error & Significant Figures",
+      "Kinematics 1D",
+      "Kinematics 2D",
+      "Kinematics Relative Motion",
+      "NLM",
+      "Friction",
+      "Circular Motion",
+      "Work Energy And Power",
+      "COM And Collision",
+      "Rotational-1",
+      "Rotational-2",
+      "Calorimetry",
+      "Thermal Expansion",
+      "Elasticity",
+      "Heat Transfer Conduction And Convection",
+      "Heat Transfer Radiation",
+      "KTG And Thermodynamics",
+      "Hydrostatics",
+      "Hydrodynamics",
+      "Viscosity",
+      "Surface Tension"
+    ];
+
+    const MODULE_SECTIONS = ["O-I", "O-II", "JEE Main", "JEE-Adv"];
+    const PILL_STATES = ["none", "partial", "done"];
+    const PILL_META = {
+      none: { label: "—", cls: "bg-[#0b1120] text-slate-400 border-slate-700" },
+      partial: { label: "Part", cls: "bg-amber-500/20 text-amber-300 border-amber-400/45" },
+      done: { label: "Done", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-400/45" }
+    };
+
+    const GOAL_TYPES = {
+      paper_analysis: {
+        label: "Paper Analysis",
+        badge: "bg-violet-500/20 text-violet-200 border-violet-400/45",
+        steps: [
+          { k: "reattempted", label: "Re-attempted Unsolved" },
+          { k: "categorized", label: "Mistakes Categorized" },
+          { k: "doubtsNoted", label: "Doubts Noted" }
+        ]
+      },
+      bundle: {
+        label: "Question Bundle",
+        badge: "bg-sky-500/20 text-sky-200 border-sky-400/45",
+        steps: [
+          { k: "attempted", label: "Attempted" },
+          { k: "checked", label: "Checked Answers" },
+          { k: "doubtsListed", label: "Doubts Listed" }
+        ]
+      },
+      revision: {
+        label: "Revision",
+        badge: "bg-amber-500/20 text-amber-200 border-amber-400/45",
+        steps: [
+          { k: "notesRead", label: "Class Notes Read" },
+          { k: "formulasRecalled", label: "Formulas Recalled" }
+        ]
+      },
+      custom: {
+        label: "Custom",
+        badge: "bg-slate-600/30 text-slate-200 border-slate-500/45",
+        steps: [{ k: "completed", label: "Completed" }]
+      }
+    };
+
+    const STORAGE_PREFIX = "c11_process_tracker_v1_";
+    const DATA_KEYS = ["students", "chapters", "microGoals", "notes", "refsEnabled", "primaryPhones"];
+    const KEYS = {
+      students: STORAGE_PREFIX + "students",
+      chapters: STORAGE_PREFIX + "chapters",
+      microGoals: STORAGE_PREFIX + "micro_goals",
+      notes: STORAGE_PREFIX + "notes",
+      refsEnabled: STORAGE_PREFIX + "refs_enabled",
+      primaryPhones: STORAGE_PREFIX + "primary_phones",
+      versions: STORAGE_PREFIX + "versions",
+      syncBase: STORAGE_PREFIX + "sync_base",
+      updatedAt: STORAGE_PREFIX + "updated_at",
+      ghConfig: STORAGE_PREFIX + "gh_config"
+    };
+
+    let state = {
+      search: "",
+      filter: "ALL",
+      students: buildSeedStudentsMap(),
+      chapters: {},
+      microGoals: {},
+      notes: {},
+      refsEnabled: {},
+      primaryPhones: {},
+      expandedId: null,
+      openSection: {},
+      chapterFilter: {},
+      openChapter: {},
+      showArchive: {},
+      updatedAt: "2026-12-21T00:00:00.000Z"
+    };
+
+    let ghConfig = { owner: "", repo: "", branch: "main", path: "process-data.json", token: "" };
+    let ghSyncTimer = null;
+    let ghSyncInFlight = false;
+    let ghPendingPush = false;
+    let ghLastSyncedAt = null;
+    let lastCommitted = null;
+    let undoStack = [];
+    let goalModalTargetId = null;
+    let goalModalType = "paper_analysis";
+    let waTarget = null;
+
+    // ---------- Helpers ----------
+    const escapeHTML = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+    const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]` : isObj(v) ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",")}}` : String(JSON.stringify(v));
+    const same = (a, b) => stable(a) === stable(b);
+    const clone = (v) => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+
+    function safeGetJSON(key, fallback) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
+    }
+    function safeSetItem(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function addDaysStr(dateStr, days) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || todayStr());
+      const dt = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+      dt.setDate(dt.getDate() + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function daysFromToday(dateStr) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || "");
+      if (!m) return null;
+      const t = todayStr().split("-").map(Number);
+      return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(t[0], t[1] - 1, t[2])) / 86400000);
+    }
+    function formatShortDate(dateStr) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || "");
+      if (!m) return "";
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${+m[3]} ${months[+m[2] - 1]}`;
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "pointer-events-auto px-4 py-2.5 rounded-xl bg-[#1e293b] text-sky-200 text-xs font-semibold border border-sky-400/40 shadow-2xl transition-all duration-200 translate-y-2 opacity-0";
+      el.textContent = msg;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+      setTimeout(() => { el.classList.add("translate-y-2", "opacity-0"); setTimeout(() => el.remove(), 220); }, 2500);
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toastMsg && showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+      } else fallbackCopy(text, toastMsg);
+    }
+    function fallbackCopy(text, toastMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); if (toastMsg) showToast(toastMsg); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    // ---------- Data & 3-Way Merge Engine ----------
+    function loadLocal() {
+      const cfg = safeGetJSON(KEYS.ghConfig, null);
+      if (cfg) ghConfig = { ...ghConfig, ...cfg };
+      const savedStudents = safeGetJSON(KEYS.students, {});
+      state.students = { ...buildSeedStudentsMap(), ...savedStudents };
+      ["chapters", "microGoals", "notes", "refsEnabled", "primaryPhones"].forEach((k) => { state[k] = safeGetJSON(KEYS[k], {}); });
+      const u = localStorage.getItem(KEYS.updatedAt);
+      if (u) state.updatedAt = u;
+      persistAllLocal();
+    }
+
+    function persistAllLocal() {
+      DATA_KEYS.forEach((k) => safeSetItem(KEYS[k], JSON.stringify(state[k])));
+      safeSetItem(KEYS.updatedAt, state.updatedAt);
+    }
+
+    function getData() {
+      const d = {};
+      DATA_KEYS.forEach((k) => { d[k] = clone(state[k]); });
+      return d;
+    }
+
+    function merge3(base, a, b, preferA) {
+      if (same(a, b) || same(b, base)) return clone(a);
+      if (same(a, base)) return clone(b);
+      if ((isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
+        const out = {};
+        new Set([...Object.keys(a || {}), ...Object.keys(b || {})]).forEach((k) => {
+          const v = merge3((base || {})[k], (a || {})[k], (b || {})[k], preferA);
+          if (v !== undefined) out[k] = v;
+        });
+        return out;
+      }
+      return clone(preferA ? a : b);
+    }
+
+    function saveVersion(reason, data) {
+      const list = safeGetJSON(KEYS.versions, []);
+      if (list[0] && same(list[0].data, data)) return;
+      list.unshift({ at: new Date().toISOString(), reason, data });
+      safeSetItem(KEYS.versions, JSON.stringify(list.slice(0, 25)));
+      renderVersions();
+    }
+
+    function commit(key) {
+      safeSetItem(KEYS[key], JSON.stringify(state[key]));
+      const now = getData();
+      if (lastCommitted && !same(now, lastCommitted)) {
+        const step = { before: lastCommitted, after: now };
+        undoStack.push(step);
+        undoStack = undoStack.slice(-30);
+        saveVersion("Before edit", lastCommitted);
+        lastCommitted = now;
+        document.getElementById("btn-undo").disabled = false;
+      }
+      state.updatedAt = new Date().toISOString();
+      safeSetItem(KEYS.updatedAt, state.updatedAt);
+      scheduleGitHubPush();
+    }
+
+    function applyData(data) {
+      DATA_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = clone(data[k]); });
+      state.students = { ...buildSeedStudentsMap(), ...state.students };
+      persistAllLocal();
+      lastCommitted = getData();
+      renderAll();
+    }
+
+    function undoLast() {
+      const step = undoStack.pop();
+      if (!step) return;
+      const cur = getData();
+      saveVersion("Before undo", cur);
+      applyData(merge3(step.after, cur, step.before, false));
+      document.getElementById("btn-undo").disabled = !undoStack.length;
+      scheduleGitHubPush();
+      showToast("Undid last change");
+    }
+
+    function renderVersions() {
+      const sel = document.getElementById("version-select");
+      if (!sel) return;
+      const list = safeGetJSON(KEYS.versions, []);
+      sel.innerHTML = list.length
+        ? list.map((v, i) => `<option value="${i}">${escapeHTML(new Date(v.at).toLocaleString("en-IN"))} · ${escapeHTML(v.reason)}</option>`).join("")
+        : `<option value="">No saved versions yet</option>`;
+    }
+
+    // ---------- GitHub Sync ----------
+    const isGhConfigured = () => Boolean(ghConfig.owner && ghConfig.repo && ghConfig.token);
+    const syncId = () => [ghConfig.owner, ghConfig.repo, ghConfig.branch, ghConfig.path].join("/");
+    const getGhApiUrl = () => `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${(ghConfig.path || "process-data.json").replace(/^\/+/, "")}`;
+    const utf8ToBase64 = (s) => { const bytes = new TextEncoder().encode(s); let b = ""; bytes.forEach((x) => b += String.fromCharCode(x)); return btoa(b); };
+    const base64ToUtf8 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+
+    function setGhStatusUI(status, text) {
+      const dot = document.getElementById("gh-sync-dot");
+      const label = document.getElementById("gh-sync-label");
+      const line = document.getElementById("gh-modal-status-line");
+      const box = document.getElementById("gh-last-sync-box");
+      if (!dot || !label) return;
+      dot.className = "w-2 h-2 rounded-full " + (status === "synced" ? "bg-emerald-400" : status === "syncing" ? "bg-amber-400 animate-pulse" : status === "error" ? "bg-rose-400" : "bg-slate-400");
+      label.textContent = status === "synced" ? "Synced" : status === "syncing" ? "Syncing..." : status === "error" ? "Sync Error" : "GitHub Sync";
+      if (line && text) line.textContent = text;
+      if (box && ghLastSyncedAt) {
+        box.classList.remove("hidden");
+        box.textContent = `Connected to ${ghConfig.owner}/${ghConfig.repo} (${ghConfig.path}) • Last synced: ${new Date(ghLastSyncedAt).toLocaleTimeString("en-IN")}`;
+      }
+    }
+
+    async function syncNow(options = {}) {
+      const mode = options.mode || "merge";
+      if (!isGhConfigured()) { setGhStatusUI("unconfigured", "Configure repo & token to enable sync"); return; }
+      if (ghSyncInFlight) { ghPendingPush = true; return; }
+      ghSyncInFlight = true;
+      const id = syncId();
+      const headers = { Authorization: `Bearer ${ghConfig.token}`, Accept: "application/vnd.github+json" };
+      setGhStatusUI("syncing", "Syncing with GitHub...");
+      try {
+        let done = false;
+        for (let attempt = 0; attempt < 4 && !done; attempt++) {
+          const res = await fetch(`${getGhApiUrl()}?ref=${encodeURIComponent(ghConfig.branch || "main")}&_t=${Date.now()}`, { headers, cache: "no-store" });
+          let remote = null, sha = null;
+          if (res.ok) {
+            const file = await res.json();
+            sha = file.sha;
+            remote = JSON.parse(base64ToUtf8(file.content || ""));
+            if (remote.app !== "class11-process-tracker") throw new Error("Different app data file found; left untouched");
+          } else if (res.status !== 404) {
+            throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
+          }
+          if (id !== syncId()) return;
+          if (mode === "pull" && !remote) throw new Error("No data file on GitHub yet");
+
+          const saved = safeGetJSON(KEYS.syncBase, null);
+          const base = saved && saved.id === id ? saved.data : null;
+          const local = getData();
+          let merged = local;
+          if (remote && mode !== "push") {
+            const theirs = {};
+            DATA_KEYS.forEach((k) => { theirs[k] = remote[k] !== undefined ? remote[k] : (base ? base[k] : undefined); });
+            const preferLocal = Boolean(base) && new Date(state.updatedAt) > new Date(remote.updatedAt || 0);
+            merged = mode === "pull" ? { ...local, ...clone(theirs) } : merge3(base || {}, local, theirs, preferLocal);
+            DATA_KEYS.forEach((k) => { if (merged[k] === undefined) merged[k] = local[k]; });
+          }
+          if (!same(merged, local)) {
+            saveVersion("Before sync from GitHub", local);
+            applyData(merged);
+            merged = getData();
+          }
+          const unchanged = remote && DATA_KEYS.every((k) => same(remote[k], merged[k]));
+          if (!unchanged) {
+            const payload = { app: "class11-process-tracker", version: 1, updatedAt: new Date().toISOString(), ...merged };
+            const body = { message: `Update process tracker (${new Date().toLocaleString("en-IN")})`, content: utf8ToBase64(JSON.stringify(payload, null, 2)), branch: ghConfig.branch || "main" };
+            if (sha) body.sha = sha;
+            const put = await fetch(getGhApiUrl(), { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+            if (put.status === 409 || put.status === 422) continue;
+            if (!put.ok) throw new Error((await put.json().catch(() => ({}))).message || `HTTP ${put.status}`);
+          }
+          safeSetItem(KEYS.syncBase, JSON.stringify({ id, data: merged }));
+          done = true;
+        }
+        ghLastSyncedAt = new Date().toISOString();
+        setGhStatusUI("synced", "All changes synced");
+        if (!options.silent) showToast("Synced with GitHub");
+      } catch (err) {
+        setGhStatusUI("error", `Sync failed: ${err.message}`);
+        if (!options.silent) showToast(`Sync error: ${err.message}`);
+      } finally {
+        ghSyncInFlight = false;
+        if (ghPendingPush) { ghPendingPush = false; scheduleGitHubPush(); }
+      }
+    }
+
+    function scheduleGitHubPush() {
+      if (!isGhConfigured()) return;
+      setGhStatusUI("syncing", "Pending save...");
+      clearTimeout(ghSyncTimer);
+      ghSyncTimer = setTimeout(() => syncNow({ silent: true }), 1500);
+    }
+
+    // ---------- Domain Logic ----------
+    function getStudentsList() {
+      return Object.values(state.students).sort((a, b) => (a.sno || 999) - (b.sno || 999) || String(a.name).localeCompare(String(b.name)));
+    }
+
+    function getChapterData(stuId, chName) {
+      const ch = (state.chapters[stuId] || {})[chName] || {};
+      return {
+        status: ch.status || "not_touched",
+        theory: { notes: ch.theory?.notes || "none", shortNotes: ch.theory?.shortNotes || "none" },
+        module: { "O-I": ch.module?.["O-I"] || "none", "O-II": ch.module?.["O-II"] || "none", "JEE Main": ch.module?.["JEE Main"] || "none", "JEE-Adv": ch.module?.["JEE-Adv"] || "none" },
+        race: { done: Number(ch.race?.done || 0), total: Number(ch.race?.total || 0) },
+        refs: { hcv: ch.refs?.hcv || "none", cengage: ch.refs?.cengage || "none", sbt: ch.refs?.sbt || "none", note: ch.refs?.note || "" },
+        pyqs: { main: ch.pyqs?.main || "none", adv: ch.pyqs?.adv || "none" }
+      };
+    }
+
+    function ensureChapter(stuId, chName) {
+      if (!state.chapters[stuId]) state.chapters[stuId] = {};
+      if (!state.chapters[stuId][chName]) state.chapters[stuId][chName] = getChapterData(stuId, chName);
+      return state.chapters[stuId][chName];
+    }
+
+    function getGoals(stuId) {
+      return Object.entries(state.microGoals[stuId] || {}).map(([id, g]) => ({ id, ...g }));
+    }
+    function getActiveGoals(stuId) {
+      return getGoals(stuId).filter((g) => g.status !== "done").sort((a, b) => String(a.deadline || "").localeCompare(String(b.deadline || "")));
+    }
+    function getDoneGoals(stuId) {
+      return getGoals(stuId).filter((g) => g.status === "done").sort((a, b) => String(b.completedAt || "").localeCompare(String(a.completedAt || "")));
+    }
+    function goalUrgency(goal) {
+      const d = daysFromToday(goal.deadline);
+      if (d === null) return "normal";
+      if (d < 0) return "overdue";
+      if (d <= 2) return "due_soon";
+      return "normal";
+    }
+    function countChaptersDone(stuId) {
+      return CHAPTERS.filter((c) => getChapterData(stuId, c).status === "done").length;
+    }
+    function cyclePill(val) {
+      return PILL_STATES[(PILL_STATES.indexOf(val || "none") + 1) % PILL_STATES.length];
+    }
+
+    // ---------- Rendering ----------
+    function renderStatsAndChips() {
+      const list = getStudentsList();
+      let overdue = 0, dueSoon = 0, done = 0, noGoal = 0;
+      let e01 = 0, m01 = 0;
+      list.forEach((s) => {
+        if (s.batch === "BITN-I6-E01") e01++;
+        if (s.batch === "BITN-I6-M01") m01++;
+        const active = getActiveGoals(s.id);
+        if (!active.length) noGoal++;
+        active.forEach((g) => {
+          const u = goalUrgency(g);
+          if (u === "overdue") overdue++;
+          else if (u === "due_soon") dueSoon++;
+        });
+        done += getDoneGoals(s.id).length;
+      });
+      document.getElementById("stat-students").textContent = list.length;
+      document.getElementById("stat-overdue").textContent = overdue;
+      document.getElementById("stat-duesoon").textContent = dueSoon;
+      document.getElementById("stat-done").textContent = done;
+
+      const chips = [
+        { k: "ALL", label: `All (${list.length})` },
+        { k: "OVERDUE", label: `Overdue (${list.filter((s) => getActiveGoals(s.id).some((g) => goalUrgency(g) === "overdue")).length})`, cls: "text-rose-300" },
+        { k: "DUE_SOON", label: `Due ≤ 2d (${list.filter((s) => getActiveGoals(s.id).some((g) => goalUrgency(g) === "due_soon")).length})`, cls: "text-amber-300" },
+        { k: "NO_GOAL", label: `No Active Goal (${noGoal})`, cls: "text-sky-300" },
+        { k: "BITN-I6-E01", label: `BITN-I6-E01 (${e01})`, cls: "text-violet-300" },
+        { k: "BITN-I6-M01", label: `BITN-I6-M01 (${m01})`, cls: "text-cyan-300" }
+      ];
+      document.getElementById("filter-chips").innerHTML = chips.map((c) => {
+        const active = state.filter === c.k;
+        return `<button type="button" data-filter="${c.k}" class="shrink-0 min-h-[32px] px-3 rounded-lg text-[11px] border transition ${active ? "font-extrabold bg-sky-400 text-[#0f172a] border-sky-400" : `font-semibold bg-[#1e293b] ${c.cls || "text-slate-300"} border-slate-700 hover:bg-slate-700`}">${escapeHTML(c.label)}</button>`;
+      }).join("");
+    }
+
+    function getFilteredStudents() {
+      const q = state.search.trim().toLowerCase();
+      return getStudentsList().filter((s) => {
+        const active = getActiveGoals(s.id);
+        if (state.filter === "OVERDUE" && !active.some((g) => goalUrgency(g) === "overdue")) return false;
+        if (state.filter === "DUE_SOON" && !active.some((g) => goalUrgency(g) === "due_soon")) return false;
+        if (state.filter === "NO_GOAL" && active.length > 0) return false;
+        if ((state.filter === "BITN-I6-E01" || state.filter === "BITN-I6-M01") && s.batch !== state.filter) return false;
+        if (!q) return true;
+        const goalText = active.map((g) => g.title).join(" ").toLowerCase();
+        const phonesText = (s.phones || []).map((p) => p.number).join(" ") + " " + (s.phone || "");
+        return s.name.toLowerCase().includes(q)
+          || (s.fno || "").toLowerCase().includes(q)
+          || (s.father || "").toLowerCase().includes(q)
+          || (s.batch || "").toLowerCase().includes(q)
+          || phonesText.includes(q)
+          || goalText.includes(q);
+      });
+    }
+
+    function renderPillBtn(label, val, attrs) {
+      const m = PILL_META[val || "none"];
+      return `<button type="button" ${attrs} class="min-h-[30px] px-2 py-0.5 rounded-lg border text-[10px] font-bold transition active:scale-95 ${m.cls}">${escapeHTML(label)}: ${m.label}</button>`;
+    }
+
+    function renderGoalCard(stuId, g) {
+      const typeMeta = GOAL_TYPES[g.type] || GOAL_TYPES.custom;
+      const u = goalUrgency(g);
+      const d = daysFromToday(g.deadline);
+      const dueText = d === null ? "No date" : d < 0 ? `Overdue ${-d}d` : d === 0 ? "Due today" : d === 1 ? "Due tomorrow" : `Due in ${d}d (${formatShortDate(g.deadline)})`;
+      const borderCls = u === "overdue" ? "border-rose-500/60" : u === "due_soon" ? "border-amber-400/60" : "border-slate-700";
+      const dueCls = u === "overdue" ? "text-rose-300 font-extrabold" : u === "due_soon" ? "text-amber-300 font-bold" : "text-slate-400";
+      const stepsHtml = typeMeta.steps.map((st) => {
+        const checked = Boolean(g.steps && g.steps[st.k]);
+        return `<button type="button" data-toggle-step="${stuId}" data-gid="${g.id}" data-step="${st.k}" class="min-h-[28px] px-2 py-0.5 rounded-lg border text-[10px] font-semibold transition ${checked ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/50" : "bg-[#0b1120] text-slate-400 border-slate-700"}">${checked ? "✓ " : ""}${escapeHTML(st.label)}</button>`;
+      }).join("");
+
+      return `
+        <div class="bg-[#0b1120] border ${borderCls} rounded-xl p-2.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${typeMeta.badge}">${escapeHTML(typeMeta.label)}</span>
+                ${g.extensions ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">Ext: ${g.extensions}x</span>` : ""}
+              </div>
+              <div class="text-xs font-bold text-slate-100 mt-1 break-words">${escapeHTML(g.title)}</div>
+              <div class="text-[10px] ${dueCls}">${escapeHTML(dueText)}</div>
+            </div>
+            <button type="button" data-del-goal="${stuId}" data-gid="${g.id}" title="Delete goal" class="text-slate-500 hover:text-rose-400 text-base leading-none px-1">&times;</button>
+          </div>
+          <div class="flex flex-wrap gap-1">${stepsHtml}</div>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button type="button" data-done-goal="${stuId}" data-gid="${g.id}" class="min-h-[30px] px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/45 text-[10px] font-extrabold">Mark Done</button>
+            <button type="button" data-ext-goal="${stuId}" data-gid="${g.id}" class="min-h-[30px] px-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/40 text-[10px] font-bold">+2 Days</button>
+            <button type="button" data-wa-goal="${stuId}" data-gid="${g.id}" class="min-h-[30px] px-2.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/40 text-[10px] font-bold">WA Nudge</button>
+          </div>
+        </div>`;
+    }
+
+    function renderChaptersPanel(s) {
+      const stuId = s.id;
+      const filter = state.chapterFilter[stuId] || "all";
+      const refsOn = Boolean(state.refsEnabled[stuId]);
+      const filteredCh = CHAPTERS.filter((name) => {
+        if (filter === "all") return true;
+        return getChapterData(stuId, name).status === filter;
+      });
+
+      const statusBtn = (val, label) => {
+        const active = filter === val;
+        return `<button type="button" data-ch-filter="${stuId}" data-val="${val}" class="min-h-[28px] px-2.5 rounded-lg text-[10px] font-bold border ${active ? "bg-sky-400 text-[#0f172a] border-sky-400" : "bg-[#0b1120] text-slate-300 border-slate-700"}">${label}</button>`;
+      };
+
+      return `
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1">
+              ${statusBtn("all", `All (${CHAPTERS.length})`)}
+              ${statusBtn("in_progress", "In Progress")}
+              ${statusBtn("not_touched", "Not Touched")}
+              ${statusBtn("done", "Done")}
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-300 cursor-pointer">
+              <input type="checkbox" data-toggle-refs="${stuId}" ${refsOn ? "checked" : ""} class="accent-sky-400" />
+              Ref Books (HCV/Cengage/SBT)
+            </label>
+          </div>
+          <div class="space-y-1.5">
+            ${filteredCh.map((chName) => {
+              const ch = getChapterData(stuId, chName);
+              const isOpen = state.openChapter[stuId] === chName;
+              const statusCls = ch.status === "done" ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/45" : ch.status === "in_progress" ? "bg-amber-500/20 text-amber-300 border-amber-400/45" : "bg-[#0b1120] text-slate-400 border-slate-700";
+              return `
+                <div class="bg-[#0b1120] border ${isOpen ? "border-sky-400/50" : "border-slate-700/80"} rounded-xl overflow-hidden">
+                  <div class="px-2.5 py-2 flex items-center justify-between gap-2">
+                    <button type="button" data-open-ch="${stuId}" data-ch="${escapeHTML(chName)}" class="text-left min-w-0 flex-1 flex items-center gap-1.5">
+                      <span class="text-[10px] text-slate-500 font-mono shrink-0">${CHAPTERS.indexOf(chName) + 1}.</span>
+                      <span class="text-xs font-semibold text-slate-100 truncate">${escapeHTML(chName)}</span>
+                    </button>
+                    <select data-ch-status="${stuId}" data-ch="${escapeHTML(chName)}" class="min-h-[28px] px-2 rounded-lg border text-[10px] font-bold ${statusCls} focus:outline-none">
+                      <option value="not_touched" ${ch.status === "not_touched" ? "selected" : ""}>Not Touched</option>
+                      <option value="in_progress" ${ch.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                      <option value="done" ${ch.status === "done" ? "selected" : ""}>Done</option>
+                    </select>
+                  </div>
+                  ${isOpen ? `
+                    <div class="px-2.5 pb-2.5 pt-2 border-t border-slate-800 space-y-2 text-[11px]">
+                      <div class="flex flex-wrap gap-1 items-center">
+                        <span class="text-[10px] font-bold text-slate-400 mr-1">Theory:</span>
+                        ${renderPillBtn("Notes", ch.theory.notes, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="theory" data-key="notes"`)}
+                        ${renderPillBtn("Short Notes", ch.theory.shortNotes, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="theory" data-key="shortNotes"`)}
+                      </div>
+                      <div class="flex flex-wrap gap-1 items-center">
+                        <span class="text-[10px] font-bold text-slate-400 mr-1">Module:</span>
+                        ${MODULE_SECTIONS.map((sec) => renderPillBtn(sec, ch.module[sec], `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="module" data-key="${sec}"`)).join("")}
+                      </div>
+                      <div class="flex flex-wrap gap-1.5 items-center">
+                        <span class="text-[10px] font-bold text-slate-400">RACE:</span>
+                        <input type="number" min="0" value="${ch.race.done}" data-race-inp="${stuId}" data-ch="${escapeHTML(chName)}" data-field="done" class="w-14 min-h-[28px] px-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-center text-white" />
+                        <span class="text-slate-400">/</span>
+                        <input type="number" min="0" value="${ch.race.total}" data-race-inp="${stuId}" data-ch="${escapeHTML(chName)}" data-field="total" class="w-14 min-h-[28px] px-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-center text-white" />
+                        <span class="text-[10px] font-bold text-slate-400 ml-2">PYQs:</span>
+                        ${renderPillBtn("Main", ch.pyqs.main, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="pyqs" data-key="main"`)}
+                        ${renderPillBtn("Adv", ch.pyqs.adv, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="pyqs" data-key="adv"`)}
+                      </div>
+                      ${refsOn ? `
+                        <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
+                          <div class="flex flex-wrap gap-1 items-center">
+                            <span class="text-[10px] font-bold text-slate-400 mr-1">Refs:</span>
+                            ${renderPillBtn("HCV", ch.refs.hcv, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="refs" data-key="hcv"`)}
+                            ${renderPillBtn("Cengage", ch.refs.cengage, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="refs" data-key="cengage"`)}
+                            ${renderPillBtn("SBT", ch.refs.sbt, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="refs" data-key="sbt"`)}
+                          </div>
+                          <input type="text" value="${escapeHTML(ch.refs.note)}" data-ref-note="${stuId}" data-ch="${escapeHTML(chName)}" placeholder="Ref note (e.g. L1 Q1-15)" class="w-full min-h-[30px] px-2.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-slate-100 placeholder-slate-500" />
+                        </div>` : ""}
+                    </div>` : ""}
+                </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderCards() {
+      const visible = getFilteredStudents();
+      const total = getStudentsList().length;
+      document.getElementById("showing-badge").textContent = `Showing ${visible.length} of ${total}`;
+      const grid = document.getElementById("cards-grid");
+      const empty = document.getElementById("empty-state");
+      if (!visible.length) { grid.innerHTML = ""; empty.classList.remove("hidden"); return; }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = visible.map((s) => {
+        const isExpanded = state.expandedId === s.id;
+        const activeGoals = getActiveGoals(s.id);
+        const doneGoals = getDoneGoals(s.id);
+        const overdueCount = activeGoals.filter((g) => goalUrgency(g) === "overdue").length;
+        const chDone = countChaptersDone(s.id);
+        const topGoal = activeGoals[0];
+        const sec = state.openSection[s.id] || "goals";
+        const showArch = Boolean(state.showArchive[s.id]);
+        const borderCls = overdueCount > 0 ? "border-rose-500/60" : isExpanded ? "border-sky-400/60" : "border-slate-700/80";
+        const phones = getOrderedPhones(s);
+        const primaryPhone = phones[0];
+
+        return `
+          <article class="bg-[#1e293b] border ${borderCls} rounded-2xl p-3 shadow-lg flex flex-col gap-2.5">
+            <div data-toggle-card="${s.id}" role="button" tabindex="0" class="flex items-start justify-between gap-2 cursor-pointer select-none">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${s.sno ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#0b1120] text-sky-300 border border-slate-700">#${String(s.sno).padStart(2, "0")}</span>` : ""}
+                  <h2 class="text-base font-bold text-sky-300 leading-snug break-words">${escapeHTML(s.name)}</h2>
+                  ${s.batch ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0b1120] text-slate-300 border border-slate-700">${escapeHTML(s.batch)}</span>` : ""}
+                  ${overdueCount ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/45">${overdueCount} Overdue</span>` : ""}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  ${s.fno ? `<span class="font-mono text-slate-300">Fno: ${escapeHTML(s.fno)}</span> · ` : ""}Chapters: <strong class="text-emerald-300">${chDone}/${CHAPTERS.length}</strong> · Active Goals: <strong class="text-sky-200">${activeGoals.length}</strong>
+                  ${topGoal ? ` · <span class="${goalUrgency(topGoal) === "overdue" ? "text-rose-300 font-semibold" : "text-slate-300"}">${escapeHTML(topGoal.title)}</span>` : ""}
+                </div>
+              </div>
+              <span class="text-slate-400 text-xs font-bold shrink-0 mt-1">${isExpanded ? "▲" : "▼"}</span>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-open-goal="${s.id}" data-gtype="paper_analysis" class="min-h-[32px] px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/45 text-[11px] font-extrabold">+ Add Micro-Goal</button>
+              ${s.fno ? `<button type="button" data-astra="${s.id}" title="Copy Form No. & open Astra Report" class="min-h-[32px] px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 text-[10px] font-bold">Astra &#8599;</button>` : ""}
+              ${primaryPhone ? `<a href="tel:+91${escapeHTML(primaryPhone.number)}" title="Call ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">Call ${escapeHTML(primaryPhone.label)}</a>` : ""}
+              ${primaryPhone ? `<a href="https://wa.me/91${escapeHTML(primaryPhone.number)}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 border border-green-400/40 text-[10px] font-bold">WA ${escapeHTML(primaryPhone.label)}</a>` : ""}
+            </div>
+
+            ${isExpanded ? `
+              <div class="pt-2.5 border-t border-slate-700/80 space-y-3">
+                <div class="bg-[#0b1120] border border-slate-700/80 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-slate-400">Father: <strong class="text-slate-200">${escapeHTML(s.father || "Not Provided")}</strong></span>
+                    ${s.fno ? `<button type="button" data-copy-fno="${escapeHTML(s.fno)}" class="px-2 py-0.5 rounded bg-[#1e293b] border border-slate-700 font-mono text-[10px] text-sky-300">Copy Fno: ${escapeHTML(s.fno)}</button>` : ""}
+                  </div>
+                  ${phones.length ? `
+                    <div class="space-y-1.5 pt-1">
+                      ${phones.map((p, idx) => {
+                        const isPrimary = idx === 0;
+                        return `
+                          <div class="flex items-center justify-between gap-2 flex-wrap bg-[#1e293b] border ${isPrimary ? "border-sky-400/50" : "border-slate-700"} rounded-lg px-2 py-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <span class="text-[10px] font-bold text-slate-400">${escapeHTML(p.label)}:</span>
+                              <span class="font-mono text-[11px] text-slate-100">${escapeHTML(p.number)}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0 ml-auto">
+                              ${isPrimary ? `
+                                <span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/45 text-[10px] font-extrabold select-none">Primary</span>
+                              ` : `
+                                <button type="button" data-set-primary-id="${s.id}" data-set-primary-phone="${escapeHTML(p.number)}" class="px-2 py-0.5 rounded-md bg-[#0b1120] hover:bg-sky-500/20 text-slate-300 hover:text-sky-200 border border-slate-700 hover:border-sky-400/45 text-[10px] font-bold transition active:scale-95">Make Primary</button>
+                              `}
+                              <a href="tel:+91${escapeHTML(p.number)}" class="text-[10px] font-bold text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/30">Call</a>
+                              <a href="https://wa.me/91${escapeHTML(p.number)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-green-300 px-1.5 py-0.5 rounded bg-green-500/10 border border-green-400/30">WA</a>
+                            </div>
+                          </div>`;
+                      }).join("")}
+                    </div>` : ""}
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-switch-sec="${s.id}" data-sec="goals" class="min-h-[34px] rounded-xl text-xs font-bold border ${sec === "goals" ? "bg-sky-400 text-[#0f172a] border-sky-400" : "bg-[#0b1120] text-slate-300 border-slate-700"}">Micro-Goals (${activeGoals.length})</button>
+                  <button type="button" data-switch-sec="${s.id}" data-sec="chapters" class="min-h-[34px] rounded-xl text-xs font-bold border ${sec === "chapters" ? "bg-sky-400 text-[#0f172a] border-sky-400" : "bg-[#0b1120] text-slate-300 border-slate-700"}">Chapters (${chDone}/${CHAPTERS.length})</button>
+                </div>
+
+                ${sec === "goals" ? `
+                  <div class="space-y-2">
+                    ${activeGoals.length ? activeGoals.map((g) => renderGoalCard(s.id, g)).join("") : `<div class="text-xs text-slate-400 bg-[#0b1120] border border-slate-700/80 rounded-xl p-3">No active micro-goals. Tap "+ Add Micro-Goal" above to create one.</div>`}
+                    ${doneGoals.length ? `
+                      <button type="button" data-toggle-arch="${s.id}" class="text-[11px] font-semibold text-slate-400 hover:text-sky-300">${showArch ? "Hide" : "Show"} completed archive (${doneGoals.length})</button>
+                      ${showArch ? `<div class="space-y-1">${doneGoals.map((g) => `<div class="px-2.5 py-1.5 rounded-lg bg-[#0b1120] border border-slate-800 text-[11px] flex justify-between gap-2"><span class="text-slate-300 truncate">✓ ${escapeHTML(g.title)}</span><span class="text-slate-500 shrink-0">${escapeHTML(formatShortDate(g.completedAt))}</span></div>`).join("")}</div>` : ""}
+                    ` : ""}
+                  </div>
+                ` : renderChaptersPanel(s)}
+
+                <div class="pt-2 border-t border-slate-700/80 space-y-1.5">
+                  <textarea data-stu-note="${s.id}" rows="2" placeholder="Mentor note..." class="w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400">${escapeHTML(state.notes[s.id] || "")}</textarea>
+                  <div class="flex justify-end">
+                    <button type="button" data-del-student="${s.id}" class="text-[10px] font-semibold text-rose-400/80 hover:text-rose-300">Remove Student</button>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+          </article>`;
+      }).join("");
+    }
+
+    function renderAll() { renderStatsAndChips(); renderCards(); }
+
+    // ---------- Modals ----------
+    function openGoalModal(stuId, type = "paper_analysis") {
+      const s = state.students[stuId];
+      if (!s) return;
+      goalModalTargetId = stuId;
+      goalModalType = type;
+      document.getElementById("goal-modal-sub").textContent = s.name;
+      document.getElementById("goal-deadline").value = addDaysStr(todayStr(), 2);
+      document.getElementById("goal-title").value = "";
+      syncGoalModalType();
+      document.getElementById("goal-modal").classList.remove("hidden");
+    }
+
+    function syncGoalModalType() {
+      document.querySelectorAll("[data-gtype]").forEach((b) => {
+        if (!b.closest("#goal-type-tabs")) return;
+        const active = b.dataset.gtype === goalModalType;
+        b.className = `min-h-[36px] rounded-xl text-[11px] font-bold border transition ${active ? "bg-sky-400 text-[#0f172a] border-sky-400" : "bg-[#0b1120] text-slate-300 border-slate-700"}`;
+      });
+      document.getElementById("goal-chapter-wrap").classList.toggle("hidden", goalModalType !== "revision" && goalModalType !== "bundle");
+      document.getElementById("goal-source-wrap").classList.toggle("hidden", goalModalType !== "bundle");
+      document.getElementById("goal-title").placeholder = goalModalType === "paper_analysis" ? "e.g. Minor Test 3" : goalModalType === "bundle" ? "e.g. L1 Q1-Q15" : goalModalType === "revision" ? "e.g. Formulas & Class Notes" : "Describe the micro-goal";
+    }
+
+    function openWaModal(stuId, goalId) {
+      const s = state.students[stuId];
+      const g = (state.microGoals[stuId] || {})[goalId];
+      if (!s || !g) return;
+      const ordered = getOrderedPhones(s);
+      waTarget = { phone: ordered[0] ? ordered[0].number : "" };
+      document.getElementById("wa-modal-subtitle").textContent = `${s.name}${waTarget.phone ? ` (${waTarget.phone})` : " (No phone saved)"}`;
+      document.getElementById("wa-modal-text").value = `Micro-goal check for ${s.name}: ${g.title} (Due: ${formatShortDate(g.deadline) || "TBD"}). Reply with just a number: 1 = Done, 2 = Partial (send Q nos. if stuck), 3 = Not started.`;
+      updateWaLink();
+      document.getElementById("wa-modal").classList.remove("hidden");
+    }
+
+    function updateWaLink() {
+      const msg = document.getElementById("wa-modal-text").value;
+      const phone = waTarget?.phone ? `91${waTarget.phone}` : "";
+      document.getElementById("wa-modal-send").setAttribute("href", `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
+    }
+
+    // ---------- Events ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      loadLocal();
+      lastCommitted = getData();
+
+      document.getElementById("goal-chapter").innerHTML = CHAPTERS.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+
+      const openAddStudent = () => {
+        document.getElementById("stu-name").value = "";
+        document.getElementById("stu-fno").value = "";
+        document.getElementById("stu-batch").value = "";
+        document.getElementById("stu-phone").value = "";
+        document.getElementById("student-modal").classList.remove("hidden");
+      };
+      document.getElementById("btn-add-student").addEventListener("click", openAddStudent);
+      document.getElementById("empty-add-btn").addEventListener("click", openAddStudent);
+      document.getElementById("student-modal-close").addEventListener("click", () => document.getElementById("student-modal").classList.add("hidden"));
+      document.getElementById("student-modal-cancel").addEventListener("click", () => document.getElementById("student-modal").classList.add("hidden"));
+      document.getElementById("student-modal-save").addEventListener("click", () => {
+        const name = document.getElementById("stu-name").value.trim();
+        if (!name) { showToast("Enter student name"); return; }
+        const fno = document.getElementById("stu-fno").value.trim();
+        const phone = document.getElementById("stu-phone").value.replace(/\D/g, "").slice(-10);
+        const id = fno || ("s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+        state.students[id] = { id, fno, name, father: "", batch: document.getElementById("stu-batch").value.trim(), phone, phones: phone ? [{ label: "M1", number: phone }] : [] };
+        state.expandedId = id;
+        commit("students");
+        document.getElementById("student-modal").classList.add("hidden");
+        renderAll();
+        showToast(`Added ${name}`);
+      });
+
+      document.getElementById("goal-type-tabs").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-gtype]");
+        if (!b) return;
+        goalModalType = b.dataset.gtype;
+        syncGoalModalType();
+      });
+      document.getElementById("goal-modal-close").addEventListener("click", () => document.getElementById("goal-modal").classList.add("hidden"));
+      document.getElementById("goal-modal-cancel").addEventListener("click", () => document.getElementById("goal-modal").classList.add("hidden"));
+      document.getElementById("goal-modal-save").addEventListener("click", () => {
+        if (!goalModalTargetId) return;
+        const rawTitle = document.getElementById("goal-title").value.trim();
+        const ch = document.getElementById("goal-chapter").value;
+        const src = document.getElementById("goal-source").value;
+        const title = goalModalType === "paper_analysis" ? `Analyze ${rawTitle || "Test"}` : goalModalType === "bundle" ? `${src} · ${ch}${rawTitle ? ` (${rawTitle})` : ""}` : goalModalType === "revision" ? `Revise ${ch}${rawTitle ? ` (${rawTitle})` : ""}` : (rawTitle || "Custom Goal");
+        const gid = "g_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        if (!state.microGoals[goalModalTargetId]) state.microGoals[goalModalTargetId] = {};
+        state.microGoals[goalModalTargetId][gid] = {
+          type: goalModalType,
+          title,
+          deadline: document.getElementById("goal-deadline").value || addDaysStr(todayStr(), 2),
+          status: "active",
+          extensions: 0,
+          steps: {},
+          createdAt: todayStr(),
+          completedAt: null
+        };
+        state.expandedId = goalModalTargetId;
+        state.openSection[goalModalTargetId] = "goals";
+        commit("microGoals");
+        document.getElementById("goal-modal").classList.add("hidden");
+        renderAll();
+        showToast("Micro-goal created");
+      });
+
+      document.getElementById("wa-modal-close").addEventListener("click", () => document.getElementById("wa-modal").classList.add("hidden"));
+      document.getElementById("wa-modal-text").addEventListener("input", updateWaLink);
+      document.getElementById("wa-modal-copy").addEventListener("click", () => copyText(document.getElementById("wa-modal-text").value, "Copied message"));
+
+      document.getElementById("btn-undo").addEventListener("click", undoLast);
+      document.getElementById("toggle-backup-panel").addEventListener("click", () => document.getElementById("backup-panel").classList.toggle("hidden"));
+      document.getElementById("btn-backup-json").addEventListener("click", () => {
+        const payload = { app: "class11-process-tracker", version: 1, updatedAt: state.updatedAt, ...getData() };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "process-data.json"; a.click(); URL.revokeObjectURL(url);
+        showToast("Downloaded process-data.json");
+      });
+      document.getElementById("input-restore-json").addEventListener("change", (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            saveVersion("Before JSON restore", getData());
+            applyData(p);
+            scheduleGitHubPush();
+            showToast("Backup restored");
+          } catch { showToast("Invalid JSON file"); }
+        };
+        r.readAsText(file); e.target.value = "";
+      });
+      document.getElementById("btn-restore-version").addEventListener("click", () => {
+        const v = safeGetJSON(KEYS.versions, [])[Number(document.getElementById("version-select").value)];
+        if (!v || !confirm("Restore this saved version?")) return;
+        saveVersion("Before restoring version", getData());
+        applyData(v.data);
+        scheduleGitHubPush();
+        showToast("Version restored");
+      });
+
+      document.getElementById("search-input").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        document.getElementById("clear-search-btn").classList.toggle("hidden", !state.search);
+        renderCards();
+      });
+      document.getElementById("clear-search-btn").addEventListener("click", () => {
+        state.search = "";
+        document.getElementById("search-input").value = "";
+        document.getElementById("clear-search-btn").classList.add("hidden");
+        renderCards();
+      });
+
+      document.getElementById("filter-chips").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-filter]");
+        if (!b) return;
+        state.filter = b.dataset.filter;
+        renderAll();
+      });
+
+      // Card delegation
+      const grid = document.getElementById("cards-grid");
+      grid.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-toggle-card]");
+        if (t) { state.expandedId = state.expandedId === t.dataset.toggleCard ? null : t.dataset.toggleCard; renderCards(); return; }
+
+        const setPrim = e.target.closest("[data-set-primary-id]");
+        if (setPrim) {
+          const id = setPrim.dataset.setPrimaryId;
+          const phone = setPrim.dataset.setPrimaryPhone;
+          const s = state.students[id];
+          if (!s) return;
+          state.primaryPhones[id] = phone;
+          commit("primaryPhones");
+          renderCards();
+          showToast(`Set ${phone} as primary for ${s.name}`);
+          return;
+        }
+
+        const astra = e.target.closest("[data-astra]");
+        if (astra) {
+          const s = state.students[astra.dataset.astra];
+          if (s && s.fno) {
+            copyText(s.fno, `Copied Fno ${s.fno} (${s.name}) — Opening Astra Report`);
+            window.open(ASTRA_REPORT_URL, "_blank", "noopener,noreferrer");
+          }
+          return;
+        }
+
+        const cfno = e.target.closest("[data-copy-fno]");
+        if (cfno) { copyText(cfno.dataset.copyFno, `Copied Fno ${cfno.dataset.copyFno}`); return; }
+
+        const og = e.target.closest("[data-open-goal]");
+        if (og) { openGoalModal(og.dataset.openGoal, og.dataset.gtype); return; }
+
+        const sw = e.target.closest("[data-switch-sec]");
+        if (sw) { state.openSection[sw.dataset.switchSec] = sw.dataset.sec; renderCards(); return; }
+
+        const ar = e.target.closest("[data-toggle-arch]");
+        if (ar) { state.showArchive[ar.dataset.toggleArch] = !state.showArchive[ar.dataset.toggleArch]; renderCards(); return; }
+
+        const stp = e.target.closest("[data-toggle-step]");
+        if (stp) {
+          const g = (state.microGoals[stp.dataset.toggleStep] || {})[stp.dataset.gid];
+          if (!g) return;
+          if (!g.steps) g.steps = {};
+          g.steps[stp.dataset.step] = !g.steps[stp.dataset.step];
+          commit("microGoals"); renderCards(); return;
+        }
+
+        const dn = e.target.closest("[data-done-goal]");
+        if (dn) {
+          const g = (state.microGoals[dn.dataset.doneGoal] || {})[dn.dataset.gid];
+          if (!g) return;
+          g.status = "done"; g.completedAt = todayStr();
+          commit("microGoals"); renderAll(); showToast("Goal completed!"); return;
+        }
+
+        const ext = e.target.closest("[data-ext-goal]");
+        if (ext) {
+          const g = (state.microGoals[ext.dataset.extGoal] || {})[ext.dataset.gid];
+          if (!g) return;
+          g.deadline = addDaysStr(g.deadline || todayStr(), 2);
+          g.extensions = (g.extensions || 0) + 1;
+          commit("microGoals"); renderAll(); showToast("Deadline extended +2 days"); return;
+        }
+
+        const delG = e.target.closest("[data-del-goal]");
+        if (delG) {
+          if (!confirm("Delete this micro-goal?")) return;
+          delete state.microGoals[delG.dataset.delGoal][delG.dataset.gid];
+          commit("microGoals"); renderAll(); return;
+        }
+
+        const waG = e.target.closest("[data-wa-goal]");
+        if (waG) { openWaModal(waG.dataset.waGoal, waG.dataset.gid); return; }
+
+        const cf = e.target.closest("[data-ch-filter]");
+        if (cf) { state.chapterFilter[cf.dataset.chFilter] = cf.dataset.val; renderCards(); return; }
+
+        const oc = e.target.closest("[data-open-ch]");
+        if (oc) {
+          const id = oc.dataset.openCh;
+          state.openChapter[id] = state.openChapter[id] === oc.dataset.ch ? null : oc.dataset.ch;
+          renderCards(); return;
+        }
+
+        const pill = e.target.closest("[data-ch-pill]");
+        if (pill) {
+          const ch = ensureChapter(pill.dataset.chPill, pill.dataset.ch);
+          const grp = pill.dataset.grp, k = pill.dataset.key;
+          if (!ch[grp]) ch[grp] = {};
+          ch[grp][k] = cyclePill(ch[grp][k]);
+          commit("chapters"); renderCards(); return;
+        }
+
+        const delS = e.target.closest("[data-del-student]");
+        if (delS) {
+          if (!confirm("Remove this student and all their records?")) return;
+          const id = delS.dataset.delStudent;
+          DATA_KEYS.forEach((k) => { delete state[k][id]; commit(k); });
+          state.expandedId = null;
+          renderAll(); showToast("Student removed");
+        }
+      });
+
+      grid.addEventListener("change", (e) => {
+        const cs = e.target.closest("[data-ch-status]");
+        if (cs) { ensureChapter(cs.dataset.chStatus, cs.dataset.ch).status = cs.value; commit("chapters"); renderCards(); return; }
+
+        const rf = e.target.closest("[data-toggle-refs]");
+        if (rf) { state.refsEnabled[rf.dataset.toggleRefs] = rf.checked; commit("refsEnabled"); renderCards(); return; }
+
+        const rc = e.target.closest("[data-race-inp]");
+        if (rc) { ensureChapter(rc.dataset.raceInp, rc.dataset.ch).race[rc.dataset.field] = Math.max(0, Number(rc.value || 0)); commit("chapters"); }
+      });
+
+      grid.addEventListener("input", (e) => {
+        const rn = e.target.closest("[data-ref-note]");
+        if (rn) { ensureChapter(rn.dataset.refNote, rn.dataset.ch).refs.note = rn.value; commit("chapters"); return; }
+
+        const sn = e.target.closest("[data-stu-note]");
+        if (sn) { state.notes[sn.dataset.stuNote] = sn.value; commit("notes"); }
+      });
+
+      // GitHub Modal wiring
+      document.getElementById("btn-gh-sync").addEventListener("click", () => {
+        document.getElementById("gh-owner").value = ghConfig.owner || "";
+        document.getElementById("gh-repo").value = ghConfig.repo || "";
+        document.getElementById("gh-branch").value = ghConfig.branch || "main";
+        document.getElementById("gh-path").value = ghConfig.path || "process-data.json";
+        document.getElementById("gh-token").value = ghConfig.token || "";
+        document.getElementById("gh-modal").classList.remove("hidden");
+      });
+      document.getElementById("gh-modal-close").addEventListener("click", () => document.getElementById("gh-modal").classList.add("hidden"));
+      document.getElementById("gh-toggle-token").addEventListener("click", (e) => {
+        const inp = document.getElementById("gh-token");
+        inp.type = inp.type === "password" ? "text" : "password";
+        e.target.textContent = inp.type === "password" ? "Show" : "Hide";
+      });
+      document.getElementById("gh-btn-save").addEventListener("click", async () => {
+        const owner = document.getElementById("gh-owner").value.trim();
+        const repo = document.getElementById("gh-repo").value.trim();
+        const branch = document.getElementById("gh-branch").value.trim() || "main";
+        const path = document.getElementById("gh-path").value.trim() || "process-data.json";
+        const token = document.getElementById("gh-token").value.trim();
+        if (!owner || !repo || !token) { showToast("Enter username, repo, and token"); return; }
+        ghConfig = { owner, repo, branch, path, token };
+        safeSetItem(KEYS.ghConfig, JSON.stringify(ghConfig));
+        document.getElementById("gh-modal").classList.add("hidden");
+        await syncNow({ silent: false });
+      });
+      document.getElementById("gh-btn-pull").addEventListener("click", async () => {
+        if (!isGhConfigured() || !confirm("Replace local data with GitHub copy?")) return;
+        document.getElementById("gh-modal").classList.add("hidden");
+        await syncNow({ mode: "pull" });
+      });
+      document.getElementById("gh-btn-push").addEventListener("click", async () => {
+        if (!isGhConfigured() || !confirm("Replace GitHub copy with local data?")) return;
+        document.getElementById("gh-modal").classList.add("hidden");
+        await syncNow({ mode: "push" });
+      });
+      document.getElementById("gh-btn-disconnect").addEventListener("click", () => {
+        ghConfig = { owner: "", repo: "", branch: "main", path: "process-data.json", token: "" };
+        ghLastSyncedAt = null;
+        try { localStorage.removeItem(KEYS.ghConfig); } catch {}
+        setGhStatusUI("unconfigured", "Disconnected");
+        document.getElementById("gh-modal").classList.add("hidden");
+        showToast("Disconnected GitHub Sync");
+      });
+
+      renderVersions();
+      renderAll();
+      if (isGhConfigured()) syncNow({ silent: true });
+      else setGhStatusUI("unconfigured", "Configure repo & token to enable sync");
+    });
+  </script>
+</body>
+</html>
