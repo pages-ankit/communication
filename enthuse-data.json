@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-21T09:35:52.364Z",
+  "updatedAt": "2026-12-21T09:36:16.354Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -171,6 +171,10 @@
     "21": 2
   },
   "lastContact": {
+    "4": {
+      "type": "Texted",
+      "date": "2026-12-21"
+    },
     "6": {
       "type": "Texted",
       "date": "2026-12-20"
@@ -210,7 +214,14 @@
   },
   "nextFollowup": {},
   "callHistory": {
-    "4": {},
+    "4": {
+      "mxx2yde667vc": {
+        "at": "2026-12-21T15:06",
+        "who": "Student",
+        "outcome": "Text discussion",
+        "note": "Informed about pre board"
+      }
+    },
     "6": {
       "earlier": {
         "at": "2026-12-20",
