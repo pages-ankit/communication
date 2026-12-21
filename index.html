@@ -307,6 +307,8 @@
       </button>
     </div>
 
+    <button id="btn-undo" type="button" disabled class="min-h-[34px] px-3 rounded-lg text-[11px] font-bold bg-[#2a1712] text-[#fb923c] border border-[#5a2b20] disabled:opacity-40">&#8630; Undo last change</button>
+
     <div id="wa-panel" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-3 space-y-2.5">
       <span id="wa-template-status" class="text-[11px] text-orange-200/65 block truncate">Active: Exam Prep Check-in</span>
       <div id="global-wa-presets" class="flex flex-wrap gap-1.5"></div>
@@ -322,6 +324,10 @@
     </div>
 
     <div id="backup-panel" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-3 space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="version-select" aria-label="Saved versions on this device" class="min-h-[34px] flex-1 min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-[11px] text-orange-50"></select>
+        <button id="btn-restore-version" type="button" class="min-h-[34px] px-3 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">Restore version</button>
+      </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="btn-open-fno-import" type="button" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition active:scale-[0.98]">
           Bulk Import Form Numbers
@@ -487,6 +493,10 @@
       priority: STORAGE_PREFIX + "priority_v1",
       lastContact: STORAGE_PREFIX + "last_contact_v1",
       nextFollowup: STORAGE_PREFIX + "next_followup_v1",
+      callHistory: STORAGE_PREFIX + "call_history_v1",
+      examDates: STORAGE_PREFIX + "exam_dates_v1",
+      versions: STORAGE_PREFIX + "versions_v1",
+      syncBase: STORAGE_PREFIX + "sync_base_v1",
       updatedAt: STORAGE_PREFIX + "updated_at_v1",
       ghConfig: STORAGE_PREFIX + "gh_config_v1"
     };
@@ -505,6 +515,9 @@
       priority: {},       // Student Type assignments: 1=A, 2=B, 3=C, 4=D (legacy storage field)
       lastContact: {},    // { [srn]: { type, date } }
       nextFollowup: {},   // { [srn]: "YYYY-MM-DD" }
+      callHistory: {},    // { [srn]: { [id]: { at, who, outcome, note } } }
+      examDates: {},      // { [srn]: { jm1: "YYYY-MM-DD", jm2: "..." } }
+      callDrafts: {},
       expandedKey: null,
       openExamTrackers: {},
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -560,6 +573,8 @@
       state.priority = safeGetJSON(KEYS.priority, {});
       state.lastContact = safeGetJSON(KEYS.lastContact, {});
       state.nextFollowup = safeGetJSON(KEYS.nextFollowup, {});
+      state.callHistory = safeGetJSON(KEYS.callHistory, {});
+      state.examDates = safeGetJSON(KEYS.examDates, {});
 
       const savedUpdatedAt = localStorage.getItem(KEYS.updatedAt);
       if (savedUpdatedAt) state.updatedAt = savedUpdatedAt;
@@ -571,6 +586,216 @@
         state.waPresetId = matched ? matched.id : "custom";
       }
     } catch (e) {}
+
+    // ---------- Merge core ----------
+    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "waTemplate"];
+    const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+    const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
+      : isObj(v) ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",")}}`
+      : String(JSON.stringify(v));
+    const same = (a, b) => stable(a) === stable(b);
+    const clone = (v) => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+
+    // Three-way merge: keep whatever each side changed since `base`.
+    // `preferA` only decides when both sides changed the same field differently.
+    function merge3(base, a, b, preferA) {
+      if (same(a, b) || same(b, base)) return clone(a);
+      if (same(a, base)) return clone(b);
+      if (Array.isArray(a) || Array.isArray(b)) {
+        const o = base || [], x = a || [], y = b || [];
+        return [...new Set([...x, ...y])].filter((i) => !(o.includes(i) && (!x.includes(i) || !y.includes(i))));
+      }
+      if ((isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
+        const out = {};
+        new Set([...Object.keys(a || {}), ...Object.keys(b || {})]).forEach((k) => {
+          const v = merge3((base || {})[k], (a || {})[k], (b || {})[k], preferA);
+          if (v !== undefined) out[k] = v;
+        });
+        return out;
+      }
+      return clone(preferA ? a : b);
+    }
+
+    // ---------- Call history & exam dates ----------
+    const CALL_WHO = ["Student", "Father", "Mother", "Guardian", "Parent", "Else"];
+    const CALL_OUTCOMES = ["Spoke", "Call back later", "No answer", "Busy / switched off", "WhatsApp sent"];
+    const REACHED = ["Spoke", "Call back later", "WhatsApp sent"];
+
+    const nowLocal = () => {
+      const d = new Date();
+      return `${todayStr()}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    };
+
+    function getCalls(key) {
+      return Object.entries(state.callHistory[key] || {})
+        .map(([id, c]) => ({ id, ...c }))
+        .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    }
+
+    function addCall(key, entry, id) {
+      if (!state.callHistory[key]) state.callHistory[key] = {};
+      state.callHistory[key][id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = entry;
+    }
+
+    // Keeps a "last contact" recorded before call history existed
+    function seedHistory(key) {
+      const lc = state.lastContact[key];
+      if (!lc || !lc.date || getCalls(key).length) return;
+      addCall(key, {
+        at: lc.date,
+        who: lc.type === "Parent Spoken" ? "Parent" : "",
+        outcome: lc.type === "WA Sent" ? "WhatsApp sent" : "Spoke",
+        note: "Earlier record"
+      }, "earlier");
+    }
+
+    function refreshLastContact(key) {
+      const c = getCalls(key).find((x) => REACHED.includes(x.outcome));
+      if (!c) { delete state.lastContact[key]; return; }
+      const type = c.outcome === "WhatsApp sent" ? "WA Sent" : ["Father", "Mother", "Guardian", "Parent"].includes(c.who) ? "Parent Spoken" : "Called";
+      state.lastContact[key] = { type, date: String(c.at).slice(0, 10) };
+    }
+
+    function saveCalls(key) {
+      refreshLastContact(key);
+      // Persist both before recording one undo step
+      safeSetItem(KEYS.lastContact, JSON.stringify(state.lastContact));
+      touchAndPersist(KEYS.callHistory, state.callHistory);
+    }
+
+    function getExamDate(student, stageId) {
+      return (state.examDates[student.key] || {})[stageId] || "";
+    }
+
+    function getExamShift(student, stageId) {
+      return (state.examDates[student.key] || {})[`${stageId}Shift`] || "";
+    }
+
+    // Short text such as "24 Jan · M"
+    function examLabel(student, stageId) {
+      const date = formatShortDate(getExamDate(student, stageId)).replace(/ \d{4}$/, "");
+      return [date, getExamShift(student, stageId)].filter(Boolean).join(" · ");
+    }
+
+    function examCountdown(date) {
+      const d = daysFromToday(date);
+      if (d === null) return "";
+      return d > 1 ? `${d} days left` : d === 1 ? "Tomorrow" : d === 0 ? "Today" : "Exam over";
+    }
+
+    function renderExamDate(student, st) {
+      if (st.id !== "jm1" && st.id !== "jm2") return "";
+      const date = getExamDate(student, st.id);
+      return `
+        <label class="flex items-center gap-2 text-[11px] text-orange-200/65">
+          <span class="font-semibold shrink-0">Exam date</span>
+          <input type="date" value="${escapeHTML(date)}" data-exam-date-key="${student.key}" data-exam-stage="${st.id}" aria-label="${st.label} exam date for ${escapeHTML(student.name)}" style="color-scheme:dark" class="min-w-0 flex-1 min-h-[34px] px-2 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-orange-50" />
+          <select data-exam-shift-key="${student.key}" data-exam-stage="${st.id}" aria-label="${st.label} shift for ${escapeHTML(student.name)}" class="min-h-[34px] px-1 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-orange-50 font-bold shrink-0">
+            ${[["", "Shift"], ["M", "M"], ["E", "E"]].map(([v, t]) => `<option value="${v}" ${getExamShift(student, st.id) === v ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+          <span id="countdown-${student.key}-${st.id}" class="font-bold text-amber-300 shrink-0">${examCountdown(date)}</span>
+        </label>`;
+    }
+
+    function renderCallHistory(student) {
+      const key = student.key;
+      const calls = getCalls(key);
+      const draft = state.callDrafts[key] || {};
+      const field = "min-h-[36px] w-full min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-xs text-orange-50";
+      const select = (name, label, options) => `<select data-draft-key="${key}" data-draft-field="${name}" aria-label="${label}" class="${field}">${options.map((o) => `<option ${draft[name] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+      return `
+        <div class="pt-2 border-t border-[#432119] space-y-1.5">
+          <span class="text-xs font-bold text-[#fb923c]">Call History (${calls.length})</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${select("who", "Who you spoke to", CALL_WHO)}
+            ${select("outcome", "Call outcome", CALL_OUTCOMES)}
+          </div>
+          <input type="datetime-local" value="${escapeHTML(draft.at || nowLocal())}" data-draft-key="${key}" data-draft-field="at" aria-label="Call date and time" style="color-scheme:dark" class="${field}" />
+          <input type="text" value="${escapeHTML(draft.note || "")}" data-draft-key="${key}" data-draft-field="note" placeholder="What was discussed? (optional)" aria-label="Call note" class="${field}" />
+          <button type="button" data-log-call="${key}" class="w-full min-h-[38px] rounded-xl bg-[#fb923c] text-[#1a0f0c] text-xs font-extrabold">Log call</button>
+          <div class="max-h-56 overflow-y-auto space-y-1">
+            ${calls.map((c) => `
+              <div class="flex items-start justify-between gap-2 bg-[#140b09] border border-[#432119] rounded-lg px-2 py-1.5 text-[11px]">
+                <div class="min-w-0 break-words">
+                  <div class="text-orange-100 font-semibold">${escapeHTML(formatShortDate(String(c.at).slice(0, 10)))} ${escapeHTML(String(c.at).slice(11))} · ${escapeHTML([c.who, c.outcome].filter(Boolean).join(" · "))}</div>
+                  ${c.note ? `<div class="text-orange-200/65">${escapeHTML(c.note)}</div>` : ""}
+                </div>
+                <button type="button" data-delete-call="${key}" data-call-id="${escapeHTML(c.id)}" aria-label="Delete this call" class="shrink-0 px-2 text-red-300 font-bold">&times;</button>
+              </div>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    function wireExtras() {
+      const grid = document.getElementById("cards-grid");
+      const saveDraft = (e) => {
+        const el = e.target.closest("[data-draft-key]");
+        if (!el) return;
+        const key = el.dataset.draftKey;
+        state.callDrafts[key] = { ...state.callDrafts[key], [el.dataset.draftField]: el.value };
+      };
+      grid.addEventListener("input", saveDraft);
+      grid.addEventListener("change", (e) => {
+        saveDraft(e);
+        const el = e.target.closest("[data-exam-date-key], [data-exam-shift-key]");
+        if (!el) return;
+        const isShift = el.hasAttribute("data-exam-shift-key");
+        const key = isShift ? el.dataset.examShiftKey : el.dataset.examDateKey;
+        const stage = el.dataset.examStage;
+        state.examDates[key] = { ...state.examDates[key], [isShift ? `${stage}Shift` : stage]: el.value };
+        const student = STUDENTS.find((s) => s.key === key);
+        document.getElementById(`countdown-${key}-${stage}`).textContent = examCountdown(getExamDate(student, stage));
+        document.getElementById(`pill-date-${key}-${stage}`).textContent = examLabel(student, stage);
+        touchAndPersist(KEYS.examDates, state.examDates);
+      });
+      grid.addEventListener("click", (e) => {
+        const log = e.target.closest("[data-log-call]");
+        const del = e.target.closest("[data-delete-call]");
+        if (log) {
+          const key = log.dataset.logCall;
+          const d = state.callDrafts[key] || {};
+          seedHistory(key);
+          addCall(key, { at: d.at || nowLocal(), who: d.who || CALL_WHO[0], outcome: d.outcome || CALL_OUTCOMES[0], note: (d.note || "").trim() });
+          delete state.callDrafts[key];
+          saveCalls(key);
+          showToast("Call logged");
+        } else if (del) {
+          const key = del.dataset.deleteCall;
+          delete state.callHistory[key][del.dataset.callId];
+          saveCalls(key);
+          showToast("Call deleted. Use Undo to bring it back");
+        } else return;
+        renderFilterChips();
+        renderCards();
+      });
+
+      document.getElementById("btn-undo").addEventListener("click", undoLast);
+      document.getElementById("btn-restore-version").addEventListener("click", restoreVersion);
+      window.addEventListener("online", () => syncNow({ silent: true }));
+
+      // Another tab of this app saved something: reload so this tab is not stale
+      let reload = null;
+      window.addEventListener("storage", (e) => {
+        if (!e.key || !e.key.startsWith(STORAGE_PREFIX) || [KEYS.versions, KEYS.syncBase, KEYS.ghConfig].includes(e.key)) return;
+        clearTimeout(reload);
+        reload = setTimeout(() => {
+          DATA_KEYS.forEach((k) => {
+            if (k === "waTemplate") {
+              const t = localStorage.getItem(KEYS.waTemplate);
+              if (t !== null) state.waTemplate = t;
+            } else state[k] = safeGetJSON(KEYS[k], {});
+          });
+          state.updatedAt = localStorage.getItem(KEYS.updatedAt) || state.updatedAt;
+          lastCommitted = getData();
+          editBurst = null;
+          rerender();
+        }, 150);
+      });
+
+      lastCommitted = getData();
+      renderVersions();
+      updateUndoButton();
+    }
 
     // ---------- Helpers ----------
     function escapeHTML(str) {
@@ -702,7 +927,8 @@
 
     function isStudentCalled(student) {
       const note = (state.notes[student.key] || "").toLowerCase();
-      return note.includes("called") || note.includes("parent spoken");
+      return note.includes("called") || note.includes("parent spoken") ||
+        getCalls(student.key).some((c) => c.outcome === "Spoke" || c.outcome === "Call back later");
     }
 
     function formatWaMessage(template, student) {
@@ -820,6 +1046,8 @@
       safeSetItem(KEYS.priority, JSON.stringify(state.priority));
       safeSetItem(KEYS.lastContact, JSON.stringify(state.lastContact));
       safeSetItem(KEYS.nextFollowup, JSON.stringify(state.nextFollowup));
+      safeSetItem(KEYS.callHistory, JSON.stringify(state.callHistory));
+      safeSetItem(KEYS.examDates, JSON.stringify(state.examDates));
       safeSetItem(KEYS.waTemplate, state.waTemplate);
       safeSetItem(KEYS.updatedAt, state.updatedAt);
     }
@@ -899,36 +1127,10 @@
         priority: state.priority,
         lastContact: state.lastContact,
         nextFollowup: state.nextFollowup,
+        callHistory: state.callHistory,
+        examDates: state.examDates,
         waTemplate: state.waTemplate
       };
-    }
-
-    function applyRemotePayload(parsed) {
-      if (parsed.formNumbers && typeof parsed.formNumbers === "object") state.formNumbers = parsed.formNumbers;
-      if (parsed.boardTypes && typeof parsed.boardTypes === "object") state.boardTypes = parsed.boardTypes;
-      if (parsed.examPrep && typeof parsed.examPrep === "object") state.examPrep = parsed.examPrep;
-      if (parsed.notes && typeof parsed.notes === "object") state.notes = parsed.notes;
-      if (parsed.extraPhones && typeof parsed.extraPhones === "object") state.extraPhones = parsed.extraPhones;
-      if (parsed.primaryPhones && typeof parsed.primaryPhones === "object") state.primaryPhones = parsed.primaryPhones;
-      if (parsed.phoneRoles && typeof parsed.phoneRoles === "object") state.phoneRoles = parsed.phoneRoles;
-      if (parsed.noWa && typeof parsed.noWa === "object") state.noWa = parsed.noWa;
-      if (parsed.priority && typeof parsed.priority === "object") state.priority = parsed.priority;
-      if (parsed.lastContact && typeof parsed.lastContact === "object") state.lastContact = parsed.lastContact;
-      if (parsed.nextFollowup && typeof parsed.nextFollowup === "object") state.nextFollowup = parsed.nextFollowup;
-      if (typeof parsed.waTemplate === "string") {
-        state.waTemplate = parsed.waTemplate;
-        const matched = WA_PRESETS.find((p) => p.text === state.waTemplate);
-        state.waPresetId = matched ? matched.id : "custom";
-        const globalTa = document.getElementById("global-wa-template");
-        if (globalTa) globalTa.value = state.waTemplate;
-      }
-      if (parsed.updatedAt) state.updatedAt = parsed.updatedAt;
-
-      persistAllLocal();
-      updateSummaryBadges();
-      renderGlobalWaPresets();
-      renderFilterChips();
-      renderCards();
     }
 
     function getGhApiUrl() {
@@ -936,132 +1138,198 @@
       return `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${cleanPath}`;
     }
 
-    async function pullFromGitHub(options = { force: false, silent: false }) {
+    // ---------- Data, safety copies and sync ----------
+    function getData() {
+      const d = {};
+      DATA_KEYS.forEach((k) => { d[k] = clone(state[k]); });
+      return d;
+    }
+
+    let lastCommitted = null;   // data as it was after the latest change
+    let undoStack = [];
+    let editBurst = null;       // groups keystrokes and multi-part actions into one undo step
+
+    function saveVersion(reason, data) {
+      const list = safeGetJSON(KEYS.versions, []);
+      if (list[0] && same(list[0].data, data)) return;
+      list.unshift({ at: new Date().toISOString(), reason, data });
+      safeSetItem(KEYS.versions, JSON.stringify(list.slice(0, 25)));
+      renderVersions();
+    }
+
+    function trackEdit() {
+      if (!lastCommitted) return;
+      const now = getData();
+      if (same(now, lastCommitted)) return;
+      const ev = window.event;
+      const source = ev && ev.type === "input" && ev.target ? ev.target.getAttribute("aria-label") || ev.target.id || ev.target.outerHTML.slice(0, 120) : ev;
+      if (editBurst && editBurst.source === source && Date.now() - editBurst.time < 4000) {
+        editBurst.step.after = now;
+        editBurst.time = Date.now();
+      } else {
+        const step = { before: lastCommitted, after: now };
+        undoStack.push(step);
+        undoStack = undoStack.slice(-30);
+        saveVersion("Before an edit", lastCommitted);
+        editBurst = { source, step, time: Date.now() };
+      }
+      lastCommitted = now;
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      const b = document.getElementById("btn-undo");
+      if (b) b.disabled = !undoStack.length;
+    }
+
+    function rerender() {
+      const grid = document.getElementById("cards-grid");
+      const el = document.activeElement;
+      updateSummaryBadges();
+      renderGlobalWaPresets();
+      renderFilterChips();
+      // Do not rebuild the cards underneath someone who is typing
+      if (grid.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+        el.addEventListener("blur", () => setTimeout(renderCards, 250), { once: true });
+      } else {
+        renderCards();
+      }
+    }
+
+    function applyData(data) {
+      DATA_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = clone(data[k]); });
+      Object.keys(state.callHistory).forEach(refreshLastContact);
+      const matched = WA_PRESETS.find((p) => p.text === state.waTemplate);
+      state.waPresetId = matched ? matched.id : "custom";
+      const ta = document.getElementById("global-wa-template");
+      if (ta) ta.value = state.waTemplate;
+      persistAllLocal();
+      lastCommitted = getData();
+      editBurst = null;
+      rerender();
+    }
+
+    function undoLast() {
+      const step = undoStack.pop();
+      if (!step) return;
+      const current = getData();
+      saveVersion("Before undo", current);
+      // Reverses only that edit, so later changes synced from another device stay
+      applyData(merge3(step.after, current, step.before, false));
+      updateUndoButton();
+      scheduleGitHubPush();
+      showToast("Undid the last change");
+    }
+
+    function renderVersions() {
+      const sel = document.getElementById("version-select");
+      if (!sel) return;
+      const list = safeGetJSON(KEYS.versions, []);
+      sel.innerHTML = list.length
+        ? list.map((v, i) => `<option value="${i}">${escapeHTML(new Date(v.at).toLocaleString("en-IN"))} · ${escapeHTML(v.reason)}</option>`).join("")
+        : `<option value="">No saved versions yet</option>`;
+    }
+
+    function restoreVersion() {
+      const v = safeGetJSON(KEYS.versions, [])[Number(document.getElementById("version-select").value)];
+      if (!v || !confirm("Go back to this version? Changes made after it will be removed. Your current data is saved as a version first.")) return;
+      saveVersion("Before restoring a version", getData());
+      applyData(v.data);
+      scheduleGitHubPush();
+      showToast("Version restored");
+    }
+
+    const syncId = () => [ghConfig.owner, ghConfig.repo, ghConfig.branch, ghConfig.path].join("/");
+
+    // mode: "merge" (normal), "pull" (GitHub replaces this device), "push" (this device replaces GitHub)
+    async function syncNow(options = {}) {
+      const mode = options.mode || "merge";
       if (!isGhConfigured()) {
         setGhStatusUI("unconfigured", "Configure GitHub repo & token to enable auto-sync");
         return;
       }
-      setGhStatusUI("syncing", "Checking GitHub for latest changes...");
-      try {
-        const url = `${getGhApiUrl()}?ref=${encodeURIComponent(ghConfig.branch || "main")}&_t=${Date.now()}`;
-        const res = await fetch(url, {
-          headers: {
-            "Authorization": `Bearer ${ghConfig.token}`,
-            "Accept": "application/vnd.github+json"
-          }
-        });
-
-        if (res.status === 404) {
-          ghFileSha = null;
-          await pushToGitHub({ silent: options.silent });
-          return;
-        }
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.message || `HTTP ${res.status}`);
-        }
-
-        const fileObj = await res.json();
-        ghFileSha = fileObj.sha;
-        const decoded = base64ToUtf8(fileObj.content || "");
-        const remote = JSON.parse(decoded);
-
-        const remoteTime = remote.updatedAt ? new Date(remote.updatedAt).getTime() : 0;
-        const localTime = state.updatedAt ? new Date(state.updatedAt).getTime() : 0;
-
-        if (options.force || remoteTime > localTime) {
-          applyRemotePayload(remote);
-          ghLastSyncedAt = new Date().toISOString();
-          setGhStatusUI("synced", "Pulled latest data from GitHub");
-          if (!options.silent) showToast("Pulled latest data from GitHub");
-        } else if (localTime > remoteTime) {
-          await pushToGitHub({ silent: options.silent });
-        } else {
-          ghLastSyncedAt = new Date().toISOString();
-          setGhStatusUI("synced", "Up to date with GitHub");
-        }
-      } catch (err) {
-        setGhStatusUI("error", `Sync failed: ${err.message}`);
-        if (!options.silent) showToast(`GitHub sync error: ${err.message}`);
-      }
-    }
-
-    async function pushToGitHub(options = { silent: false }, isRetry = false) {
-      if (!isGhConfigured()) return;
-      if (ghSyncInFlight && !isRetry) {
-        ghPendingPush = true;
-        return;
-      }
+      if (ghSyncInFlight) { ghPendingPush = true; return; }
       ghSyncInFlight = true;
-      setGhStatusUI("syncing", "Saving changes to GitHub...");
+      const id = syncId();
+      const headers = { "Authorization": `Bearer ${ghConfig.token}`, "Accept": "application/vnd.github+json" };
+      setGhStatusUI("syncing", "Syncing with GitHub...");
       try {
-        if (!ghFileSha) {
-          const headRes = await fetch(`${getGhApiUrl()}?ref=${encodeURIComponent(ghConfig.branch || "main")}&_t=${Date.now()}`, {
-            headers: {
-              "Authorization": `Bearer ${ghConfig.token}`,
-              "Accept": "application/vnd.github+json"
-            }
-          });
-          if (headRes.ok) {
-            const headObj = await headRes.json();
-            ghFileSha = headObj.sha;
+        let done = false;
+        for (let attempt = 0; attempt < 4 && !done; attempt++) {
+          const res = await fetch(`${getGhApiUrl()}?ref=${encodeURIComponent(ghConfig.branch || "main")}&_t=${Date.now()}`, { headers, cache: "no-store" });
+          let remote = null;
+          let sha = null;
+          if (res.ok) {
+            const file = await res.json();
+            sha = file.sha;
+            remote = JSON.parse(base64ToUtf8(file.content || ""));
+            if (remote.app !== "enthuse-exam-prep-directory") throw new Error("That file is not this app's data file, so it was left untouched");
+          } else if (res.status !== 404) {
+            throw new Error((await res.json().catch(() => ({}))).message || `HTTP ${res.status}`);
           }
+          if (id !== syncId()) return; // settings changed while waiting
+          if (mode === "pull" && !remote) throw new Error("There is no data file on GitHub yet");
+
+          const saved = safeGetJSON(KEYS.syncBase, null);
+          const base = saved && saved.id === id ? saved.data : null;
+          const local = getData();
+          let merged = local;
+          if (remote && mode !== "push") {
+            const theirs = {};
+            // A key missing from the file (older app version) counts as unchanged
+            DATA_KEYS.forEach((k) => { theirs[k] = remote[k] !== undefined ? remote[k] : (base ? base[k] : undefined); });
+            // With no shared history yet, GitHub wins any clash
+            const preferLocal = Boolean(base) && new Date(state.updatedAt) > new Date(remote.updatedAt || 0);
+            merged = mode === "pull" ? { ...local, ...clone(theirs) } : merge3(base || {}, local, theirs, preferLocal);
+            DATA_KEYS.forEach((k) => { if (merged[k] === undefined) merged[k] = local[k]; });
+          }
+          if (!same(merged, local)) {
+            saveVersion("Before sync from GitHub", local);
+            applyData(merged);
+            merged = getData();
+          }
+
+          const unchanged = remote && DATA_KEYS.every((k) => same(remote[k], merged[k]));
+          if (!unchanged) {
+            const payload = { ...buildSyncPayload(), ...merged, updatedAt: new Date().toISOString() };
+            const body = {
+              message: `Update enthuse exam prep data (${new Date().toLocaleString("en-IN")})`,
+              content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+              branch: ghConfig.branch || "main"
+            };
+            if (sha) body.sha = sha;
+            const put = await fetch(getGhApiUrl(), { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+            if (put.status === 409 || put.status === 422) continue; // someone else saved first: read and merge again
+            if (!put.ok) throw new Error((await put.json().catch(() => ({}))).message || `HTTP ${put.status}`);
+          }
+          safeSetItem(KEYS.syncBase, JSON.stringify({ id, data: merged }));
+          done = true;
         }
-
-        const payloadStr = JSON.stringify(buildSyncPayload(), null, 2);
-        const body = {
-          message: `Update enthuse exam prep data (${new Date().toLocaleString("en-IN")})`,
-          content: utf8ToBase64(payloadStr),
-          branch: ghConfig.branch || "main"
-        };
-        if (ghFileSha) body.sha = ghFileSha;
-
-        const res = await fetch(getGhApiUrl(), {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${ghConfig.token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-
-        if (res.status === 409 && !isRetry) {
-          ghFileSha = null;
-          ghSyncInFlight = false;
-          return await pushToGitHub(options, true);
-        }
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.message || `HTTP ${res.status}`);
-        }
-
-        const savedObj = await res.json();
-        if (savedObj.content && savedObj.content.sha) ghFileSha = savedObj.content.sha;
+        if (!done) throw new Error("GitHub kept changing. Will retry on the next change");
         ghLastSyncedAt = new Date().toISOString();
-        setGhStatusUI("synced", "All changes saved to GitHub");
-        if (!options.silent) showToast("Saved to GitHub");
+        setGhStatusUI("synced", "All changes synced with GitHub");
+        if (!options.silent) showToast("Synced with GitHub");
       } catch (err) {
-        setGhStatusUI("error", `Save failed: ${err.message}`);
-        if (!options.silent) showToast(`GitHub save error: ${err.message}`);
+        setGhStatusUI("error", `Sync failed: ${err.message}. Changes are still saved on this device.`);
+        if (!options.silent) showToast(`GitHub sync error: ${err.message}`);
       } finally {
         ghSyncInFlight = false;
         if (ghPendingPush) {
           ghPendingPush = false;
-          scheduleGitHubPush();
+          clearTimeout(ghSyncTimer);
+          ghSyncTimer = setTimeout(() => syncNow({ silent: true }), 1500);
         }
       }
     }
 
     function scheduleGitHubPush() {
+      trackEdit();
       state.updatedAt = new Date().toISOString();
       safeSetItem(KEYS.updatedAt, state.updatedAt);
       if (!isGhConfigured()) return;
       setGhStatusUI("syncing", "Pending save to GitHub...");
       if (ghSyncTimer) clearTimeout(ghSyncTimer);
-      ghSyncTimer = setTimeout(() => pushToGitHub({ silent: true }), 1500);
+      ghSyncTimer = setTimeout(() => syncNow({ silent: true }), 1500);
     }
 
     // ---------- Summary & Filters ----------
@@ -1495,6 +1763,7 @@
                 <div class="rounded-lg border px-1.5 py-1 text-center ${meta.cls}" title="${escapeHTML(st.label)}${boardTag ? " [" + escapeHTML(boardTag) + "]" : ""}: ${escapeHTML(meta.label)}${entry.score ? " (" + escapeHTML(entry.score) + ")" : ""}">
                   <div class="text-[9px] font-bold uppercase tracking-wide opacity-80 truncate">${escapeHTML(boardTag ? boardTag : st.short)}</div>
                   <div class="text-[10px] font-extrabold truncate">${escapeHTML(entry.score ? entry.score : meta.short)}</div>
+                  ${st.id === "jm1" || st.id === "jm2" ? `<div id="pill-date-${s.key}-${st.id}" class="text-[9px] opacity-80 truncate">${escapeHTML(examLabel(s, st.id))}</div>` : ""}
                 </div>
               `;
             }).join("")}
@@ -1584,6 +1853,7 @@
                         </select>
                       </div>
                       ${boardSelectorHtml}
+                      ${renderExamDate(s, st)}
                       <input
                         type="text"
                         value="${escapeHTML(entry.score)}"
@@ -1734,6 +2004,8 @@
                 <!-- Exam Preparation Tracker -->
                 ${examEditorHtml}
 
+                ${renderCallHistory(s)}
+
                 <!-- Mobile Numbers -->
                 <div class="pt-2 border-t border-[#432119] space-y-1.5">
                   <div class="flex items-center justify-between gap-2 mb-1">
@@ -1843,7 +2115,7 @@
         "JEE Main R1 Status", "JEE Main R1 Score/Target",
         "JEE Main R2 Status", "JEE Main R2 Score/Target",
         "JEE Advanced Status", "JEE Advanced Score/Target",
-        "Mobile Numbers", "Short Notes"
+        "Mobile Numbers", "Short Notes", "JEE Main R1 Date", "JEE Main R2 Date", "Call History"
       ];
       const csvCell = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
       const rows = visible.map((s) => {
@@ -1870,7 +2142,10 @@
           state.nextFollowup[s.key] || "",
           ...stageCols,
           csvCell(phonesCsv),
-          csvCell((state.notes[s.key] || "").trim())
+          csvCell((state.notes[s.key] || "").trim()),
+          [getExamDate(s, "jm1"), getExamShift(s, "jm1")].filter(Boolean).join(" "),
+          [getExamDate(s, "jm2"), getExamShift(s, "jm2")].filter(Boolean).join(" "),
+          csvCell(getCalls(s.key).map((c) => [c.at, c.who, c.outcome, c.note].filter(Boolean).join(" ")).join("; "))
         ];
       });
       const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
@@ -1917,6 +2192,10 @@
           if (parsed.priority && typeof parsed.priority === "object") state.priority = { ...state.priority, ...parsed.priority };
           if (parsed.lastContact && typeof parsed.lastContact === "object") state.lastContact = { ...state.lastContact, ...parsed.lastContact };
           if (parsed.nextFollowup && typeof parsed.nextFollowup === "object") state.nextFollowup = { ...state.nextFollowup, ...parsed.nextFollowup };
+          ["callHistory", "examDates"].forEach((k) => {
+            Object.entries(parsed[k] || {}).forEach(([srn, v]) => { state[k][srn] = { ...state[k][srn], ...v }; });
+          });
+          Object.keys(state.callHistory).forEach(refreshLastContact);
           if (typeof parsed.waTemplate === "string") {
             state.waTemplate = parsed.waTemplate;
             document.getElementById("global-wa-template").value = state.waTemplate;
@@ -2198,7 +2477,8 @@
             ...EXAM_STAGES.map((st) => {
               const en = getExamEntry(student, st.id);
               const bt = st.id === "boards" && getBoardType(student) ? ` [${getBoardType(student)}]` : "";
-              return `• ${st.short}${bt}: ${getStatusMeta(en.status, st.id).label}${en.score ? ` (${en.score})` : ""}`;
+              const date = getExamDate(student, st.id);
+              return `• ${st.short}${bt}: ${getStatusMeta(en.status, st.id).label}${en.score ? ` (${en.score})` : ""}${date ? ` | Exam: ${formatShortDate(date)}${getExamShift(student, st.id) ? ` (${getExamShift(student, st.id)})` : ""}` : ""}`;
             }),
             `--- Contacts ---`,
             ...getStudentAllNumbers(student).map((item) => {
@@ -2389,9 +2669,14 @@
 
           const stampTag = STAMP_TAGS.find((t) => t.toLowerCase() === tag.toLowerCase());
           if (stampTag) {
-            if (idx === -1) state.lastContact[key] = { type: stampTag, date: todayStr() };
-            else if (state.lastContact[key] && state.lastContact[key].type === stampTag) delete state.lastContact[key];
-            touchAndPersist(KEYS.lastContact, state.lastContact);
+            seedHistory(key);
+            if (idx === -1) {
+              addCall(key, { at: nowLocal(), who: stampTag === "Parent Spoken" ? "Parent" : "", outcome: stampTag === "WA Sent" ? "WhatsApp sent" : "Spoke", note: "", tag: stampTag });
+            } else {
+              const mine = getCalls(key).find((c) => c.tag === stampTag && String(c.at).startsWith(todayStr()));
+              if (mine) delete state.callHistory[key][mine.id];
+            }
+            saveCalls(key);
           }
           renderFilterChips();
           renderCards();
@@ -2538,7 +2823,7 @@
         ghFileSha = null;
         safeSetItem(KEYS.ghConfig, JSON.stringify(ghConfig));
         closeGhModal();
-        await pullFromGitHub({ force: false, silent: false });
+        await syncNow({ silent: false });
       });
 
       document.getElementById("gh-btn-pull").addEventListener("click", async () => {
@@ -2546,8 +2831,9 @@
           showToast("Save GitHub settings first");
           return;
         }
+        if (!confirm("Replace the data on this device with the GitHub copy? Unsynced changes here will be removed.")) return;
         closeGhModal();
-        await pullFromGitHub({ force: true, silent: false });
+        await syncNow({ mode: "pull" });
       });
 
       document.getElementById("gh-btn-push").addEventListener("click", async () => {
@@ -2555,10 +2841,9 @@
           showToast("Save GitHub settings first");
           return;
         }
-        state.updatedAt = new Date().toISOString();
-        safeSetItem(KEYS.updatedAt, state.updatedAt);
+        if (!confirm("Replace the GitHub copy with this device's data? Changes made on other devices and not yet pulled here will be removed.")) return;
         closeGhModal();
-        await pushToGitHub({ silent: false });
+        await syncNow({ mode: "push" });
       });
 
       document.getElementById("gh-btn-disconnect").addEventListener("click", () => {
@@ -2575,9 +2860,11 @@
 
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && isGhConfigured() && !ghSyncInFlight) {
-          pullFromGitHub({ force: false, silent: true });
+          syncNow({ silent: true });
         }
       });
+
+      wireExtras();
 
       // Initial render
       updateSummaryBadges();
@@ -2586,7 +2873,7 @@
       renderCards();
 
       if (isGhConfigured()) {
-        pullFromGitHub({ force: false, silent: true });
+        syncNow({ silent: true });
       } else {
         setGhStatusUI("unconfigured", "Configure GitHub repo & token to enable auto-sync");
       }
