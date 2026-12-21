@@ -159,6 +159,17 @@
     </div>
   </div>
 
+  <!-- Call History Modal -->
+  <div id="calls-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="calls-modal-title">
+    <div class="w-full sm:max-w-lg max-h-[88vh] flex flex-col bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl">
+      <div class="px-4 py-3 border-b border-[#432119] flex items-center justify-between gap-3">
+        <h3 id="calls-modal-title" class="text-sm font-extrabold text-[#fb923c] truncate"></h3>
+        <button id="calls-modal-close" type="button" aria-label="Close communication history" class="min-h-[40px] min-w-[40px] rounded-xl bg-[#140b09] border border-[#5a2b20] text-lg font-bold">&times;</button>
+      </div>
+      <div id="calls-modal-body" class="p-4 overflow-y-auto"></div>
+    </div>
+  </div>
+
   <!-- Bulk Form Number Import Modal -->
   <div id="fno-import-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="fno-import-title">
     <div class="w-full sm:max-w-lg bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
@@ -618,8 +629,8 @@
 
     // ---------- Call history & exam dates ----------
     const CALL_WHO = ["Student", "Father", "Mother", "Guardian", "Parent", "Else"];
-    const CALL_OUTCOMES = ["Spoke", "Call back later", "No answer", "Busy / switched off", "WhatsApp sent"];
-    const REACHED = ["Spoke", "Call back later", "WhatsApp sent"];
+    const CALL_OUTCOMES = ["Spoke", "Text discussion", "Call back later", "No answer", "Busy / switched off", "WhatsApp sent"];
+    const REACHED = ["Spoke", "Text discussion", "Call back later", "WhatsApp sent"];
 
     const nowLocal = () => {
       const d = new Date();
@@ -652,7 +663,7 @@
     function refreshLastContact(key) {
       const c = getCalls(key).find((x) => REACHED.includes(x.outcome));
       if (!c) { delete state.lastContact[key]; return; }
-      const type = c.outcome === "WhatsApp sent" ? "WA Sent" : ["Father", "Mother", "Guardian", "Parent"].includes(c.who) ? "Parent Spoken" : "Called";
+      const type = c.outcome === "WhatsApp sent" ? "WA Sent" : c.outcome === "Text discussion" ? "Texted" : ["Father", "Mother", "Guardian", "Parent"].includes(c.who) ? "Parent Spoken" : "Called";
       state.lastContact[key] = { type, date: String(c.at).slice(0, 10) };
     }
 
@@ -698,29 +709,53 @@
     }
 
     function renderCallHistory(student) {
+      const calls = getCalls(student.key);
+      const last = calls[0];
+      return `
+        <div class="pt-2 border-t border-[#432119] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#fb923c]">Communication History (${calls.length})</div>
+            <div class="truncate text-[11px] text-orange-200/65">${last ? escapeHTML([formatShortDate(String(last.at).slice(0, 10)), last.who, last.outcome, last.note].filter(Boolean).join(" · ")) : "No communication logged"}</div>
+          </div>
+          <button type="button" data-open-calls="${student.key}" class="shrink-0 min-h-[36px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[#fb923c] text-[11px] font-bold">Log / View all</button>
+        </div>`;
+    }
+
+    let openCallsKey = null;
+
+    function renderCallModal() {
+      const modal = document.getElementById("calls-modal");
+      const student = STUDENTS.find((s) => s.key === openCallsKey);
+      modal.classList.toggle("hidden", !student);
+      if (!student) return;
+      document.getElementById("calls-modal-title").textContent = student.name;
+      document.getElementById("calls-modal-body").innerHTML = renderCallPanel(student);
+    }
+
+    function renderCallPanel(student) {
       const key = student.key;
       const calls = getCalls(key);
       const draft = state.callDrafts[key] || {};
       const field = "min-h-[36px] w-full min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-xs text-orange-50";
       const select = (name, label, options) => `<select data-draft-key="${key}" data-draft-field="${name}" aria-label="${label}" class="${field}">${options.map((o) => `<option ${draft[name] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
       return `
-        <div class="pt-2 border-t border-[#432119] space-y-1.5">
-          <span class="text-xs font-bold text-[#fb923c]">Call History (${calls.length})</span>
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold text-[#fb923c]">Communication History (${calls.length})</span>
           <div class="grid grid-cols-2 gap-1.5">
-            ${select("who", "Who you spoke to", CALL_WHO)}
-            ${select("outcome", "Call outcome", CALL_OUTCOMES)}
+            ${select("who", "Who you communicated with", CALL_WHO)}
+            ${select("outcome", "Type or outcome", CALL_OUTCOMES)}
           </div>
-          <input type="datetime-local" value="${escapeHTML(draft.at || nowLocal())}" data-draft-key="${key}" data-draft-field="at" aria-label="Call date and time" style="color-scheme:dark" class="${field}" />
-          <input type="text" value="${escapeHTML(draft.note || "")}" data-draft-key="${key}" data-draft-field="note" placeholder="What was discussed? (optional)" aria-label="Call note" class="${field}" />
-          <button type="button" data-log-call="${key}" class="w-full min-h-[38px] rounded-xl bg-[#fb923c] text-[#1a0f0c] text-xs font-extrabold">Log call</button>
-          <div class="max-h-56 overflow-y-auto space-y-1">
+          <input type="datetime-local" value="${escapeHTML(draft.at || nowLocal())}" data-draft-key="${key}" data-draft-field="at" aria-label="Date and time" style="color-scheme:dark" class="${field}" />
+          <input type="text" value="${escapeHTML(draft.note || "")}" data-draft-key="${key}" data-draft-field="note" placeholder="What was discussed? (optional)" aria-label="Communication note" class="${field}" />
+          <button type="button" data-log-call="${key}" class="w-full min-h-[38px] rounded-xl bg-[#fb923c] text-[#1a0f0c] text-xs font-extrabold">Log communication</button>
+          <div class="space-y-1">
             ${calls.map((c) => `
               <div class="flex items-start justify-between gap-2 bg-[#140b09] border border-[#432119] rounded-lg px-2 py-1.5 text-[11px]">
                 <div class="min-w-0 break-words">
                   <div class="text-orange-100 font-semibold">${escapeHTML(formatShortDate(String(c.at).slice(0, 10)))} ${escapeHTML(String(c.at).slice(11))} · ${escapeHTML([c.who, c.outcome].filter(Boolean).join(" · "))}</div>
                   ${c.note ? `<div class="text-orange-200/65">${escapeHTML(c.note)}</div>` : ""}
                 </div>
-                <button type="button" data-delete-call="${key}" data-call-id="${escapeHTML(c.id)}" aria-label="Delete this call" class="shrink-0 px-2 text-red-300 font-bold">&times;</button>
+                <button type="button" data-delete-call="${key}" data-call-id="${escapeHTML(c.id)}" aria-label="Delete this entry" class="shrink-0 px-2 text-red-300 font-bold">&times;</button>
               </div>`).join("")}
           </div>
         </div>`;
@@ -734,7 +769,19 @@
         const key = el.dataset.draftKey;
         state.callDrafts[key] = { ...state.callDrafts[key], [el.dataset.draftField]: el.value };
       };
+      const modal = document.getElementById("calls-modal");
+      const closeCalls = () => { openCallsKey = null; renderCallModal(); };
       grid.addEventListener("input", saveDraft);
+      modal.addEventListener("input", saveDraft);
+      modal.addEventListener("change", saveDraft);
+      grid.addEventListener("click", (e) => {
+        const open = e.target.closest("[data-open-calls]");
+        if (open) { openCallsKey = open.dataset.openCalls; renderCallModal(); }
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal || e.target.closest("#calls-modal-close")) closeCalls();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCalls(); });
       grid.addEventListener("change", (e) => {
         saveDraft(e);
         const el = e.target.closest("[data-exam-date-key], [data-exam-shift-key]");
@@ -748,7 +795,7 @@
         document.getElementById(`pill-date-${key}-${stage}`).textContent = examLabel(student, stage);
         touchAndPersist(KEYS.examDates, state.examDates);
       });
-      grid.addEventListener("click", (e) => {
+      modal.addEventListener("click", (e) => {
         const log = e.target.closest("[data-log-call]");
         const del = e.target.closest("[data-delete-call]");
         if (log) {
@@ -758,15 +805,16 @@
           addCall(key, { at: d.at || nowLocal(), who: d.who || CALL_WHO[0], outcome: d.outcome || CALL_OUTCOMES[0], note: (d.note || "").trim() });
           delete state.callDrafts[key];
           saveCalls(key);
-          showToast("Call logged");
+          showToast("Communication logged");
         } else if (del) {
           const key = del.dataset.deleteCall;
           delete state.callHistory[key][del.dataset.callId];
           saveCalls(key);
-          showToast("Call deleted. Use Undo to bring it back");
+          showToast("Entry deleted. Use Undo to bring it back");
         } else return;
         renderFilterChips();
         renderCards();
+        renderCallModal();
       });
 
       document.getElementById("btn-undo").addEventListener("click", undoLast);
@@ -1188,6 +1236,7 @@
       updateSummaryBadges();
       renderGlobalWaPresets();
       renderFilterChips();
+      if (!document.getElementById("calls-modal").contains(el)) renderCallModal();
       // Do not rebuild the cards underneath someone who is typing
       if (grid.contains(el) && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
         el.addEventListener("blur", () => setTimeout(renderCards, 250), { once: true });
@@ -2115,7 +2164,7 @@
         "JEE Main R1 Status", "JEE Main R1 Score/Target",
         "JEE Main R2 Status", "JEE Main R2 Score/Target",
         "JEE Advanced Status", "JEE Advanced Score/Target",
-        "Mobile Numbers", "Short Notes", "JEE Main R1 Date", "JEE Main R2 Date", "Call History"
+        "Mobile Numbers", "Short Notes", "JEE Main R1 Date", "JEE Main R2 Date", "Communication History"
       ];
       const csvCell = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
       const rows = visible.map((s) => {
