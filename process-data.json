@@ -1,0 +1,876 @@
+{
+  "app": "class11-process-tracker",
+  "version": 1,
+  "updatedAt": "2026-12-21T05:32:01.265Z",
+  "students": {
+    "2460052636": {
+      "id": "2460052636",
+      "sno": 8,
+      "fno": "2460052636",
+      "name": "Mohd Aamir Aftab",
+      "father": "Aftab Alam",
+      "batch": "BITN-I6-E01",
+      "phone": "8962677106",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8962677106"
+        },
+        {
+          "label": "M2",
+          "number": "9630422110"
+        },
+        {
+          "label": "M3",
+          "number": "7415896304"
+        }
+      ]
+    },
+    "2460145602": {
+      "id": "2460145602",
+      "sno": 16,
+      "fno": "2460145602",
+      "name": "Kanishk Rishishwar",
+      "father": "Brijendra Rishishwar",
+      "batch": "BITN-I6-E01",
+      "phone": "9926124247",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9926124247"
+        },
+        {
+          "label": "M2",
+          "number": "9826224247"
+        }
+      ]
+    },
+    "2460154863": {
+      "id": "2460154863",
+      "sno": 4,
+      "fno": "2460154863",
+      "name": "Arnav Mishra",
+      "father": "Ritesh Mishra",
+      "batch": "BITN-I6-E01",
+      "phone": "7999370847",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7999370847"
+        },
+        {
+          "label": "M2",
+          "number": "8989646360"
+        },
+        {
+          "label": "M3",
+          "number": "9425043140"
+        }
+      ]
+    },
+    "2460156586": {
+      "id": "2460156586",
+      "sno": 10,
+      "fno": "2460156586",
+      "name": "Aagya Shankhwar",
+      "father": "Arvind Kumar",
+      "batch": "BITN-I6-E01",
+      "phone": "9425009812",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9425009812"
+        },
+        {
+          "label": "M2",
+          "number": "9425365768"
+        }
+      ]
+    },
+    "2460156690": {
+      "id": "2460156690",
+      "sno": 12,
+      "fno": "2460156690",
+      "name": "Navya",
+      "father": "Dharmendra Singh Chauhan",
+      "batch": "BITN-I6-E01",
+      "phone": "9568487907",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9568487907"
+        },
+        {
+          "label": "M2",
+          "number": "8528697842"
+        }
+      ]
+    },
+    "2460180073": {
+      "id": "2460180073",
+      "sno": 13,
+      "fno": "2460180073",
+      "name": "Dhruva Malani",
+      "father": "Jayesh Kumar Malani",
+      "batch": "BITN-I6-E01",
+      "phone": "9575981000",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9575981000"
+        }
+      ]
+    },
+    "2460186956": {
+      "id": "2460186956",
+      "sno": 25,
+      "fno": "2460186956",
+      "name": "Akshat Singh",
+      "father": "Rajesh Singh",
+      "batch": "BITN-I6-M01",
+      "phone": "8318069062",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8318069062"
+        },
+        {
+          "label": "M2",
+          "number": "8840533882"
+        }
+      ]
+    },
+    "2460201362": {
+      "id": "2460201362",
+      "sno": 19,
+      "fno": "2460201362",
+      "name": "Aarjav Jain",
+      "father": "Pradeep Jain",
+      "batch": "BITN-I6-M01",
+      "phone": "8319035332",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8319035332"
+        },
+        {
+          "label": "M2",
+          "number": "9893606305"
+        }
+      ]
+    },
+    "2460202510": {
+      "id": "2460202510",
+      "sno": 15,
+      "fno": "2460202510",
+      "name": "Ibrahim Shaikh",
+      "father": "Aijaz Ahmed Shaikh",
+      "batch": "BITN-I6-E01",
+      "phone": "9819814644",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9819814644"
+        },
+        {
+          "label": "M2",
+          "number": "9920549207"
+        },
+        {
+          "label": "M3",
+          "number": "6265039113"
+        }
+      ]
+    },
+    "2460202774": {
+      "id": "2460202774",
+      "sno": 11,
+      "fno": "2460202774",
+      "name": "Tanveer Shafi",
+      "father": "Abdul Kayyum Shafi",
+      "batch": "BITN-I6-E01",
+      "phone": "9425637850",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9425637850"
+        },
+        {
+          "label": "M2",
+          "number": "8989848989"
+        }
+      ]
+    },
+    "2460205364": {
+      "id": "2460205364",
+      "sno": 14,
+      "fno": "2460205364",
+      "name": "Suryansh Singh Thakur",
+      "father": "Sushil Thakur",
+      "batch": "BITN-I6-E01",
+      "phone": "9623267200",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9623267200"
+        },
+        {
+          "label": "M2",
+          "number": "9623277200"
+        }
+      ]
+    },
+    "2460213661": {
+      "id": "2460213661",
+      "sno": 17,
+      "fno": "2460213661",
+      "name": "Adarsh Khakre",
+      "father": "Subash Khakre",
+      "batch": "BITN-I6-E01",
+      "phone": "9990180521",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9990180521"
+        },
+        {
+          "label": "M2",
+          "number": "9284653696"
+        }
+      ]
+    },
+    "2460219659": {
+      "id": "2460219659",
+      "sno": 36,
+      "fno": "2460219659",
+      "name": "Atharva Jain",
+      "father": "Ashish Jain",
+      "batch": "BITN-I6-M01",
+      "phone": "9827535795",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9827535795"
+        },
+        {
+          "label": "M2",
+          "number": "9755659597"
+        }
+      ]
+    },
+    "2460263521": {
+      "id": "2460263521",
+      "sno": 37,
+      "fno": "2460263521",
+      "name": "Ayush Chikane",
+      "father": "Nandkishor Chikane",
+      "batch": "BITN-I6-M01",
+      "phone": "9827557684",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9827557684"
+        },
+        {
+          "label": "M2",
+          "number": "9685833258"
+        }
+      ]
+    },
+    "2460274446": {
+      "id": "2460274446",
+      "sno": 21,
+      "fno": "2460274446",
+      "name": "Akshat Jain",
+      "father": "Nitesh Jain",
+      "batch": "BITN-I6-M01",
+      "phone": "7869003282",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7869003282"
+        },
+        {
+          "label": "M2",
+          "number": "9413102311"
+        },
+        {
+          "label": "M3",
+          "number": "9131179662"
+        }
+      ]
+    },
+    "2460277107": {
+      "id": "2460277107",
+      "sno": 2,
+      "fno": "2460277107",
+      "name": "Palak Khatarkar",
+      "father": "Pramod Khatarkar",
+      "batch": "BITN-I6-E01",
+      "phone": "7697421291",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7697421291"
+        },
+        {
+          "label": "M2",
+          "number": "8085376352"
+        }
+      ]
+    },
+    "2460282830": {
+      "id": "2460282830",
+      "sno": 38,
+      "fno": "2460282830",
+      "name": "Ekansh Deshmukh",
+      "father": "Ashish Deshmukh",
+      "batch": "BITN-I6-M01",
+      "phone": "9892900036",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9892900036"
+        },
+        {
+          "label": "M2",
+          "number": "9937002436"
+        },
+        {
+          "label": "M3",
+          "number": "9136011511"
+        }
+      ]
+    },
+    "2460288663": {
+      "id": "2460288663",
+      "sno": 41,
+      "fno": "2460288663",
+      "name": "Anay Shrivastava",
+      "father": "Rajesh Shrivastava",
+      "batch": "BITN-I6-M01",
+      "phone": "9993171850",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9993171850"
+        },
+        {
+          "label": "M2",
+          "number": "9131061939"
+        },
+        {
+          "label": "M3",
+          "number": "9589904289"
+        }
+      ]
+    },
+    "2460334514": {
+      "id": "2460334514",
+      "sno": 1,
+      "fno": "2460334514",
+      "name": "Divyanshu Singh",
+      "father": "Dilip Kumar Rai",
+      "batch": "BITN-I6-E01",
+      "phone": "7505022598",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7505022598"
+        },
+        {
+          "label": "M2",
+          "number": "6296228453"
+        }
+      ]
+    },
+    "2460350110": {
+      "id": "2460350110",
+      "sno": 26,
+      "fno": "2460350110",
+      "name": "Pawan Patil",
+      "father": "Prakash Patil",
+      "batch": "BITN-I6-M01",
+      "phone": "9039831320",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9039831320"
+        },
+        {
+          "label": "M2",
+          "number": "9424476605"
+        }
+      ]
+    },
+    "2460351504": {
+      "id": "2460351504",
+      "sno": 9,
+      "fno": "2460351504",
+      "name": "Soham Belawat",
+      "father": "Kudeep Belawat",
+      "batch": "BITN-I6-E01",
+      "phone": "9406921590",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9406921590"
+        }
+      ]
+    },
+    "2460353788": {
+      "id": "2460353788",
+      "sno": 20,
+      "fno": "2460353788",
+      "name": "Rishann Sharma",
+      "father": "Rishi Sharma",
+      "batch": "BITN-I6-M01",
+      "phone": "7354608186",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7354608186"
+        },
+        {
+          "label": "M2",
+          "number": "7049661648"
+        }
+      ]
+    },
+    "2460365645": {
+      "id": "2460365645",
+      "sno": 35,
+      "fno": "2460365645",
+      "name": "Bharat Sonakiya",
+      "father": "Pranav Kumar Sonakiya",
+      "batch": "BITN-I6-M01",
+      "phone": "9826923551",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9826923551"
+        },
+        {
+          "label": "M2",
+          "number": "9981744379"
+        }
+      ]
+    },
+    "2460377591": {
+      "id": "2460377591",
+      "sno": 22,
+      "fno": "2460377591",
+      "name": "Krishna Chadar",
+      "father": "",
+      "batch": "BITN-I6-M01",
+      "phone": "7999844573",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7999844573"
+        }
+      ]
+    },
+    "2460384728": {
+      "id": "2460384728",
+      "sno": 27,
+      "fno": "2460384728",
+      "name": "Divya Ramchandani",
+      "father": "Jagdish Ramchandani",
+      "batch": "BITN-I6-M01",
+      "phone": "9098426429",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9098426429"
+        },
+        {
+          "label": "M2",
+          "number": "9827308311"
+        }
+      ]
+    },
+    "2460390213": {
+      "id": "2460390213",
+      "sno": 30,
+      "fno": "2460390213",
+      "name": "Naman Raghuwanshi",
+      "father": "Keshav Singh Raghuwanshi",
+      "batch": "BITN-I6-M01",
+      "phone": "9425036934",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9425036934"
+        },
+        {
+          "label": "M2",
+          "number": "9479776934"
+        }
+      ]
+    },
+    "2460400978": {
+      "id": "2460400978",
+      "sno": 5,
+      "fno": "2460400978",
+      "name": "Ayushman Singh",
+      "father": "Deepak Kumar",
+      "batch": "BITN-I6-E01",
+      "phone": "8120857066",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8120857066"
+        },
+        {
+          "label": "M2",
+          "number": "9926794374"
+        },
+        {
+          "label": "M3",
+          "number": "8839384826"
+        }
+      ]
+    },
+    "2460404742": {
+      "id": "2460404742",
+      "sno": 28,
+      "fno": "2460404742",
+      "name": "Rishik Kale",
+      "father": "Mangalmurti Kale",
+      "batch": "BITN-I6-M01",
+      "phone": "9179743304",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9179743304"
+        },
+        {
+          "label": "M2",
+          "number": "6264433280"
+        }
+      ]
+    },
+    "2460408019": {
+      "id": "2460408019",
+      "sno": 32,
+      "fno": "2460408019",
+      "name": "Kavya Lakhera",
+      "father": "Amit Lakhera",
+      "batch": "BITN-I6-M01",
+      "phone": "9691107790",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9691107790"
+        },
+        {
+          "label": "M2",
+          "number": "9340537687"
+        }
+      ]
+    },
+    "2460437873": {
+      "id": "2460437873",
+      "sno": 34,
+      "fno": "2460437873",
+      "name": "Dev Rawal",
+      "father": "Anil",
+      "batch": "BITN-I6-M01",
+      "phone": "9826706408",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9826706408"
+        },
+        {
+          "label": "M2",
+          "number": "8470994394"
+        }
+      ]
+    },
+    "2460445868": {
+      "id": "2460445868",
+      "sno": 42,
+      "fno": "2460445868",
+      "name": "Abhya Singh",
+      "father": "Dinesh Kumar",
+      "batch": "BITN-I6-M01",
+      "phone": "9993271199",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9993271199"
+        },
+        {
+          "label": "M2",
+          "number": "9630991555"
+        }
+      ]
+    },
+    "2460493302": {
+      "id": "2460493302",
+      "sno": 39,
+      "fno": "2460493302",
+      "name": "Dewansh Prajapati",
+      "father": "Suresh Prajapati",
+      "batch": "BITN-I6-M01",
+      "phone": "9893588701",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9893588701"
+        },
+        {
+          "label": "M2",
+          "number": "8839249045"
+        }
+      ]
+    },
+    "2460497131": {
+      "id": "2460497131",
+      "sno": 23,
+      "fno": "2460497131",
+      "name": "Unnati Bilwe",
+      "father": "Ramdas Sakharam Bilwe",
+      "batch": "BITN-I6-M01",
+      "phone": "8275733047",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8275733047"
+        },
+        {
+          "label": "M2",
+          "number": "9404690325"
+        },
+        {
+          "label": "M3",
+          "number": "9111444626"
+        }
+      ]
+    },
+    "2460503549": {
+      "id": "2460503549",
+      "sno": 3,
+      "fno": "2460503549",
+      "name": "Namit Shivapori",
+      "father": "Amitab Shavapori",
+      "batch": "BITN-I6-E01",
+      "phone": "7869695117",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "7869695117"
+        },
+        {
+          "label": "M2",
+          "number": "9893760345"
+        }
+      ]
+    },
+    "2460535578": {
+      "id": "2460535578",
+      "sno": 6,
+      "fno": "2460535578",
+      "name": "Aastha Sahu",
+      "father": "Dinesh Kumar Sahu",
+      "batch": "BITN-I6-E01",
+      "phone": "8236047501",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8236047501"
+        },
+        {
+          "label": "M3",
+          "number": "9826600839"
+        }
+      ]
+    },
+    "2460541498": {
+      "id": "2460541498",
+      "sno": 33,
+      "fno": "2460541498",
+      "name": "Charveesaxena",
+      "father": "Vikas Saxena",
+      "batch": "BITN-I6-M01",
+      "phone": "9753913157",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9753913157"
+        },
+        {
+          "label": "M2",
+          "number": "9826069117"
+        }
+      ]
+    },
+    "2460545162": {
+      "id": "2460545162",
+      "sno": 40,
+      "fno": "2460545162",
+      "name": "Aashna Tiwari",
+      "father": "Dr Pritesh Tiwari",
+      "batch": "BITN-I6-M01",
+      "phone": "9893749294",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9893749294"
+        },
+        {
+          "label": "M2",
+          "number": "9993078883"
+        }
+      ]
+    },
+    "2460546429": {
+      "id": "2460546429",
+      "sno": 44,
+      "fno": "2460546429",
+      "name": "Siddharth Rao",
+      "father": "Raja Ranjan Rao",
+      "batch": "BITN-I6-M01",
+      "phone": "9997326000",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9997326000"
+        },
+        {
+          "label": "M2",
+          "number": "9870691235"
+        }
+      ]
+    },
+    "2460571447": {
+      "id": "2460571447",
+      "sno": 24,
+      "fno": "2460571447",
+      "name": "Prateek Patel",
+      "father": "Narendra Patel",
+      "batch": "BITN-I6-M01",
+      "phone": "8287686785",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8287686785"
+        },
+        {
+          "label": "M2",
+          "number": "8109658264"
+        }
+      ]
+    },
+    "2460574623": {
+      "id": "2460574623",
+      "sno": 29,
+      "fno": "2460574623",
+      "name": "Pintu Prajapati",
+      "father": "Vinod Kumar Prajapati",
+      "batch": "BITN-I6-M01",
+      "phone": "9399875869",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9399875869"
+        },
+        {
+          "label": "M2",
+          "number": "7987878219"
+        }
+      ]
+    },
+    "2460579038": {
+      "id": "2460579038",
+      "sno": 31,
+      "fno": "2460579038",
+      "name": "Atharv Patel",
+      "father": "Ramlakhan Patel",
+      "batch": "BITN-I6-M01",
+      "phone": "9425372388",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9425372388"
+        },
+        {
+          "label": "M2",
+          "number": "7440536392"
+        }
+      ]
+    },
+    "2460580606": {
+      "id": "2460580606",
+      "sno": 43,
+      "fno": "2460580606",
+      "name": "Purvi",
+      "father": "Sunil Kumar Rathore",
+      "batch": "BITN-I6-M01",
+      "phone": "9993724180",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9993724180"
+        },
+        {
+          "label": "M2",
+          "number": "9171906046"
+        },
+        {
+          "label": "M3",
+          "number": "8085862282"
+        }
+      ]
+    },
+    "2460670906": {
+      "id": "2460670906",
+      "sno": 18,
+      "fno": "2460670906",
+      "name": "Neel Uttamchandani",
+      "father": "Deepak Uttamchandani",
+      "batch": "BITN-I6-M01",
+      "phone": "9893406876",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "9893406876"
+        },
+        {
+          "label": "M2",
+          "number": "8602006876"
+        },
+        {
+          "label": "M3",
+          "number": "7415116876"
+        }
+      ]
+    },
+    "2460917533": {
+      "id": "2460917533",
+      "sno": 7,
+      "fno": "2460917533",
+      "name": "Aman Raikwar",
+      "father": "Virendra Raikwar",
+      "batch": "BITN-I6-E01",
+      "phone": "8839180069",
+      "phones": [
+        {
+          "label": "M1",
+          "number": "8839180069"
+        },
+        {
+          "label": "M2",
+          "number": "8085458121"
+        }
+      ]
+    }
+  },
+  "chapters": {},
+  "microGoals": {},
+  "notes": {},
+  "refsEnabled": {},
+  "primaryPhones": {}
+}
