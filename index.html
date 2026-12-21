@@ -333,9 +333,6 @@
           Restore Backup
           <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="btn-copy-bookmarklet" type="button" title="Copy Astra auto-paste bookmarklet code" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition active:scale-[0.98]">
-          Copy Astra Bookmarklet
-        </button>
       </div>
       <p class="text-[11px] text-orange-200/65">
         All notes, phone labels, and exam prep records are linked to each student's permanent <strong>SRN</strong>, so adding or updating Form Numbers later will never erase any saved progress.
@@ -344,7 +341,7 @@
 
     <!-- Student Cards Grid -->
     <section aria-label="Student Directory Cards">
-      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start"></div>
+      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start"></div>
 
       <!-- Empty Filter State -->
       <div id="empty-state" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-8 sm:p-12 text-center">
@@ -416,17 +413,31 @@
     ];
 
     const BOARD_TYPES = ["CBSE", "ICSE", "MP"];
-    const EXAM_STATUSES = [
+    const BOARD_STATUSES = [
       { value: "not_started", label: "Not Started", short: "—", cls: "bg-[#140b09] text-orange-200/65 border-[#5a2b20]" },
-      { value: "preparing", label: "Preparing", short: "Prep", cls: "bg-orange-400/15 text-orange-300 border-orange-500/40" },
-      { value: "needs_focus", label: "Needs Focus", short: "Focus", cls: "bg-red-500/20 text-red-300 border-red-500/45" },
-      { value: "ready", label: "Ready / Mock OK", short: "Ready", cls: "bg-amber-400/15 text-amber-300 border-amber-400/40" },
-      { value: "done", label: "Completed", short: "Done", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/45" }
+      { value: "pre_board_done", label: "Pre Board Done", short: "PB Done", cls: "bg-sky-500/15 text-sky-300 border-sky-400/40" },
+      { value: "upcoming_preboard", label: "Upcoming Preboard", short: "Upc PB", cls: "bg-orange-500/15 text-orange-200 border-orange-400/40" },
+      { value: "needs_attention", label: "Needs Attention", short: "Attn", cls: "bg-red-500/20 text-red-300 border-red-500/45" },
+      { value: "writing_mock", label: "Writing Mock", short: "Mock", cls: "bg-orange-400/15 text-orange-300 border-orange-500/40" },
+      { value: "ready", label: "Ready", short: "Ready", cls: "bg-amber-400/15 text-amber-300 border-amber-400/40" },
+      { value: "completed", label: "Completed", short: "Done", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/45" }
     ];
+
+    const JEE_STATUSES = [
+      { value: "not_started", label: "Not Started", short: "—", cls: "bg-[#140b09] text-orange-200/65 border-[#5a2b20]" },
+      { value: "need_chapter_prep", label: "Need Chapter Prep", short: "Ch Prep", cls: "bg-red-500/20 text-red-300 border-red-500/45" },
+      { value: "writing_mock", label: "Writing Mock", short: "Mock", cls: "bg-orange-400/15 text-orange-300 border-orange-500/40" },
+      { value: "not_to_target", label: "Not to Target", short: "Skip", cls: "bg-[#1f1310] text-orange-200/45 border-[#432119]" },
+      { value: "main_goal", label: "Main Goal", short: "Main", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/45" },
+      { value: "side_goal", label: "Side Goal", short: "Side", cls: "bg-amber-400/15 text-amber-300 border-amber-400/40" }
+    ];
+
+    function getStageStatuses(stageId) {
+      return stageId === "boards" ? BOARD_STATUSES : JEE_STATUSES;
+    }
 
     const ASTRA_REPORT_URL = "https://astra.allen.in/report-management/student-performance";
     const KEEP_LABEL_URL = "https://keep.google.com/#label/Enthuse%2520Mentee";
-    const BOOKMARKLET_CODE = `javascript:(async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(!t)return window['al'+'ert']('Clipboard is empty. Copy a Form No. first.');const inp=document.querySelector('input[type="text"],input:not([type])');if(!inp)return window['al'+'ert']('Form No. input box not found on this page.');const set=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;set.call(inp,t);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{const btn=[...document.querySelectorAll('button')].find(b=>/search/i.test(b.textContent));if(btn)btn.click();},150);}catch(e){window['al'+'ert']('Allow clipboard permission or paste manually: '+e.message);}})();`;
 
     const WA_PRESETS = [
       {
@@ -491,10 +502,11 @@
       primaryPhones: {},  // { [srn]: "98..." }
       phoneRoles: {},     // { [`${srn}_${label}`]: "Father" }
       noWa: {},           // { [`${srn}_${phone}`]: true }
-      priority: {},       // { [srn]: 1|2|3 }
+      priority: {},       // Student Type assignments: 1=A, 2=B, 3=C, 4=D (legacy storage field)
       lastContact: {},    // { [srn]: { type, date } }
       nextFollowup: {},   // { [srn]: "YYYY-MM-DD" }
       expandedKey: null,
+      openExamTrackers: {},
       updatedAt: "2026-01-01T00:00:00.000Z",
       editingRoleKey: null,
       addingPhoneFor: null,
@@ -578,37 +590,65 @@
       return BOARD_TYPES.includes(v) ? v : "";
     }
 
+    function normalizeLegacyStatus(rawStatus, stageId) {
+      if (stageId === "boards") {
+        if (rawStatus === "needs_focus") return "needs_attention";
+        if (rawStatus === "done") return "completed";
+        if (rawStatus === "preparing") return "writing_mock";
+      } else {
+        if (rawStatus === "needs_focus") return "need_chapter_prep";
+        if (rawStatus === "preparing") return "writing_mock";
+      }
+      return rawStatus;
+    }
+
     function getExamEntry(student, stageId) {
       const record = state.examPrep[student.key] || {};
       const stage = record[stageId] || {};
+      const list = getStageStatuses(stageId);
+      const normalized = normalizeLegacyStatus(stage.status, stageId);
       return {
-        status: EXAM_STATUSES.some((s) => s.value === stage.status) ? stage.status : "not_started",
+        status: list.some((s) => s.value === normalized) ? normalized : "not_started",
         score: typeof stage.score === "string" ? stage.score : ""
       };
     }
 
-    function getStatusMeta(val) {
-      return EXAM_STATUSES.find((s) => s.value === val) || EXAM_STATUSES[0];
+    function getStatusMeta(val, stageId) {
+      const list = stageId ? getStageStatuses(stageId) : [...BOARD_STATUSES, ...JEE_STATUSES];
+      return list.find((s) => s.value === val) || BOARD_STATUSES[0];
     }
 
     function isStageProgressed(student, stageId) {
       const e = getExamEntry(student, stageId);
-      return e.status === "ready" || e.status === "done";
+      if (stageId === "boards") {
+        return e.status === "ready" || e.status === "completed" || e.status === "pre_board_done";
+      }
+      return e.status === "writing_mock" || e.status === "main_goal" || e.status === "side_goal";
     }
 
     function hasAnyNeedsFocus(student) {
-      return EXAM_STAGES.some((st) => getExamEntry(student, st.id).status === "needs_focus");
+      return EXAM_STAGES.some((st) => {
+        const status = getExamEntry(student, st.id).status;
+        return st.id === "boards" ? status === "needs_attention" : status === "need_chapter_prep";
+      });
     }
 
-    function getStudentPriority(student) {
-      const val = Number(state.priority[student.key]);
-      return [1, 2, 3].includes(val) ? val : 0;
+    function getStudentType(student) {
+      const raw = state.priority[student.key];
+      const letter = String(raw || "").trim().toUpperCase();
+      const val = /^[A-D]$/.test(letter) ? letter.charCodeAt(0) - 64 : Number(raw);
+      return [1, 2, 3, 4].includes(val) ? val : 0;
     }
 
-    function getPriorityBadgeStyle(prio) {
-      if (prio === 1) return "bg-red-500/25 text-red-300 border-red-500/45";
-      if (prio === 2) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
-      if (prio === 3) return "bg-orange-400/25 text-orange-300 border-orange-400/45";
+    function getStudentTypeLabel(type) {
+      return type ? `Type ${String.fromCharCode(64 + type)}` : "";
+    }
+
+    function getTypeBadgeStyle(type) {
+      if (type === 1) return "bg-sky-500/20 text-sky-300 border-sky-400/40";
+      if (type === 2) return "bg-emerald-500/20 text-emerald-300 border-emerald-400/40";
+      if (type === 3) return "bg-amber-500/20 text-amber-300 border-amber-400/40";
+      if (type === 4) return "bg-violet-500/20 text-violet-300 border-violet-400/40";
       return "";
     }
 
@@ -1045,9 +1085,9 @@
       const toBeCalledCount = STUDENTS.filter((s) => !isStudentCalled(s)).length;
       const focusCount = STUDENTS.filter((s) => hasAnyNeedsFocus(s)).length;
       const missingFnoCount = STUDENTS.filter((s) => !getFormNo(s)).length;
-      const p1Count = STUDENTS.filter((s) => getStudentPriority(s) === 1).length;
-      const p2Count = STUDENTS.filter((s) => getStudentPriority(s) === 2).length;
-      const p3Count = STUDENTS.filter((s) => getStudentPriority(s) === 3).length;
+      const typeCounts = [1, 2, 3, 4].map((type) =>
+        STUDENTS.filter((s) => getStudentType(s) === type).length
+      );
       const boardsReady = STUDENTS.filter((s) => isStageProgressed(s, "boards")).length;
       const cbseCount = STUDENTS.filter((s) => getBoardType(s) === "CBSE").length;
       const icseCount = STUDENTS.filter((s) => getBoardType(s) === "ICSE").length;
@@ -1062,6 +1102,10 @@
 
       const chips = [
         { key: "ALL", label: `All (${STUDENTS.length})` },
+        { key: "TYPE_A", label: `Type A (${typeCounts[0]})`, accent: "sky" },
+        { key: "TYPE_B", label: `Type B (${typeCounts[1]})`, accent: "emerald" },
+        { key: "TYPE_C", label: `Type C (${typeCounts[2]})`, accent: "amber" },
+        { key: "TYPE_D", label: `Type D (${typeCounts[3]})`, accent: "violet" },
         { key: "NEEDS_FOCUS", label: `Needs Focus (${focusCount})`, accent: "rose" },
         { key: "DUE", label: `Due / Overdue (${dueCount})`, accent: "rose" },
         { key: "STALE", label: `No contact ${STALE_DAYS}d+ (${staleCount})`, accent: "orange" },
@@ -1073,9 +1117,6 @@
         { key: "JM1_READY", label: `JEE M1 Ready/Done (${jm1Ready})`, accent: "sky" },
         { key: "JM2_READY", label: `JEE M2 Ready/Done (${jm2Ready})`, accent: "violet" },
         { key: "JADV_READY", label: `JEE Adv Ready/Done (${jadvReady})`, accent: "emerald" },
-        { key: "PRIORITY_1", label: `Priority 1 (${p1Count})`, accent: "rose" },
-        { key: "PRIORITY_2", label: `Priority 2 (${p2Count})`, accent: "amber" },
-        { key: "PRIORITY_3", label: `Priority 3 (${p3Count})`, accent: "sky" },
         { key: "MISSING_FNO", label: `Missing Fno (${missingFnoCount})`, accent: "orange" },
         { key: "HAS_NOTES", label: `Has Notes (${notesCount})`, accent: "amber" },
         { key: "HAS_NO_WA", label: `No WA Flag (${noWaCount})`, accent: "rose" }
@@ -1094,7 +1135,8 @@
             sky: "text-orange-300",
             amber: "text-amber-300",
             violet: "text-red-300",
-            emerald: "text-emerald-300"
+            emerald: "text-emerald-300",
+            violet: "text-violet-300"
           };
           cls = base + `font-semibold bg-[#2a1712] ${colors[c.accent] || "text-orange-200/85"} hover:bg-[#3a1f18] border border-[#5a2b20]/80`;
         }
@@ -1117,7 +1159,7 @@
         const noteVal = (state.notes[s.key] || "").trim();
         const extras = state.extraPhones[s.key] || [];
         const hasNoWa = getStudentAllNumbers(s).some((item) => !!state.noWa[`${s.key}_${item.number}`]);
-        const prio = getStudentPriority(s);
+        const studentType = getStudentType(s);
 
         let matchFilter = true;
         if (state.filter === "NEEDS_FOCUS") matchFilter = hasAnyNeedsFocus(s);
@@ -1131,9 +1173,10 @@
         else if (state.filter === "JM1_READY") matchFilter = isStageProgressed(s, "jm1");
         else if (state.filter === "JM2_READY") matchFilter = isStageProgressed(s, "jm2");
         else if (state.filter === "JADV_READY") matchFilter = isStageProgressed(s, "jadv");
-        else if (state.filter === "PRIORITY_1") matchFilter = prio === 1;
-        else if (state.filter === "PRIORITY_2") matchFilter = prio === 2;
-        else if (state.filter === "PRIORITY_3") matchFilter = prio === 3;
+        else if (state.filter === "TYPE_A") matchFilter = studentType === 1;
+        else if (state.filter === "TYPE_B") matchFilter = studentType === 2;
+        else if (state.filter === "TYPE_C") matchFilter = studentType === 3;
+        else if (state.filter === "TYPE_D") matchFilter = studentType === 4;
         else if (state.filter === "MISSING_FNO") matchFilter = !fno;
         else if (state.filter === "HAS_NOTES") matchFilter = noteVal.length > 0;
         else if (state.filter === "HAS_NO_WA") matchFilter = hasNoWa;
@@ -1141,13 +1184,14 @@
         const examSearchText = EXAM_STAGES.map((st) => {
           const e = getExamEntry(s, st.id);
           const bt = st.id === "boards" ? getBoardType(s) : "";
-          return `${st.label} ${bt} ${getStatusMeta(e.status).label} ${e.score}`;
+          return `${st.label} ${bt} ${getStatusMeta(e.status, st.id).label} ${e.score}`;
         }).join(" ").toLowerCase();
 
-        const prioSearchMatch =
-          (prio === 1 && ("p1".includes(q) || "priority 1".includes(q))) ||
-          (prio === 2 && ("p2".includes(q) || "priority 2".includes(q))) ||
-          (prio === 3 && ("p3".includes(q) || "priority 3".includes(q)));
+        const typeSearchMatch =
+          (studentType === 1 && (q === "a" || q === "type a")) ||
+          (studentType === 2 && (q === "b" || q === "type b")) ||
+          (studentType === 3 && (q === "c" || q === "type c")) ||
+          (studentType === 4 && (q === "d" || q === "type d"));
 
         const matchQuery =
           !q ||
@@ -1161,7 +1205,7 @@
           extras.some((p) => p.includes(q)) ||
           noteVal.toLowerCase().includes(q) ||
           examSearchText.includes(q) ||
-          prioSearchMatch ||
+          typeSearchMatch ||
           (hasNoWa && ("no wa".includes(q) || "nowa".includes(q)));
 
         return matchFilter && matchQuery;
@@ -1169,14 +1213,14 @@
 
       if (state.filter === "DUE") {
         filtered.sort((a, b) =>
-          (state.nextFollowup[a.key] || "").localeCompare(state.nextFollowup[b.key] || "") ||
-          (getStudentPriority(a) || 99) - (getStudentPriority(b) || 99) || a.srn - b.srn);
+          (state.nextFollowup[a.key] || "").localeCompare(state.nextFollowup[b.key] || "") || a.srn - b.srn);
       } else if (state.filter === "STALE") {
         filtered.sort((a, b) =>
-          ((state.lastContact[a.key] || {}).date || "").localeCompare((state.lastContact[b.key] || {}).date || "") ||
-          (getStudentPriority(a) || 99) - (getStudentPriority(b) || 99) || a.srn - b.srn);
+          ((state.lastContact[a.key] || {}).date || "").localeCompare((state.lastContact[b.key] || {}).date || "") || a.srn - b.srn);
       } else {
-        filtered.sort((a, b) => a.srn - b.srn);
+        // In the full directory, group students by Type A-D; unassigned students appear last.
+        filtered.sort((a, b) =>
+          (getStudentType(a) || 99) - (getStudentType(b) || 99) || a.srn - b.srn);
       }
       return filtered;
     }
@@ -1421,7 +1465,7 @@
         const fno = getFormNo(s);
         const noteText = state.notes[s.key] || "";
         const hasNote = noteText.trim().length > 0;
-        const prio = getStudentPriority(s);
+        const studentType = getStudentType(s);
         const phones = getStudentAllNumbers(s);
         const isAdding = state.addingPhoneFor === s.key;
         const isExpanded = state.expandedKey === s.key;
@@ -1432,7 +1476,7 @@
         const notePreview = noteText.trim().replace(/\s+/g, " ");
         const needsFocus = hasAnyNeedsFocus(s);
 
-        const cardBorderCls = needsFocus || prio === 1
+        const cardBorderCls = needsFocus
           ? "border-red-500/60"
           : isStageProgressed(s, "jadv")
             ? "border-emerald-500/55"
@@ -1445,7 +1489,7 @@
           <div class="grid grid-cols-4 gap-1">
             ${EXAM_STAGES.map((st) => {
               const entry = getExamEntry(s, st.id);
-              const meta = getStatusMeta(entry.status);
+              const meta = getStatusMeta(entry.status, st.id);
               const boardTag = st.id === "boards" ? getBoardType(s) : "";
               return `
                 <div class="rounded-lg border px-1.5 py-1 text-center ${meta.cls}" title="${escapeHTML(st.label)}${boardTag ? " [" + escapeHTML(boardTag) + "]" : ""}: ${escapeHTML(meta.label)}${entry.score ? " (" + escapeHTML(entry.score) + ")" : ""}">
@@ -1457,27 +1501,31 @@
           </div>
         `;
 
-        const priorityButtonsHtml = [1, 2, 3].map((lvl) => {
-          const isSelected = prio === lvl;
-          const activeCls = lvl === 1
-            ? "bg-red-500 text-white border-red-400 shadow-sm"
-            : lvl === 2
-              ? "bg-amber-400 text-[#1a0f0c] border-amber-300 shadow-sm"
-              : "bg-orange-400 text-[#1a0f0c] border-orange-300 shadow-sm";
-          const idleCls = lvl === 1
-            ? "bg-[#140b09] text-red-300/85 hover:text-red-100 border-[#5a2b20]"
-            : lvl === 2
-              ? "bg-[#140b09] text-amber-300/80 hover:text-amber-200 border-[#5a2b20]"
-              : "bg-[#140b09] text-orange-300/85 hover:text-orange-100 border-[#5a2b20]";
+        const typeButtonsHtml = `<span class="text-[9px] font-bold uppercase tracking-wide text-orange-200/55 mr-0.5">Type</span>` + [1, 2, 3, 4].map((type) => {
+          const isSelected = studentType === type;
+          const activeClasses = {
+            1: "bg-sky-500 text-[#081521] border-sky-400 shadow-sm",
+            2: "bg-emerald-500 text-[#071b12] border-emerald-400 shadow-sm",
+            3: "bg-amber-400 text-[#1a0f0c] border-amber-300 shadow-sm",
+            4: "bg-violet-500 text-white border-violet-400 shadow-sm"
+          };
+          const idleClasses = {
+            1: "bg-[#140b09] text-sky-300/85 hover:text-sky-100 border-[#5a2b20]",
+            2: "bg-[#140b09] text-emerald-300/85 hover:text-emerald-100 border-[#5a2b20]",
+            3: "bg-[#140b09] text-amber-300/85 hover:text-amber-100 border-[#5a2b20]",
+            4: "bg-[#140b09] text-violet-300/85 hover:text-violet-100 border-[#5a2b20]"
+          };
+          const typeLetter = String.fromCharCode(64 + type);
           return `
             <button
               type="button"
-              data-set-priority-key="${s.key}"
-              data-set-priority-val="${lvl}"
-              title="Set Follow-up Priority P${lvl} (tap again to clear)"
-              class="min-h-[30px] min-w-[30px] px-1.5 rounded-lg text-[10px] font-extrabold border transition active:scale-95 ${isSelected ? activeCls : idleCls}"
+              data-set-type-key="${s.key}"
+              data-set-type-val="${type}"
+              aria-label="Set ${getStudentTypeLabel(type)} for ${escapeHTML(s.name)}"
+              title="Set ${getStudentTypeLabel(type)} (tap again to clear)"
+              class="min-h-[30px] min-w-[30px] px-1.5 rounded-lg text-[10px] font-extrabold border transition active:scale-95 ${isSelected ? activeClasses[type] : idleClasses[type]}"
             >
-              P${lvl}
+              ${typeLetter}
             </button>
           `;
         }).join("");
@@ -1490,52 +1538,66 @@
           return `<button id="tag-${s.key}-${tag.replace(/\s+/g, "-")}" type="button" data-tag-key="${s.key}" data-tag-name="${escapeHTML(tag)}" class="${btnClass}">+ ${escapeHTML(tag)}</button>`;
         }).join("");
 
+        const isExamOpen = !!state.openExamTrackers[s.key];
         const examEditorHtml = `
-          <div class="space-y-2 pt-2 border-t border-[#432119]">
-            <div class="flex items-center justify-between gap-2">
+          <div class="pt-2 border-t border-[#432119]">
+            <button
+              type="button"
+              data-toggle-exam-key="${s.key}"
+              aria-expanded="${isExamOpen}"
+              class="w-full min-h-[38px] px-3 py-2 rounded-xl bg-[#140b09] hover:bg-[#1f110d] border ${isExamOpen ? "border-[#fb923c]/45" : "border-[#432119]"} flex items-center justify-between gap-2 transition active:scale-[0.99]"
+            >
               <span class="text-xs font-bold text-[#fb923c]">Exam Preparation Tracker</span>
-              <span class="text-[10px] text-red-200/55">Auto-saves &amp; syncs</span>
-            </div>
-            <div class="space-y-1.5">
-              ${EXAM_STAGES.map((st) => {
-                const entry = getExamEntry(s, st.id);
-                const selectedBoard = st.id === "boards" ? getBoardType(s) : "";
-                const boardSelectorHtml = st.id === "boards" ? `
-                  <div class="flex items-center gap-1.5" role="group" aria-label="Select School Board">
-                    <span class="text-[10px] font-semibold text-orange-200/65 mr-0.5">Board:</span>
-                    ${BOARD_TYPES.map((bt) => {
-                      const active = selectedBoard === bt;
-                      return `<button type="button" data-board-key="${s.key}" data-board-val="${bt}" class="min-h-[28px] px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border transition active:scale-95 ${active ? "bg-orange-400 text-[#1a0f0c] border-orange-300 shadow-sm" : "bg-[#2a1712] text-orange-200/80 hover:text-orange-100 border-[#5a2b20]"}">${bt}</button>`;
-                    }).join("")}
-                  </div>
-                ` : "";
-                return `
-                  <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2 space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold text-orange-100">${escapeHTML(st.label)}</span>
-                      <select
-                        data-exam-status-key="${s.key}"
-                        data-exam-stage="${st.id}"
-                        aria-label="${escapeHTML(st.label)} status for ${escapeHTML(s.name)}"
-                        class="min-h-[32px] px-2 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-[11px] font-semibold text-orange-50 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/50"
-                      >
-                        ${EXAM_STATUSES.map((opt) => `<option value="${opt.value}" ${entry.status === opt.value ? "selected" : ""}>${escapeHTML(opt.label)}</option>`).join("")}
-                      </select>
+              <span class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] text-orange-200/55">${isExamOpen ? "Hide" : "Expand"}</span>
+                <svg class="w-4 h-4 text-orange-200/65 transition-transform ${isExamOpen ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+            ${isExamOpen ? `
+              <div class="space-y-1.5 mt-2">
+                ${EXAM_STAGES.map((st) => {
+                  const entry = getExamEntry(s, st.id);
+                  const stageStatuses = getStageStatuses(st.id);
+                  const selectedBoard = st.id === "boards" ? getBoardType(s) : "";
+                  const boardSelectorHtml = st.id === "boards" ? `
+                    <div class="flex items-center gap-1.5" role="group" aria-label="Select School Board">
+                      <span class="text-[10px] font-semibold text-orange-200/65 mr-0.5">Board:</span>
+                      ${BOARD_TYPES.map((bt) => {
+                        const active = selectedBoard === bt;
+                        return `<button type="button" data-board-key="${s.key}" data-board-val="${bt}" class="min-h-[28px] px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border transition active:scale-95 ${active ? "bg-orange-400 text-[#1a0f0c] border-orange-300 shadow-sm" : "bg-[#2a1712] text-orange-200/80 hover:text-orange-100 border-[#5a2b20]"}">${bt}</button>`;
+                      }).join("")}
                     </div>
-                    ${boardSelectorHtml}
-                    <input
-                      type="text"
-                      value="${escapeHTML(entry.score)}"
-                      data-exam-score-key="${s.key}"
-                      data-exam-stage="${st.id}"
-                      placeholder="${escapeHTML(st.placeholder)}"
-                      aria-label="${escapeHTML(st.label)} score or target for ${escapeHTML(s.name)}"
-                      class="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20]/80 text-xs text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/40 focus:border-[#fb923c]/60 transition"
-                    />
-                  </div>
-                `;
-              }).join("")}
-            </div>
+                  ` : "";
+                  return `
+                    <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-orange-100">${escapeHTML(st.label)}</span>
+                        <select
+                          data-exam-status-key="${s.key}"
+                          data-exam-stage="${st.id}"
+                          aria-label="${escapeHTML(st.label)} status for ${escapeHTML(s.name)}"
+                          class="min-h-[32px] px-2 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-[11px] font-semibold text-orange-50 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/50"
+                        >
+                          ${stageStatuses.map((opt) => `<option value="${opt.value}" ${entry.status === opt.value ? "selected" : ""}>${escapeHTML(opt.label)}</option>`).join("")}
+                        </select>
+                      </div>
+                      ${boardSelectorHtml}
+                      <input
+                        type="text"
+                        value="${escapeHTML(entry.score)}"
+                        data-exam-score-key="${s.key}"
+                        data-exam-stage="${st.id}"
+                        placeholder="${escapeHTML(st.placeholder)}"
+                        aria-label="${escapeHTML(st.label)} score or target for ${escapeHTML(s.name)}"
+                        class="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20]/80 text-xs text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/40 focus:border-[#fb923c]/60 transition"
+                      />
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
           </div>
         `;
 
@@ -1552,9 +1614,9 @@
                     <h2 class="text-base font-bold text-[#fb923c] leading-snug break-words">
                       ${escapeHTML(s.name)}
                     </h2>
-                    ${prio ? `
-                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${getPriorityBadgeStyle(prio)}">
-                        P${prio}
+                    ${studentType ? `
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${getTypeBadgeStyle(studentType)}">
+                        ${getStudentTypeLabel(studentType)}
                       </span>
                     ` : ""}
                     <span id="note-badge-${s.key}" class="${hasNote ? "" : "hidden"} inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
@@ -1577,7 +1639,7 @@
             <!-- 4-Stage Exam Progress Strip -->
             ${stageStripHtml}
 
-            <!-- Priority + Call/WA + Next Follow-up Date -->
+            <!-- Call/WA + Next Follow-up Date -->
             <div class="grid grid-cols-[1fr_1fr_1.7fr] gap-1.5">
               ${callPhone ? `
                 <a href="tel:+91${escapeHTML(callPhone.number)}" title="Call ${escapeHTML(callPhone.number)}" class="min-h-[36px] px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.98]">
@@ -1601,8 +1663,8 @@
                 <div class="flex flex-wrap items-center">${statusHtml}</div>
                 ${(notePreview && !isExpanded) ? `<div class="truncate text-red-200/55">${escapeHTML(notePreview)}</div>` : ""}
               </div>
-              <div class="flex items-center gap-1 shrink-0" role="group" aria-label="Follow-up priority">
-                ${priorityButtonsHtml}
+              <div class="flex items-center gap-1 shrink-0" role="group" aria-label="Student type classification">
+                ${typeButtonsHtml}
               </div>
             </div>
 
@@ -1752,18 +1814,18 @@
       ];
       visible.forEach((s) => {
         const fno = getFormNo(s);
-        const prio = getStudentPriority(s);
+        const studentType = getStudentType(s);
         const stageText = EXAM_STAGES.map((st) => {
           const e = getExamEntry(s, st.id);
           const bt = st.id === "boards" && getBoardType(s) ? ` [${getBoardType(s)}]` : "";
-          return `${st.short}${bt}: ${getStatusMeta(e.status).label}${e.score ? ` (${e.score})` : ""}`;
+          return `${st.short}${bt}: ${getStatusMeta(e.status, st.id).label}${e.score ? ` (${e.score})` : ""}`;
         }).join(" | ");
         const phonesStr = getStudentAllNumbers(s).map((item) => {
           const role = state.phoneRoles[`${s.key}_${item.label}`];
           return `${role ? `${item.label}(${role})` : item.label}: ${item.number}`;
         }).join(", ");
         const note = (state.notes[s.key] || "").trim();
-        lines.push(`${s.srn}. ${s.name}${fno ? ` | Fno: ${fno}` : ""}${prio ? ` | P${prio}` : ""} | ${stageText} | ${phonesStr}${note ? ` | Note: ${note}` : ""}`);
+        lines.push(`${s.srn}. ${s.name}${fno ? ` | Fno: ${fno}` : ""}${studentType ? ` | ${getStudentTypeLabel(studentType)}` : ""} | ${stageText} | ${phonesStr}${note ? ` | Note: ${note}` : ""}`);
       });
       copyTextToClipboard(lines.join("\n"), `Copied summary for ${visible.length} students`);
     }
@@ -1776,7 +1838,7 @@
       }
       const headers = [
         "SRN", "Form Number", "Student Name", "Batch", "Mentor",
-        "Priority", "Last Contact", "Next Follow-up",
+        "Student Type", "Last Contact", "Next Follow-up",
         "Board", "Boards Status", "Boards Score/Target",
         "JEE Main R1 Status", "JEE Main R1 Score/Target",
         "JEE Main R2 Status", "JEE Main R2 Score/Target",
@@ -1785,7 +1847,7 @@
       ];
       const csvCell = (val) => `"${String(val || "").replace(/"/g, '""')}"`;
       const rows = visible.map((s) => {
-        const prio = getStudentPriority(s);
+        const studentType = getStudentType(s);
         const phonesCsv = getStudentAllNumbers(s).map((item) => {
           const role = state.phoneRoles[`${s.key}_${item.label}`];
           const isNoWa = !!state.noWa[`${s.key}_${item.number}`];
@@ -1795,7 +1857,7 @@
         EXAM_STAGES.forEach((st) => {
           const e = getExamEntry(s, st.id);
           if (st.id === "boards") stageCols.push(csvCell(getBoardType(s)));
-          stageCols.push(csvCell(getStatusMeta(e.status).label), csvCell(e.score));
+          stageCols.push(csvCell(getStatusMeta(e.status, st.id).label), csvCell(e.score));
         });
         return [
           s.srn,
@@ -1803,7 +1865,7 @@
           csvCell(s.name),
           csvCell(s.batch),
           csvCell(s.mentor),
-          prio ? `P${prio}` : "",
+          studentType ? getStudentTypeLabel(studentType) : "",
           state.lastContact[s.key] ? csvCell(`${state.lastContact[s.key].type} ${state.lastContact[s.key].date}`) : "",
           state.nextFollowup[s.key] || "",
           ...stageCols,
@@ -2006,12 +2068,6 @@
       document.getElementById("toggle-wa-panel").addEventListener("click", () => togglePanel("wa-panel"));
       document.getElementById("toggle-backup-panel").addEventListener("click", () => togglePanel("backup-panel"));
       document.getElementById("btn-backup-json").addEventListener("click", downloadJsonBackup);
-      const copyBookmarkletBtn = document.getElementById("btn-copy-bookmarklet");
-      if (copyBookmarkletBtn) {
-        copyBookmarkletBtn.addEventListener("click", () => {
-          copyTextToClipboard(BOOKMARKLET_CODE, "Copied Astra Bookmarklet! Save it as a browser bookmark URL");
-        });
-      }
       document.getElementById("input-restore-json").addEventListener("change", (e) => {
         restoreJsonBackup(e.target.files[0]);
         e.target.value = "";
@@ -2078,18 +2134,18 @@
 
       // Delegated clicks on student cards
       cardsGrid.addEventListener("click", (e) => {
-        const prioBtn = e.target.closest("[data-set-priority-key]");
-        if (prioBtn) {
-          const key = prioBtn.dataset.setPriorityKey;
-          const level = Number(prioBtn.dataset.setPriorityVal);
+        const typeBtn = e.target.closest("[data-set-type-key]");
+        if (typeBtn) {
+          const key = typeBtn.dataset.setTypeKey;
+          const type = Number(typeBtn.dataset.setTypeVal);
           const student = STUDENTS.find((s) => s.key === key);
-          if (!student) return;
-          if (getStudentPriority(student) === level) {
+          if (!student || ![1, 2, 3, 4].includes(type)) return;
+          if (getStudentType(student) === type) {
             delete state.priority[key];
-            showToast(`Cleared Priority for ${student.name}`);
+            showToast(`Cleared Type for ${student.name}`);
           } else {
-            state.priority[key] = level;
-            showToast(`Set ${student.name} to Priority P${level}`);
+            state.priority[key] = type;
+            showToast(`Set ${student.name} to ${getStudentTypeLabel(type)}`);
           }
           touchAndPersist(KEYS.priority, state.priority);
           renderFilterChips();
@@ -2142,7 +2198,7 @@
             ...EXAM_STAGES.map((st) => {
               const en = getExamEntry(student, st.id);
               const bt = st.id === "boards" && getBoardType(student) ? ` [${getBoardType(student)}]` : "";
-              return `• ${st.short}${bt}: ${getStatusMeta(en.status).label}${en.score ? ` (${en.score})` : ""}`;
+              return `• ${st.short}${bt}: ${getStatusMeta(en.status, st.id).label}${en.score ? ` (${en.score})` : ""}`;
             }),
             `--- Contacts ---`,
             ...getStudentAllNumbers(student).map((item) => {
@@ -2177,7 +2233,7 @@
             ...EXAM_STAGES.map((st) => {
               const en = getExamEntry(student, st.id);
               const bt = st.id === "boards" && getBoardType(student) ? ` [${getBoardType(student)}]` : "";
-              return `• ${st.label}${bt}: ${getStatusMeta(en.status).label}${en.score ? ` (${en.score})` : ""}`;
+              return `• ${st.label}${bt}: ${getStatusMeta(en.status, st.id).label}${en.score ? ` (${en.score})` : ""}`;
             }),
             note ? `Quick Log: ${note}` : "",
             `---`,
@@ -2349,6 +2405,14 @@
           touchAndPersist(KEYS.notes, state.notes);
           showToast("Cleared note");
           renderFilterChips();
+          renderCards();
+          return;
+        }
+
+        const examToggle = e.target.closest("[data-toggle-exam-key]");
+        if (examToggle) {
+          const key = examToggle.dataset.toggleExamKey;
+          state.openExamTrackers[key] = !state.openExamTrackers[key];
           renderCards();
           return;
         }
