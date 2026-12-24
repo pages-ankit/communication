@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-24T11:43:56.867Z",
+  "updatedAt": "2026-12-24T11:44:00.710Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -95,6 +95,11 @@
       "boards": {
         "status": "upcoming_preboard",
         "score": "practical mid jan"
+      }
+    },
+    "18": {
+      "boards": {
+        "status": "upcoming_preboard"
       }
     },
     "19": {
