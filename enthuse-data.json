@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-24T11:52:05.395Z",
+  "updatedAt": "2026-12-24T15:20:40.007Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -194,6 +194,10 @@
       "type": "WA Sent",
       "date": "2026-12-20"
     },
+    "8": {
+      "type": "Texted",
+      "date": "2026-12-24"
+    },
     "11": {
       "type": "Texted",
       "date": "2026-12-21"
@@ -261,6 +265,14 @@
         "who": "Student",
         "outcome": "Text discussion",
         "note": "short communication about the information. practical not announced yet."
+      }
+    },
+    "8": {
+      "my1pktdb7n47": {
+        "at": "2026-12-24T20:50",
+        "who": "Student",
+        "outcome": "Text discussion",
+        "note": "He expressed that he is able to solve PYQs but not able solve Allen test questions."
       }
     },
     "11": {
