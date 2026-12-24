@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-24T11:35:04.023Z",
+  "updatedAt": "2026-12-24T11:42:16.967Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -207,6 +207,10 @@
       "type": "Texted",
       "date": "2026-12-20"
     },
+    "18": {
+      "type": "Called",
+      "date": "2026-12-24"
+    },
     "19": {
       "type": "Texted",
       "date": "2026-12-20"
@@ -286,6 +290,14 @@
         "who": "Student",
         "outcome": "Text discussion",
         "note": "ongoing preboard. practical mid january"
+      }
+    },
+    "18": {
+      "my1hrz912f8i": {
+        "at": "2026-12-24T17:12",
+        "who": "Student",
+        "outcome": "Spoke",
+        "note": "Basic details of board , mock test etc. upcoming pre boards"
       }
     },
     "19": {
