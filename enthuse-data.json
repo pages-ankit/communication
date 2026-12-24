@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-24T11:49:36.065Z",
+  "updatedAt": "2026-12-24T11:52:05.395Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -194,6 +194,10 @@
       "type": "WA Sent",
       "date": "2026-12-20"
     },
+    "11": {
+      "type": "Texted",
+      "date": "2026-12-21"
+    },
     "12": {
       "type": "Parent Spoken",
       "date": "2026-12-20"
@@ -257,6 +261,14 @@
         "who": "Student",
         "outcome": "Text discussion",
         "note": "short communication about the information. practical not announced yet."
+      }
+    },
+    "11": {
+      "my1i4l2akug8": {
+        "at": "2026-12-21T17:21",
+        "who": "Student",
+        "outcome": "Text discussion",
+        "note": "Basic information"
       }
     },
     "12": {
