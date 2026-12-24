@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-24T11:49:31.326Z",
+  "updatedAt": "2026-12-24T11:49:36.065Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -230,12 +230,6 @@
   "nextFollowup": {},
   "callHistory": {
     "3": {
-      "my1hioq8o7ai": {
-        "at": "2026-11-20T17:04",
-        "who": "Student",
-        "outcome": "Text discussion",
-        "note": "Which school board, solving PYQ"
-      },
       "my1i1a7wykhv": {
         "at": "2026-12-20T17:18",
         "who": "Student",
