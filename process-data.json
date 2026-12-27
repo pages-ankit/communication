@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-27T11:41:26.931Z",
+  "updatedAt": "2026-12-27T11:43:54.676Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -915,6 +915,18 @@
         "type": "custom",
         "title": "JEE Main module fluid mechanics problems",
         "deadline": "2026-12-29",
+        "status": "active",
+        "extensions": 0,
+        "steps": {},
+        "createdAt": "2026-12-27",
+        "completedAt": null
+      }
+    },
+    "2460670906": {
+      "g_my5s5mmuff5": {
+        "type": "custom",
+        "title": "Finish the theory backlogs of surface tension",
+        "deadline": "2026-12-30",
         "status": "active",
         "extensions": 0,
         "steps": {},
