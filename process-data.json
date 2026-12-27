@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-27T12:40:23.033Z",
+  "updatedAt": "2026-12-27T12:41:23.033Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -914,6 +914,18 @@
       "g_my5trw22dm0": {
         "type": "bundle",
         "title": "HCV · Work Energy And Power (WEP Revision Practice)",
+        "deadline": "2026-12-30",
+        "status": "active",
+        "extensions": 0,
+        "steps": {},
+        "createdAt": "2026-12-27",
+        "completedAt": null
+      }
+    },
+    "2460353788": {
+      "g_my5u7c2spo2": {
+        "type": "bundle",
+        "title": "Module · Hydrostatics (First solving)",
         "deadline": "2026-12-30",
         "status": "active",
         "extensions": 0,
