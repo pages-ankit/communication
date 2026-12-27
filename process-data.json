@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-27T04:02:23.018Z",
+  "updatedAt": "2026-12-27T04:12:01.941Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -885,7 +885,20 @@
     }
   },
   "chapters": {},
-  "microGoals": {},
+  "microGoals": {
+    "2460205364": {
+      "g_my5c0ie9q7l": {
+        "type": "bundle",
+        "title": "Module · Hydrostatics (Ex O1)",
+        "deadline": "2026-12-29",
+        "status": "active",
+        "extensions": 0,
+        "steps": {},
+        "createdAt": "2026-12-27",
+        "completedAt": null
+      }
+    }
+  },
   "notes": {
     "2460180605": "Her father is director of IIIT Bhopal. I have had word with him once. She too had message me once about the difficulty she is facing. She is very attentive in the class in focused. She is able to solve difficult question need to guide her properly. She per have solves from physics galaxy book.",
     "2460263521": "Doing classes in the restart batch",
