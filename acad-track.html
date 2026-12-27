@@ -1520,7 +1520,6 @@
 
         const bk = e.target.closest("[data-book]");
         if (bk) { setBook(bk.dataset.bookId, bk.dataset.book, bk.checked); return; }
-        if (rf) { state.refsEnabled[rf.dataset.toggleRefs] = rf.checked; commit("refsEnabled"); renderCards(); return; }
 
         const rc = e.target.closest("[data-race-inp]");
         if (rc) { ensureChapter(rc.dataset.raceInp, rc.dataset.ch).race[rc.dataset.field] = Math.max(0, Number(rc.value || 0)); commit("chapters"); }
