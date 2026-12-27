@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-27T05:18:01.889Z",
+  "updatedAt": "2026-12-27T05:19:02.813Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -890,6 +890,18 @@
       "g_my5c0ie9q7l": {
         "type": "bundle",
         "title": "Module · Hydrostatics (Ex O1)",
+        "deadline": "2026-12-29",
+        "status": "active",
+        "extensions": 0,
+        "steps": {},
+        "createdAt": "2026-12-27",
+        "completedAt": null
+      }
+    },
+    "2460571447": {
+      "g_my5edkxvn3s": {
+        "type": "custom",
+        "title": "JEE Main module fluid mechanics problems",
         "deadline": "2026-12-29",
         "status": "active",
         "extensions": 0,
