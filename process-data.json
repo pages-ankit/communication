@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-27T02:31:33.709Z",
+  "updatedAt": "2026-12-27T03:35:09.222Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -870,7 +870,9 @@
   },
   "chapters": {},
   "microGoals": {},
-  "notes": {},
+  "notes": {
+    "2460263521": "Doing classes in the restart batch"
+  },
   "refsEnabled": {},
   "primaryPhones": {
     "2460274446": "9131179662"
