@@ -358,6 +358,11 @@
 
     <!-- Student Cards Grid -->
     <section aria-label="Student Directory Cards">
+      <div class="mb-3 flex flex-wrap items-center gap-1.5">
+        <input id="temp-name" type="text" maxlength="30" placeholder="New temporary label" aria-label="New temporary label" class="min-h-[34px] w-44 px-2.5 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-xs text-white" />
+        <button id="temp-add" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-[11px] font-bold text-teal-200">Add label</button>
+        <div id="temp-list" class="contents"></div>
+      </div>
       <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start"></div>
 
       <!-- Empty Filter State -->
@@ -506,6 +511,7 @@
       nextFollowup: STORAGE_PREFIX + "next_followup_v1",
       callHistory: STORAGE_PREFIX + "call_history_v1",
       examDates: STORAGE_PREFIX + "exam_dates_v1",
+      temp: STORAGE_PREFIX + "temp_labels_v1",
       versions: STORAGE_PREFIX + "versions_v1",
       syncBase: STORAGE_PREFIX + "sync_base_v1",
       updatedAt: STORAGE_PREFIX + "updated_at_v1",
@@ -528,6 +534,7 @@
       nextFollowup: {},   // { [srn]: "YYYY-MM-DD" }
       callHistory: {},    // { [srn]: { [id]: { at, who, outcome, note } } }
       examDates: {},      // { [srn]: { jm1: "YYYY-MM-DD", jm2: "..." } }
+      temp: {},           // { labels: { name: true }, marks: { name: { [srn]: true } } }
       callDrafts: {},
       expandedKey: null,
       openExamTrackers: {},
@@ -586,6 +593,7 @@
       state.nextFollowup = safeGetJSON(KEYS.nextFollowup, {});
       state.callHistory = safeGetJSON(KEYS.callHistory, {});
       state.examDates = safeGetJSON(KEYS.examDates, {});
+      state.temp = safeGetJSON(KEYS.temp, {});
 
       const savedUpdatedAt = localStorage.getItem(KEYS.updatedAt);
       if (savedUpdatedAt) state.updatedAt = savedUpdatedAt;
@@ -599,7 +607,7 @@
     } catch (e) {}
 
     // ---------- Merge core ----------
-    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "waTemplate"];
+    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplate"];
     const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
     const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
       : isObj(v) ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",")}}`
@@ -762,6 +770,7 @@
     }
 
     function wireExtras() {
+      wireTempLabels();
       const grid = document.getElementById("cards-grid");
       const saveDraft = (e) => {
         const el = e.target.closest("[data-draft-key]");
@@ -1096,6 +1105,7 @@
       safeSetItem(KEYS.nextFollowup, JSON.stringify(state.nextFollowup));
       safeSetItem(KEYS.callHistory, JSON.stringify(state.callHistory));
       safeSetItem(KEYS.examDates, JSON.stringify(state.examDates));
+      safeSetItem(KEYS.temp, JSON.stringify(state.temp));
       safeSetItem(KEYS.waTemplate, state.waTemplate);
       safeSetItem(KEYS.updatedAt, state.updatedAt);
     }
@@ -1469,6 +1479,65 @@
       });
     }
 
+    // ---------- Temporary work labels ----------
+    const tempNames = () => Object.keys(state.temp.labels || {});
+    const isMarked = (name, key) => Boolean(state.temp.marks?.[name]?.[key]);
+
+    function saveTemp() {
+      touchAndPersist(KEYS.temp, state.temp);
+      renderCards();
+    }
+
+    function renderTempBar() {
+      document.getElementById("temp-list").innerHTML = tempNames().map((name) => {
+        const done = STUDENTS.filter((s) => isMarked(name, s.key)).length;
+        const active = state.filter === "PENDING_" + name;
+        return `<span class="inline-flex items-center rounded-lg border ${active ? "border-teal-300 bg-teal-500/20" : "border-[#5a2b20] bg-[#140b09]"}">
+          <button type="button" data-temp-pending="${escapeHTML(name)}" aria-pressed="${active}" class="min-h-[30px] px-2 text-[11px] font-bold text-teal-200">${escapeHTML(name)} ${done}/${STUDENTS.length}</button>
+          <button type="button" data-temp-remove="${escapeHTML(name)}" aria-label="Remove label ${escapeHTML(name)}" class="min-h-[30px] px-2 text-sm text-orange-200/65">&times;</button></span>`;
+      }).join("");
+    }
+
+    function renderMarkButtons(key) {
+      if (!tempNames().length) return "";
+      return `<div class="flex flex-wrap gap-1">${tempNames().map((name) => `<button type="button" data-mark="${escapeHTML(name)}" data-mark-key="${key}" aria-pressed="${isMarked(name, key)}" class="min-h-[28px] px-2 rounded-md text-[10px] font-bold border ${isMarked(name, key) ? "bg-teal-500/25 text-teal-200 border-teal-400/60" : "text-orange-200/50 border-dashed border-[#5a2b20]"}">${isMarked(name, key) ? "✓ " : ""}${escapeHTML(name)}</button>`).join("")}</div>`;
+    }
+
+    function wireTempLabels() {
+      document.getElementById("temp-add").addEventListener("click", () => {
+        const input = document.getElementById("temp-name"), name = input.value.trim();
+        if (!name) { showToast("Type a label name"); return; }
+        state.temp = { ...state.temp, labels: { ...state.temp.labels, [name]: true } };
+        input.value = "";
+        saveTemp();
+      });
+      document.getElementById("temp-list").addEventListener("click", (e) => {
+        const pending = e.target.closest("[data-temp-pending]"), remove = e.target.closest("[data-temp-remove]");
+        if (pending) {
+          const filter = "PENDING_" + pending.dataset.tempPending;
+          state.filter = state.filter === filter ? "ALL" : filter;
+          renderFilterChips();
+          renderCards();
+        }
+        if (remove) {
+          const name = remove.dataset.tempRemove;
+          if (!confirm(`Remove the label "${name}" from all students?`)) return;
+          const labels = { ...state.temp.labels }, marks = { ...state.temp.marks };
+          delete labels[name]; delete marks[name];
+          state.temp = { labels, marks };
+          if (state.filter === "PENDING_" + name) { state.filter = "ALL"; renderFilterChips(); }
+          saveTemp();
+        }
+      });
+      document.getElementById("cards-grid").addEventListener("click", (e) => {
+        const mark = e.target.closest("[data-mark]");
+        if (!mark) return;
+        const name = mark.dataset.mark, key = mark.dataset.markKey;
+        state.temp = { ...state.temp, marks: { ...state.temp.marks, [name]: { ...state.temp.marks?.[name], [key]: !isMarked(name, key) } } };
+        saveTemp();
+      });
+    }
+
     function getFilteredStudents() {
       const q = state.search.trim().toLowerCase();
       const filtered = STUDENTS.filter((s) => {
@@ -1525,6 +1594,7 @@
           typeSearchMatch ||
           (hasNoWa && ("no wa".includes(q) || "nowa".includes(q)));
 
+        if (state.filter.startsWith("PENDING_") && isMarked(state.filter.slice(8), s.key)) return false;
         return matchFilter && matchQuery;
       });
 
@@ -1762,6 +1832,7 @@
     }
 
     function renderCards() {
+      renderTempBar();
       const visible = getFilteredStudents();
       const grid = document.getElementById("cards-grid");
       const emptyState = document.getElementById("empty-state");
@@ -1957,6 +2028,8 @@
 
             <!-- 4-Stage Exam Progress Strip -->
             ${stageStripHtml}
+
+            ${renderMarkButtons(s.key)}
 
             <!-- Call/WA + Next Follow-up Date -->
             <div class="grid grid-cols-[1fr_1fr_1.7fr] gap-1.5">
@@ -2239,6 +2312,7 @@
           if (parsed.phoneRoles && typeof parsed.phoneRoles === "object") state.phoneRoles = { ...state.phoneRoles, ...parsed.phoneRoles };
           if (parsed.noWa && typeof parsed.noWa === "object") state.noWa = { ...state.noWa, ...parsed.noWa };
           if (parsed.priority && typeof parsed.priority === "object") state.priority = { ...state.priority, ...parsed.priority };
+          if (parsed.temp && typeof parsed.temp === "object") state.temp = { labels: { ...state.temp.labels, ...parsed.temp.labels }, marks: { ...state.temp.marks, ...parsed.temp.marks } };
           if (parsed.lastContact && typeof parsed.lastContact === "object") state.lastContact = { ...state.lastContact, ...parsed.lastContact };
           if (parsed.nextFollowup && typeof parsed.nextFollowup === "object") state.nextFollowup = { ...state.nextFollowup, ...parsed.nextFollowup };
           ["callHistory", "examDates"].forEach((k) => {
