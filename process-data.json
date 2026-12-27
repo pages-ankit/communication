@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-27T03:35:09.222Z",
+  "updatedAt": "2026-12-27T03:36:08.712Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -871,7 +871,10 @@
   "chapters": {},
   "microGoals": {},
   "notes": {
-    "2460263521": "Doing classes in the restart batch"
+    "2460263521": "Doing classes in the restart batch",
+    "2460365645": "Doing classes in the restart batch.",
+    "2460579038": "Doing classes in the restart batch.",
+    "2460670906": "Has had few backlogs in fluid mechanics"
   },
   "refsEnabled": {},
   "primaryPhones": {
