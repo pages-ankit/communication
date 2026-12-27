@@ -1118,7 +1118,7 @@
                   ${topGoal ? ` · <span class="${goalUrgency(topGoal) === "overdue" ? "text-rose-300 font-semibold" : "text-slate-300"}">${escapeHTML(topGoal.title)}</span>` : ""}
                 </div>
               </div>
-              <span class="text-slate-400 text-xs font-bold shrink-0 mt-1">${isExpanded ? "▲" : "▼"}</span>
+              <span class="text-slate-400 text-xs font-bold shrink-0 mt-1"><span class="text-slate-500 font-normal mr-2">${TAGS.find((t) => state.tags[s.id]?.[t]) || ""}</span>${isExpanded ? "▲" : "▼"}</span>
             </div>
 
             <div class="flex flex-wrap gap-1.5">
