@@ -30,48 +30,13 @@
     @media screen and (max-width: 640px) {
       input, select, textarea { font-size: 16px !important; }
     }
+    select.compact { font-size: 11px !important; min-height: 26px; height: 26px; padding: 0 2px; }
   </style>
 </head>
 <body class="bg-[#0f172a] text-slate-100 font-sans antialiased selection:bg-sky-400/25 selection:text-sky-200 min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
-
-  <!-- Add Student Modal -->
-  <div id="student-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="w-full sm:max-w-md bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
-      <div class="px-4 py-3.5 border-b border-slate-700/80 flex items-center justify-between gap-3">
-        <h3 class="text-sm sm:text-base font-extrabold text-sky-300">Add Student</h3>
-        <button id="student-modal-close" type="button" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-lg font-bold">&times;</button>
-      </div>
-      <div class="p-4 space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Student Name</label>
-            <input id="stu-name" type="text" placeholder="e.g. Aarav Sharma" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Form No. (optional)</label>
-            <input id="stu-fno" type="text" placeholder="e.g. 2460123456" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Batch</label>
-            <input id="stu-batch" type="text" placeholder="e.g. BITN-I6-M01" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
-          </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Mobile (10-digit)</label>
-            <input id="stu-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" class="w-full min-h-[42px] px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button id="student-modal-cancel" type="button" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[#0b1120] text-slate-300 border border-slate-700">Cancel</button>
-          <button id="student-modal-save" type="button" class="min-h-[42px] px-5 rounded-xl text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-[#0f172a]">Save Student</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- One-Tap Micro-Goal Modal -->
   <div id="goal-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
@@ -269,6 +234,10 @@
   <!-- Main Student Cards -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3">
     <div id="cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
+    <details id="blank-section" open class="mt-5">
+      <summary class="cursor-pointer text-sm font-extrabold text-sky-300 py-2">Add new students (10 blank cards)</summary>
+      <div id="blank-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pt-2"></div>
+    </details>
     <div id="empty-state" class="hidden bg-[#1e293b] border border-slate-700 rounded-2xl p-8 text-center space-y-2">
       <h2 class="text-base font-bold text-sky-300">No students match this view</h2>
       <p class="text-xs text-slate-400">Add a student or clear your search/filter.</p>
@@ -348,10 +317,58 @@
       return out;
     }
 
+    const PHONE_OWNERS = ["Student", "Father", "Mother", "Else"];
+    const cleanPhone = (v) => {
+      let d = String(v || "").replace(/\D/g, "");
+      if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+      if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+      return d.length === 10 ? d : "";
+    };
+
+    function renderBlankCards() {
+      const field = (key, text, type = "text") => `<input data-f="${key}" type="${type}" placeholder="${text}" aria-label="${text}" class="w-full min-w-0 min-h-[38px] px-2.5 rounded-lg bg-[#0b1120] border border-slate-700 text-xs text-white" />`;
+      document.getElementById("blank-grid").innerHTML = Array.from({ length: 10 }, (_, i) => `
+        <div data-blank class="bg-[#1e293b] border border-dashed border-slate-600 rounded-2xl p-3 space-y-1.5">
+          <h3 class="text-sm font-bold text-sky-300">New student ${i + 1}</h3>
+          ${field("name", "Student name")}
+          <div class="grid grid-cols-2 gap-1.5">${field("fno", "Form No.")}${field("batch", "Batch")}${field("father", "Father’s name")}${field("mother", "Mother’s name")}
+          ${PHONE_OWNERS.map((o) => field(o, o === "Else" ? "Other mobile" : o + " mobile", "tel")).join("")}</div>
+          <button type="button" data-save-blank class="w-full min-h-[38px] rounded-lg bg-sky-400 text-[#0f172a] text-xs font-extrabold">Save student</button>
+        </div>`).join("");
+    }
+
+    function saveBlankCard(card) {
+      const val = (k) => card.querySelector(`[data-f="${k}"]`).value.trim();
+      const name = val("name"), fno = val("fno");
+      if (!name) { showToast("Enter student name"); return; }
+      if (fno && state.students[fno]) { showToast(`Form No. ${fno} already belongs to ${state.students[fno].name}`); return; }
+      const id = fno || ("s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+      const phones = [], labels = {};
+      for (const owner of PHONE_OWNERS) {
+        if (!val(owner)) continue;
+        const number = cleanPhone(val(owner));
+        if (!number) { showToast(`Check the ${owner} mobile: it needs 10 digits`); return; }
+        if (labels[number]) continue;
+        labels[number] = owner;
+        phones.push({ label: "M" + (phones.length + 1), number });
+      }
+      const sno = Math.max(0, ...getStudentsList().map((s) => s.sno || 0)) + 1;
+      delete state.removed[id];
+      safeSetItem(KEYS.removed, JSON.stringify(state.removed));
+      state.students[id] = { id, sno, fno, name, batch: val("batch"), father: val("father"), mother: val("mother"), phone: phones[0] ? phones[0].number : "", phones };
+      state.phoneLabels[id] = labels;
+      commit("students");
+      commit("phoneLabels");
+      card.querySelectorAll("input").forEach((el) => { el.value = ""; });
+      renderAll();
+      showToast(`Added ${name} as #${sno}`);
+    }
+
     function getOrderedPhones(s) {
       const base = (s.phones && s.phones.length)
         ? s.phones.map((p) => ({ label: p.label, number: String(p.number || "").trim() }))
         : (s.phone ? [{ label: "M1", number: String(s.phone).trim() }] : []);
+      Object.keys(state.extraPhones[s.id] || {}).forEach((number) => base.push({ label: "New", number, added: true }));
       const seen = new Set();
       const unique = [];
       base.forEach((item) => {
@@ -459,7 +476,7 @@
     };
 
     const STORAGE_PREFIX = "c11_process_tracker_v1_";
-    const DATA_KEYS = ["students", "chapters", "microGoals", "notes", "refsEnabled", "primaryPhones"];
+    const DATA_KEYS = ["students", "chapters", "microGoals", "notes", "refsEnabled", "primaryPhones", "phoneLabels", "extraPhones", "books", "removed", "tags"];
     const KEYS = {
       students: STORAGE_PREFIX + "students",
       chapters: STORAGE_PREFIX + "chapters",
@@ -467,6 +484,12 @@
       notes: STORAGE_PREFIX + "notes",
       refsEnabled: STORAGE_PREFIX + "refs_enabled",
       primaryPhones: STORAGE_PREFIX + "primary_phones",
+      phoneLabels: STORAGE_PREFIX + "phone_labels",
+      extraPhones: STORAGE_PREFIX + "extra_phones",
+      books: STORAGE_PREFIX + "books",
+      removed: STORAGE_PREFIX + "removed",
+      lastSync: STORAGE_PREFIX + "last_sync",
+      tags: STORAGE_PREFIX + "tags",
       versions: STORAGE_PREFIX + "versions",
       syncBase: STORAGE_PREFIX + "sync_base",
       updatedAt: STORAGE_PREFIX + "updated_at",
@@ -475,6 +498,7 @@
 
     let state = {
       search: "",
+      sort: "sno",
       filter: "ALL",
       students: buildSeedStudentsMap(),
       chapters: {},
@@ -482,6 +506,11 @@
       notes: {},
       refsEnabled: {},
       primaryPhones: {},
+      phoneLabels: {},
+      extraPhones: {},
+      books: {},
+      removed: {},
+      tags: {},
       expandedId: null,
       openSection: {},
       chapterFilter: {},
@@ -565,14 +594,28 @@
     }
 
     // ---------- Data & 3-Way Merge Engine ----------
+    function numberStudents() {
+      // One label per student
+      Object.keys(state.tags).forEach((id) => {
+        const first = TAGS.find((t) => state.tags[id]?.[t]);
+        state.tags[id] = first ? { [first]: true } : {};
+      });
+      Object.keys(state.removed).forEach((id) => { delete state.students[id]; });
+      let last = Math.max(0, ...Object.values(state.students).map((s) => s.sno || 0));
+      Object.keys(state.students).sort().forEach((id) => {
+        if (!state.students[id].sno) state.students[id] = { ...state.students[id], sno: ++last };
+      });
+    }
+
     function loadLocal() {
       const cfg = safeGetJSON(KEYS.ghConfig, null);
       if (cfg) ghConfig = { ...ghConfig, ...cfg };
       const savedStudents = safeGetJSON(KEYS.students, {});
       state.students = { ...buildSeedStudentsMap(), ...savedStudents };
-      ["chapters", "microGoals", "notes", "refsEnabled", "primaryPhones"].forEach((k) => { state[k] = safeGetJSON(KEYS[k], {}); });
+      ["chapters", "microGoals", "notes", "refsEnabled", "primaryPhones", "phoneLabels", "extraPhones", "books", "removed", "tags"].forEach((k) => { state[k] = safeGetJSON(KEYS[k], {}); });
       const u = localStorage.getItem(KEYS.updatedAt);
       if (u) state.updatedAt = u;
+      numberStudents();
       persistAllLocal();
     }
 
@@ -625,9 +668,30 @@
       scheduleGitHubPush();
     }
 
+    let noteKey = null, noteTimer = null;
+    function holdNote(key) {
+      if (noteKey && noteKey !== key) flushNote();
+      noteKey = key;
+      // Stored on this device at once; the undo step and backup wait until typing is over
+      safeSetItem(KEYS[key], JSON.stringify(state[key]));
+      state.updatedAt = new Date().toISOString();
+      safeSetItem(KEYS.updatedAt, state.updatedAt);
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(flushNote, 30000);
+    }
+    function flushNote() {
+      clearTimeout(noteTimer);
+      const key = noteKey;
+      noteKey = null;
+      if (key) commit(key);
+    }
+
     function applyData(data) {
+      // Backups made before removals were recorded: bring back the students they contain
+      if (data.removed === undefined) Object.keys(data.students || {}).forEach((id) => { delete state.removed[id]; });
       DATA_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = clone(data[k]); });
       state.students = { ...buildSeedStudentsMap(), ...state.students };
+      numberStudents();
       persistAllLocal();
       lastCommitted = getData();
       renderAll();
@@ -680,6 +744,8 @@
       if (!isGhConfigured()) { setGhStatusUI("unconfigured", "Configure repo & token to enable sync"); return; }
       if (ghSyncInFlight) { ghPendingPush = true; return; }
       ghSyncInFlight = true;
+      clearTimeout(ghSyncTimer);
+      safeSetItem(KEYS.lastSync, String(Date.now()));
       const id = syncId();
       const headers = { Authorization: `Bearer ${ghConfig.token}`, Accept: "application/vnd.github+json" };
       setGhStatusUI("syncing", "Syncing with GitHub...");
@@ -739,11 +805,14 @@
       }
     }
 
+    const SYNC_GAP_MS = 60000;
     function scheduleGitHubPush() {
       if (!isGhConfigured()) return;
-      setGhStatusUI("syncing", "Pending save...");
+      const since = Date.now() - Number(safeGetJSON(KEYS.lastSync, 0));
+      const delay = Math.min(SYNC_GAP_MS, Math.max(1500, SYNC_GAP_MS - since));
+      setGhStatusUI("syncing", `Saved on this device. Syncing in ${Math.ceil(delay / 1000)}s`);
       clearTimeout(ghSyncTimer);
-      ghSyncTimer = setTimeout(() => syncNow({ silent: true }), 1500);
+      ghSyncTimer = setTimeout(() => syncNow({ silent: true }), delay);
     }
 
     // ---------- Domain Logic ----------
@@ -759,6 +828,8 @@
         module: { "O-I": ch.module?.["O-I"] || "none", "O-II": ch.module?.["O-II"] || "none", "JEE Main": ch.module?.["JEE Main"] || "none", "JEE-Adv": ch.module?.["JEE-Adv"] || "none" },
         race: { done: Number(ch.race?.done || 0), total: Number(ch.race?.total || 0) },
         refs: { hcv: ch.refs?.hcv || "none", cengage: ch.refs?.cengage || "none", sbt: ch.refs?.sbt || "none", note: ch.refs?.note || "" },
+        strength: ch.strength || "",
+        note: ch.note ?? ch.refs?.note ?? "",
         pyqs: { main: ch.pyqs?.main || "none", adv: ch.pyqs?.adv || "none" }
       };
     }
@@ -786,7 +857,7 @@
       return "normal";
     }
     function countChaptersDone(stuId) {
-      return CHAPTERS.filter((c) => getChapterData(stuId, c).status === "done").length;
+      return CHAPTERS.filter((c) => getChapterData(stuId, c).status === "in_progress").length;
     }
     function cyclePill(val) {
       return PILL_STATES[(PILL_STATES.indexOf(val || "none") + 1) % PILL_STATES.length];
@@ -826,11 +897,13 @@
         const active = state.filter === c.k;
         return `<button type="button" data-filter="${c.k}" class="shrink-0 min-h-[32px] px-3 rounded-lg text-[11px] border transition ${active ? "font-extrabold bg-sky-400 text-[#0f172a] border-sky-400" : `font-semibold bg-[#1e293b] ${c.cls || "text-slate-300"} border-slate-700 hover:bg-slate-700`}">${escapeHTML(c.label)}</button>`;
       }).join("");
+      document.getElementById("filter-chips").firstElementChild.insertAdjacentHTML("afterend", `<select data-sort aria-label="Sort students" class="compact shrink-0 min-h-[32px] px-2 rounded-lg bg-[#1e293b] border border-sky-400/45 text-[11px] font-bold text-sky-200">
+        ${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${state.sort === k ? "selected" : ""}>Sort: ${v[0]}</option>`).join("")}</select>`);
     }
 
     function getFilteredStudents() {
       const q = state.search.trim().toLowerCase();
-      return getStudentsList().filter((s) => {
+      return getStudentsList().sort((SORTS[state.sort] || SORTS.sno)[1]).filter((s) => {
         const active = getActiveGoals(s.id);
         if (state.filter === "OVERDUE" && !active.some((g) => goalUrgency(g) === "overdue")) return false;
         if (state.filter === "DUE_SOON" && !active.some((g) => goalUrgency(g) === "due_soon")) return false;
@@ -838,7 +911,7 @@
         if ((state.filter === "BITN-I6-E01" || state.filter === "BITN-I6-M01") && s.batch !== state.filter) return false;
         if (!q) return true;
         const goalText = active.map((g) => g.title).join(" ").toLowerCase();
-        const phonesText = (s.phones || []).map((p) => p.number).join(" ") + " " + (s.phone || "");
+        const phonesText = getOrderedPhones(s).map((p) => p.number).join(" ") + " " + (s.phone || "");
         return s.name.toLowerCase().includes(q)
           || (s.fno || "").toLowerCase().includes(q)
           || (s.father || "").toLowerCase().includes(q)
@@ -887,10 +960,57 @@
         </div>`;
     }
 
+    const TAGS = ["μ", "φ", "λ", "η"];
+    // Each entry: menu name and compare function; ties keep serial-number order
+    const tagRank = (s) => { const i = TAGS.findIndex((t) => state.tags[s.id]?.[t]); return i < 0 ? TAGS.length : i; };
+    const overdueN = (s) => getActiveGoals(s.id).filter((g) => goalUrgency(g) === "overdue").length;
+    const SORTS = {
+      sno: ["Serial no.", () => 0],
+      name: ["Name A–Z", (a, b) => a.name.localeCompare(b.name)],
+      batch: ["Batch", (a, b) => String(a.batch || "").localeCompare(String(b.batch || ""))],
+      tag: ["Group", (a, b) => tagRank(a) - tagRank(b)],
+      overdue: ["Most overdue", (a, b) => overdueN(b) - overdueN(a)]
+    };
+    const BOOKS = ["HCV", "Cengage", "SBT-A"];
+
+    // Until a student has a saved list, tick the books already marked chapter-wise in the old data
+    function getBooks(stuId) {
+      if (state.books[stuId]) return state.books[stuId];
+      const chapters = Object.values(state.chapters[stuId] || {});
+      const out = {};
+      [["HCV", "hcv"], ["Cengage", "cengage"], ["SBT-A", "sbt"]].forEach(([name, key]) => {
+        if (chapters.some((c) => c.refs?.[key] && c.refs[key] !== "none")) out[name] = true;
+      });
+      return out;
+    }
+
+    function setBook(stuId, name, on) {
+      state.books[stuId] = { ...getBooks(stuId), [name]: on };
+      commit("books");
+      renderCards();
+    }
+
+    function renderBooks(stuId) {
+      const mine = getBooks(stuId);
+      return `
+        <div class="bg-[#0b1120] border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+          <div class="text-[11px] font-bold text-slate-300">Reference books</div>
+          <div class="flex flex-wrap gap-x-4 gap-y-2">
+            ${[...new Set([...BOOKS, ...Object.keys(mine)])].map((name) => `
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-100 cursor-pointer">
+                <input type="checkbox" data-book-id="${escapeHTML(stuId)}" data-book="${escapeHTML(name)}" ${mine[name] ? "checked" : ""} class="w-4 h-4 accent-sky-400" />${escapeHTML(name)}
+              </label>`).join("")}
+          </div>
+          <div class="flex gap-1.5">
+            <input data-new-book type="text" maxlength="60" placeholder="Other book name" aria-label="Other book name" class="flex-1 min-w-0 min-h-[34px] px-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white" />
+            <button type="button" data-add-book="${escapeHTML(stuId)}" class="min-h-[34px] px-3 rounded-lg bg-sky-400 text-[#0f172a] text-[11px] font-extrabold">Add book</button>
+          </div>
+        </div>`;
+    }
+
     function renderChaptersPanel(s) {
       const stuId = s.id;
       const filter = state.chapterFilter[stuId] || "all";
-      const refsOn = Boolean(state.refsEnabled[stuId]);
       const filteredCh = CHAPTERS.filter((name) => {
         if (filter === "all") return true;
         return getChapterData(stuId, name).status === filter;
@@ -906,20 +1026,17 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1">
               ${statusBtn("all", `All (${CHAPTERS.length})`)}
-              ${statusBtn("in_progress", "In Progress")}
-              ${statusBtn("not_touched", "Not Touched")}
-              ${statusBtn("done", "Done")}
+              ${statusBtn("in_progress", "Active")}
+              ${statusBtn("not_touched", "Untouched")}
+              ${statusBtn("done", "Dormant")}
             </div>
-            <label class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-300 cursor-pointer">
-              <input type="checkbox" data-toggle-refs="${stuId}" ${refsOn ? "checked" : ""} class="accent-sky-400" />
-              Ref Books (HCV/Cengage/SBT)
-            </label>
+            
           </div>
           <div class="space-y-1.5">
             ${filteredCh.map((chName) => {
               const ch = getChapterData(stuId, chName);
               const isOpen = state.openChapter[stuId] === chName;
-              const statusCls = ch.status === "done" ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/45" : ch.status === "in_progress" ? "bg-amber-500/20 text-amber-300 border-amber-400/45" : "bg-[#0b1120] text-slate-400 border-slate-700";
+              const statusCls = ch.status === "done" ? "bg-violet-500/20 text-violet-300 border-violet-400/45" : ch.status === "in_progress" ? "bg-amber-500/20 text-amber-300 border-amber-400/45" : "bg-[#0b1120] text-slate-400 border-slate-700";
               return `
                 <div class="bg-[#0b1120] border ${isOpen ? "border-sky-400/50" : "border-slate-700/80"} rounded-xl overflow-hidden">
                   <div class="px-2.5 py-2 flex items-center justify-between gap-2">
@@ -927,10 +1044,13 @@
                       <span class="text-[10px] text-slate-500 font-mono shrink-0">${CHAPTERS.indexOf(chName) + 1}.</span>
                       <span class="text-xs font-semibold text-slate-100 truncate">${escapeHTML(chName)}</span>
                     </button>
-                    <select data-ch-status="${stuId}" data-ch="${escapeHTML(chName)}" class="min-h-[28px] px-2 rounded-lg border text-[10px] font-bold ${statusCls} focus:outline-none">
-                      <option value="not_touched" ${ch.status === "not_touched" ? "selected" : ""}>Not Touched</option>
-                      <option value="in_progress" ${ch.status === "in_progress" ? "selected" : ""}>In Progress</option>
-                      <option value="done" ${ch.status === "done" ? "selected" : ""}>Done</option>
+                    <select data-ch-strength="${stuId}" data-ch="${escapeHTML(chName)}" aria-label="Strength in ${escapeHTML(chName)}" class="compact min-h-[28px] px-1 rounded-lg border text-[10px] font-bold ${{ strong: "bg-emerald-500/20 text-emerald-300 border-emerald-400/45", medium: "bg-amber-500/20 text-amber-300 border-amber-400/45", weak: "bg-rose-500/20 text-rose-300 border-rose-400/45" }[ch.strength] || "bg-[#0b1120] text-slate-400 border-slate-700"}">
+                      ${[["", "Level?"], ["strong", "Strong"], ["medium", "Medium"], ["weak", "Weak"]].map(([v, t]) => `<option value="${v}" ${ch.strength === v ? "selected" : ""}>${t}</option>`).join("")}
+                    </select>
+                    <select data-ch-status="${stuId}" data-ch="${escapeHTML(chName)}" class="compact min-h-[28px] px-2 rounded-lg border text-[10px] font-bold ${statusCls} focus:outline-none">
+                      <option value="not_touched" ${ch.status === "not_touched" ? "selected" : ""}>Untouched</option>
+                      <option value="in_progress" ${ch.status === "in_progress" ? "selected" : ""}>Active</option>
+                      <option value="done" ${ch.status === "done" ? "selected" : ""}>Dormant</option>
                     </select>
                   </div>
                   ${isOpen ? `
@@ -953,16 +1073,7 @@
                         ${renderPillBtn("Main", ch.pyqs.main, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="pyqs" data-key="main"`)}
                         ${renderPillBtn("Adv", ch.pyqs.adv, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="pyqs" data-key="adv"`)}
                       </div>
-                      ${refsOn ? `
-                        <div class="pt-1.5 border-t border-slate-800 space-y-1.5">
-                          <div class="flex flex-wrap gap-1 items-center">
-                            <span class="text-[10px] font-bold text-slate-400 mr-1">Refs:</span>
-                            ${renderPillBtn("HCV", ch.refs.hcv, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="refs" data-key="hcv"`)}
-                            ${renderPillBtn("Cengage", ch.refs.cengage, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="refs" data-key="cengage"`)}
-                            ${renderPillBtn("SBT", ch.refs.sbt, `data-ch-pill="${stuId}" data-ch="${escapeHTML(chName)}" data-grp="refs" data-key="sbt"`)}
-                          </div>
-                          <input type="text" value="${escapeHTML(ch.refs.note)}" data-ref-note="${stuId}" data-ch="${escapeHTML(chName)}" placeholder="Ref note (e.g. L1 Q1-15)" class="w-full min-h-[30px] px-2.5 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-slate-100 placeholder-slate-500" />
-                        </div>` : ""}
+                      <textarea data-chapter-note="${stuId}" data-ch="${escapeHTML(chName)}" rows="2" aria-label="Note for ${escapeHTML(chName)}" placeholder="Note about this chapter" class="w-full px-2.5 py-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-slate-100 placeholder-slate-500">${escapeHTML(ch.note)}</textarea>
                     </div>` : ""}
                 </div>`;
             }).join("")}
@@ -1003,7 +1114,7 @@
                   ${overdueCount ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/45">${overdueCount} Overdue</span>` : ""}
                 </div>
                 <div class="text-[11px] text-slate-400 mt-0.5">
-                  ${s.fno ? `<span class="font-mono text-slate-300">Fno: ${escapeHTML(s.fno)}</span> · ` : ""}Chapters: <strong class="text-emerald-300">${chDone}/${CHAPTERS.length}</strong> · Active Goals: <strong class="text-sky-200">${activeGoals.length}</strong>
+                  ${s.fno ? `<span class="font-mono text-slate-300">Fno: ${escapeHTML(s.fno)}</span> · ` : ""}Active chapters: <strong class="text-emerald-300">${chDone}</strong> · Active Goals: <strong class="text-sky-200">${activeGoals.length}</strong>
                   ${topGoal ? ` · <span class="${goalUrgency(topGoal) === "overdue" ? "text-rose-300 font-semibold" : "text-slate-300"}">${escapeHTML(topGoal.title)}</span>` : ""}
                 </div>
               </div>
@@ -1021,7 +1132,7 @@
               <div class="pt-2.5 border-t border-slate-700/80 space-y-3">
                 <div class="bg-[#0b1120] border border-slate-700/80 rounded-xl p-2.5 space-y-1.5 text-[11px]">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-slate-400">Father: <strong class="text-slate-200">${escapeHTML(s.father || "Not Provided")}</strong></span>
+                    <span class="text-slate-400">Father: <strong class="text-slate-200">${escapeHTML(s.father || "Not Provided")}</strong>${s.mother ? ` · Mother: <strong class="text-slate-200">${escapeHTML(s.mother)}</strong>` : ""}</span>
                     ${s.fno ? `<button type="button" data-copy-fno="${escapeHTML(s.fno)}" class="px-2 py-0.5 rounded bg-[#1e293b] border border-slate-700 font-mono text-[10px] text-sky-300">Copy Fno: ${escapeHTML(s.fno)}</button>` : ""}
                   </div>
                   ${phones.length ? `
@@ -1031,7 +1142,10 @@
                         return `
                           <div class="flex items-center justify-between gap-2 flex-wrap bg-[#1e293b] border ${isPrimary ? "border-sky-400/50" : "border-slate-700"} rounded-lg px-2 py-1.5">
                             <div class="flex items-center gap-1.5 min-w-0">
-                              <span class="text-[10px] font-bold text-slate-400">${escapeHTML(p.label)}:</span>
+                              <select data-label-id="${escapeHTML(s.id)}" data-label-phone="${escapeHTML(p.number)}" aria-label="Whose number is ${escapeHTML(p.number)}" class="compact min-h-[30px] px-1.5 rounded bg-[#0b1120] border border-slate-700 text-[11px] font-bold text-slate-200">
+                                <option value="">${escapeHTML(p.label)}</option>
+                                ${PHONE_OWNERS.map((o) => `<option ${(state.phoneLabels[s.id] || {})[p.number] === o ? "selected" : ""}>${o}</option>`).join("")}
+                              </select>
                               <span class="font-mono text-[11px] text-slate-100">${escapeHTML(p.number)}</span>
                             </div>
                             <div class="flex items-center gap-1 shrink-0 ml-auto">
@@ -1042,11 +1156,19 @@
                               `}
                               <a href="tel:+91${escapeHTML(p.number)}" class="text-[10px] font-bold text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/30">Call</a>
                               <a href="https://wa.me/91${escapeHTML(p.number)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-green-300 px-1.5 py-0.5 rounded bg-green-500/10 border border-green-400/30">WA</a>
+                              ${p.added ? `<button type="button" data-del-phone="${escapeHTML(p.number)}" data-del-phone-id="${escapeHTML(s.id)}" class="text-[10px] font-bold text-rose-300 px-1.5">Remove</button>` : ""}
                             </div>
                           </div>`;
                       }).join("")}
                     </div>` : ""}
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    <input data-new-phone type="tel" inputmode="numeric" maxlength="15" placeholder="New mobile number" aria-label="New mobile number" class="flex-1 min-w-[130px] min-h-[34px] px-2 rounded-lg bg-[#1e293b] border border-slate-700 text-xs text-white" />
+                    <select data-new-owner aria-label="Whose number" class="compact min-h-[30px] px-1.5 rounded bg-[#0b1120] border border-slate-700 text-[11px] font-bold text-slate-200">${PHONE_OWNERS.map((o) => `<option>${o}</option>`).join("")}</select>
+                    <button type="button" data-add-phone="${escapeHTML(s.id)}" class="min-h-[34px] px-3 rounded-lg bg-sky-400 text-[#0f172a] text-[11px] font-extrabold">Add number</button>
+                  </div>
                 </div>
+
+                ${renderBooks(s.id)}
 
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" data-switch-sec="${s.id}" data-sec="goals" class="min-h-[34px] rounded-xl text-xs font-bold border ${sec === "goals" ? "bg-sky-400 text-[#0f172a] border-sky-400" : "bg-[#0b1120] text-slate-300 border-slate-700"}">Micro-Goals (${activeGoals.length})</button>
@@ -1067,6 +1189,9 @@
                   <textarea data-stu-note="${s.id}" rows="2" placeholder="Mentor note..." class="w-full px-3 py-2 rounded-xl bg-[#0b1120] border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400">${escapeHTML(state.notes[s.id] || "")}</textarea>
                   <div class="flex justify-end">
                     <button type="button" data-del-student="${s.id}" class="text-[10px] font-semibold text-rose-400/80 hover:text-rose-300">Remove Student</button>
+                  </div>
+                  <div class="flex justify-center gap-1 pt-1" role="group" aria-label="Group">
+                    ${TAGS.map((t) => `<button type="button" data-tag="${t}" data-tag-id="${escapeHTML(s.id)}" aria-pressed="${Boolean(state.tags[s.id]?.[t])}" class="w-7 h-7 rounded-md text-xs border ${state.tags[s.id]?.[t] ? "bg-slate-600 text-white border-slate-500 font-bold" : "text-slate-600 border-slate-800"}">${t}</button>`).join("")}
                   </div>
                 </div>
               </div>
@@ -1123,33 +1248,24 @@
     document.addEventListener("DOMContentLoaded", () => {
       loadLocal();
       lastCommitted = getData();
+      state.sort = safeGetJSON(STORAGE_PREFIX + "sort", "sno");
+      document.getElementById("filter-chips").addEventListener("change", (e) => {
+        if (!e.target.matches("[data-sort]")) return;
+        state.sort = e.target.value;
+        safeSetItem(STORAGE_PREFIX + "sort", JSON.stringify(state.sort));
+        renderAll();
+      });
 
       document.getElementById("goal-chapter").innerHTML = CHAPTERS.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
 
       const openAddStudent = () => {
-        document.getElementById("stu-name").value = "";
-        document.getElementById("stu-fno").value = "";
-        document.getElementById("stu-batch").value = "";
-        document.getElementById("stu-phone").value = "";
-        document.getElementById("student-modal").classList.remove("hidden");
+        const section = document.getElementById("blank-section");
+        section.open = true;
+        section.scrollIntoView({ behavior: "smooth" });
+        section.querySelector('[data-f="name"]').focus({ preventScroll: true });
       };
       document.getElementById("btn-add-student").addEventListener("click", openAddStudent);
       document.getElementById("empty-add-btn").addEventListener("click", openAddStudent);
-      document.getElementById("student-modal-close").addEventListener("click", () => document.getElementById("student-modal").classList.add("hidden"));
-      document.getElementById("student-modal-cancel").addEventListener("click", () => document.getElementById("student-modal").classList.add("hidden"));
-      document.getElementById("student-modal-save").addEventListener("click", () => {
-        const name = document.getElementById("stu-name").value.trim();
-        if (!name) { showToast("Enter student name"); return; }
-        const fno = document.getElementById("stu-fno").value.trim();
-        const phone = document.getElementById("stu-phone").value.replace(/\D/g, "").slice(-10);
-        const id = fno || ("s_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
-        state.students[id] = { id, fno, name, father: "", batch: document.getElementById("stu-batch").value.trim(), phone, phones: phone ? [{ label: "M1", number: phone }] : [] };
-        state.expandedId = id;
-        commit("students");
-        document.getElementById("student-modal").classList.add("hidden");
-        renderAll();
-        showToast(`Added ${name}`);
-      });
 
       document.getElementById("goal-type-tabs").addEventListener("click", (e) => {
         const b = e.target.closest("[data-gtype]");
@@ -1243,6 +1359,56 @@
 
       // Card delegation
       const grid = document.getElementById("cards-grid");
+      renderBlankCards();
+      document.getElementById("blank-grid").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-save-blank]");
+        if (b) saveBlankCard(b.closest("[data-blank]"));
+      });
+      grid.addEventListener("change", (e) => {
+        const el = e.target.closest("[data-label-id]");
+        if (!el) return;
+        const id = el.dataset.labelId;
+        state.phoneLabels[id] = { ...state.phoneLabels[id], [el.dataset.labelPhone]: el.value };
+        commit("phoneLabels");
+        showToast(el.value ? `Labelled as ${el.value}` : "Label cleared");
+      });
+      grid.addEventListener("click", (e) => {
+        const tag = e.target.closest("[data-tag]");
+        if (tag) {
+          const id = tag.dataset.tagId, t = tag.dataset.tag;
+          state.tags[id] = state.tags[id]?.[t] ? {} : { [t]: true };
+          commit("tags");
+          renderAll();
+          return;
+        }
+        const book = e.target.closest("[data-add-book]");
+        if (book) {
+          const name = book.parentElement.querySelector("[data-new-book]").value.trim();
+          if (!name) { showToast("Type the book name"); return; }
+          setBook(book.dataset.addBook, name, true);
+          return;
+        }
+        const add = e.target.closest("[data-add-phone]");
+        if (add) {
+          const id = add.dataset.addPhone, row = add.parentElement;
+          const number = cleanPhone(row.querySelector("[data-new-phone]").value);
+          if (!number) { showToast("Enter a 10-digit mobile number"); return; }
+          if (getOrderedPhones(state.students[id]).some((p) => p.number === number)) { showToast("This number is already saved"); return; }
+          state.extraPhones[id] = { ...state.extraPhones[id], [number]: true };
+          state.phoneLabels[id] = { ...state.phoneLabels[id], [number]: row.querySelector("[data-new-owner]").value };
+          commit("extraPhones");
+          commit("phoneLabels");
+          renderCards();
+          showToast(`Added ${number}`);
+          return;
+        }
+        const del = e.target.closest("[data-del-phone]");
+        if (del && confirm(`Remove ${del.dataset.delPhone}?`)) {
+          delete state.extraPhones[del.dataset.delPhoneId]?.[del.dataset.delPhone];
+          commit("extraPhones");
+          renderCards();
+        }
+      });
       grid.addEventListener("click", (e) => {
         const t = e.target.closest("[data-toggle-card]");
         if (t) { state.expandedId = state.expandedId === t.dataset.toggleCard ? null : t.dataset.toggleCard; renderCards(); return; }
@@ -1341,17 +1507,23 @@
         if (delS) {
           if (!confirm("Remove this student and all their records?")) return;
           const id = delS.dataset.delStudent;
-          DATA_KEYS.forEach((k) => { delete state[k][id]; commit(k); });
+          DATA_KEYS.forEach((k) => { if (k !== "removed") delete state[k][id]; });
+          state.removed[id] = true;
+          persistAllLocal();
+          commit("removed");
           state.expandedId = null;
           renderAll(); showToast("Student removed");
         }
       });
 
       grid.addEventListener("change", (e) => {
+        const st = e.target.closest("[data-ch-strength]");
+        if (st) { ensureChapter(st.dataset.chStrength, st.dataset.ch).strength = st.value; commit("chapters"); renderCards(); return; }
         const cs = e.target.closest("[data-ch-status]");
         if (cs) { ensureChapter(cs.dataset.chStatus, cs.dataset.ch).status = cs.value; commit("chapters"); renderCards(); return; }
 
-        const rf = e.target.closest("[data-toggle-refs]");
+        const bk = e.target.closest("[data-book]");
+        if (bk) { setBook(bk.dataset.bookId, bk.dataset.book, bk.checked); return; }
         if (rf) { state.refsEnabled[rf.dataset.toggleRefs] = rf.checked; commit("refsEnabled"); renderCards(); return; }
 
         const rc = e.target.closest("[data-race-inp]");
@@ -1359,12 +1531,15 @@
       });
 
       grid.addEventListener("input", (e) => {
-        const rn = e.target.closest("[data-ref-note]");
-        if (rn) { ensureChapter(rn.dataset.refNote, rn.dataset.ch).refs.note = rn.value; commit("chapters"); return; }
+        const rn = e.target.closest("[data-chapter-note]");
+        if (rn) { ensureChapter(rn.dataset.chapterNote, rn.dataset.ch).note = rn.value; holdNote("chapters"); return; }
 
         const sn = e.target.closest("[data-stu-note]");
-        if (sn) { state.notes[sn.dataset.stuNote] = sn.value; commit("notes"); }
+        if (sn) { state.notes[sn.dataset.stuNote] = sn.value; holdNote("notes"); }
       });
+
+      grid.addEventListener("focusout", flushNote);
+      window.addEventListener("pagehide", flushNote);
 
       // GitHub Modal wiring
       document.getElementById("btn-gh-sync").addEventListener("click", () => {
@@ -1414,7 +1589,7 @@
 
       renderVersions();
       renderAll();
-      if (isGhConfigured()) syncNow({ silent: true });
+      if (isGhConfigured()) scheduleGitHubPush();
       else setGhStatusUI("unconfigured", "Configure repo & token to enable sync");
     });
   </script>
