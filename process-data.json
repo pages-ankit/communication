@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-29T10:26:02.693Z",
+  "updatedAt": "2026-12-29T10:28:02.690Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -1227,7 +1227,7 @@
       "name": "Template 3",
       "text": "Hi {first},\nWhat is your study plan for today in terms of micro-goals?\n\nA micro-goal is a quantifiable and achievable target you can finish in one sitting—for example, \"solve 15 Friction PYQs\" or \"complete paper analysis of the last test\" instead of just \"study Physics.\"\n\nReply with your specific targets for today and roughly by what time you plan finish them.\n\n– PAC Sir"
     },
-    "active": "1"
+    "active": "2"
   },
   "temp": {
     "labels": {
@@ -1245,10 +1245,10 @@
         "2460180605": false,
         "2460205364": false,
         "2460213661": true,
-        "2460282830": true,
+        "2460282830": false,
         "2460353788": true,
         "2460400978": true,
-        "2460571447": true,
+        "2460571447": false,
         "2460670906": true
       },
       "Stud-NO": {
@@ -1267,10 +1267,12 @@
         "2460052636": true,
         "2460180605": true,
         "2460205364": true,
+        "2460282830": true,
         "2460353788": true,
         "2460571447": true
       },
       "Initiate Micro": {
+        "2460219659": true,
         "2460503549": true
       }
     }
