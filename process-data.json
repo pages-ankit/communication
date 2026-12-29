@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-29T10:09:54.509Z",
+  "updatedAt": "2026-12-29T10:10:55.012Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -903,11 +903,13 @@
         "type": "bundle",
         "title": "Module · Hydrostatics (Hydrostatics and buoyancy from o1)",
         "deadline": "2026-12-29",
-        "status": "active",
+        "status": "done",
         "extensions": 0,
-        "steps": {},
+        "steps": {
+          "doubtsListed": true
+        },
         "createdAt": "2026-12-27",
-        "completedAt": null
+        "completedAt": "2026-12-29"
       }
     },
     "2460205364": {
@@ -1226,7 +1228,7 @@
       },
       "Goal-Set": {
         "2460052636": true,
-        "2460180605": true,
+        "2460180605": false,
         "2460205364": true,
         "2460213661": true,
         "2460282830": true,
