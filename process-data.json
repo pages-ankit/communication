@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-29T12:36:24.877Z",
+  "updatedAt": "2026-12-29T12:37:52.241Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -967,7 +967,9 @@
         "deadline": "2026-12-30",
         "status": "active",
         "extensions": 0,
-        "steps": {},
+        "steps": {
+          "attempted": true
+        },
         "createdAt": "2026-12-27",
         "completedAt": null
       }
