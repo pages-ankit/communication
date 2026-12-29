@@ -1138,7 +1138,7 @@
               <button type="button" data-open-goal="${s.id}" data-gtype="paper_analysis" class="min-h-[32px] px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/45 text-[11px] font-extrabold">+ Add Micro-Goal</button>
               ${s.fno ? `<button type="button" data-astra="${s.id}" title="Copy Form No. & open Astra Report" class="min-h-[32px] px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 text-[10px] font-bold">Astra &#8599;</button>` : ""}
               ${primaryPhone ? `<a href="tel:+91${escapeHTML(primaryPhone.number)}" title="Call ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">Call ${escapeHTML(primaryPhone.label)}</a>` : ""}
-              ${primaryPhone ? `<a href="https://wa.me/91${escapeHTML(primaryPhone.number)}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 border border-green-400/40 text-[10px] font-bold">WA ${escapeHTML(primaryPhone.label)}</a>` : ""}
+              ${primaryPhone ? `<a data-wa-stu="${escapeHTML(s.id)}" href="https://wa.me/91${escapeHTML(primaryPhone.number)}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 border border-green-400/40 text-[10px] font-bold">WA ${escapeHTML(primaryPhone.label)}</a>` : ""}
             </div>
 
             ${isExpanded ? `
@@ -1168,7 +1168,7 @@
                                 <button type="button" data-set-primary-id="${s.id}" data-set-primary-phone="${escapeHTML(p.number)}" class="px-2 py-0.5 rounded-md bg-[#0b1120] hover:bg-sky-500/20 text-slate-300 hover:text-sky-200 border border-slate-700 hover:border-sky-400/45 text-[10px] font-bold transition active:scale-95">Make Primary</button>
                               `}
                               <a href="tel:+91${escapeHTML(p.number)}" class="text-[10px] font-bold text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/30">Call</a>
-                              <a href="https://wa.me/91${escapeHTML(p.number)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-green-300 px-1.5 py-0.5 rounded bg-green-500/10 border border-green-400/30">WA</a>
+                              <a data-wa-stu="${escapeHTML(s.id)}" href="https://wa.me/91${escapeHTML(p.number)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-green-300 px-1.5 py-0.5 rounded bg-green-500/10 border border-green-400/30">WA</a>
                               ${p.added ? `<button type="button" data-del-phone="${escapeHTML(p.number)}" data-del-phone-id="${escapeHTML(s.id)}" class="text-[10px] font-bold text-rose-300 px-1.5">Remove</button>` : ""}
                             </div>
                           </div>`;
@@ -1261,10 +1261,24 @@
       return a && state.waTemplates[a] ? a : "0";
     }
 
-    function applyWaTemplate() {
+    function fillWaTemplate(values) {
       const slot = activeWaSlot();
       const body = slot === "0" ? WA_STANDARD : state.waTemplates[slot].text;
-      document.getElementById("wa-modal-text").value = body.replace(/\{(name|goal|due)\}/g, (m, k) => waTarget[k]);
+      return body.replace(/\{(name|goal|due)\}/g, (m, k) => values[k]);
+    }
+
+    // Card "WA" buttons: add the default template at the moment of the tap
+    function prefillWaLink(e) {
+      const link = e.target.closest("a[data-wa-stu]");
+      if (!link) return;
+      const id = link.dataset.waStu;
+      const g = getActiveGoals(id)[0];
+      const msg = fillWaTemplate({ name: state.students[id].name, goal: g ? g.title : "your current task", due: (g && formatShortDate(g.deadline)) || "TBD" });
+      link.href = `${link.href.split("?")[0]}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function applyWaTemplate() {
+      document.getElementById("wa-modal-text").value = fillWaTemplate(waTarget);
       updateWaLink();
       renderWaTemplates();
     }
@@ -1410,6 +1424,7 @@
 
       document.getElementById("wa-modal-close").addEventListener("click", () => document.getElementById("wa-modal").classList.add("hidden"));
       document.getElementById("wa-modal-text").addEventListener("input", updateWaLink);
+      document.addEventListener("click", prefillWaLink);
       document.getElementById("btn-wa-templates").addEventListener("click", openWaTemplates);
       document.getElementById("wa-tpl-save").addEventListener("click", saveWaTemplate);
       document.getElementById("wa-tpl-cancel").addEventListener("click", closeWaEditor);
