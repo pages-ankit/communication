@@ -1277,6 +1277,20 @@
       link.href = `${link.href.split("?")[0]}?text=${encodeURIComponent(msg)}`;
     }
 
+    // Android: open WhatsApp links in WhatsApp Business (com.whatsapp.w4b), not personal WhatsApp
+    function openInWaBusiness(e) {
+      const link = e.target.closest('a[href^="https://wa.me/"]');
+      if (!link || !/Android/i.test(navigator.userAgent)) return;
+      e.preventDefault();
+      const url = new URL(link.href);
+      const params = [];
+      const phone = url.pathname.slice(1);
+      const text = url.searchParams.get("text");
+      if (phone) params.push(`phone=${phone}`);
+      if (text) params.push(`text=${encodeURIComponent(text)}`);
+      window.location.href = `intent://send?${params.join("&")}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+    }
+
     function applyWaTemplate() {
       document.getElementById("wa-modal-text").value = fillWaTemplate(waTarget);
       updateWaLink();
@@ -1425,6 +1439,7 @@
       document.getElementById("wa-modal-close").addEventListener("click", () => document.getElementById("wa-modal").classList.add("hidden"));
       document.getElementById("wa-modal-text").addEventListener("input", updateWaLink);
       document.addEventListener("click", prefillWaLink);
+      document.addEventListener("click", openInWaBusiness); // must stay after prefillWaLink
       document.getElementById("btn-wa-templates").addEventListener("click", openWaTemplates);
       document.getElementById("wa-tpl-save").addEventListener("click", saveWaTemplate);
       document.getElementById("wa-tpl-cancel").addEventListener("click", closeWaEditor);
