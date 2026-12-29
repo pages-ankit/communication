@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-29T10:20:15.705Z",
+  "updatedAt": "2026-12-29T10:21:15.641Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -891,11 +891,11 @@
         "type": "custom",
         "title": "Cover backlog if any as fell sick.",
         "deadline": "2026-12-30",
-        "status": "active",
+        "status": "done",
         "extensions": 0,
         "steps": {},
         "createdAt": "2026-12-28",
-        "completedAt": null
+        "completedAt": "2026-12-29"
       },
       "g_my8k1qnpna3": {
         "type": "custom",
@@ -1010,6 +1010,7 @@
     }
   },
   "notes": {
+    "2460052636": "Ask him what all he has solved.",
     "2460180605": "Her father is director of IIIT Bhopal. I have had word with him once. She too had message me once about the difficulty she is facing. She is very attentive in the class in focused. She is able to solve difficult question need to guide her properly. She per have solves from physics galaxy book.",
     "2460263521": "Doing classes in the restart batch",
     "2460353788": "He sent me a long message promising many many things. He want to have a come back. Says that now he won't lie.",
