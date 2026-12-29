@@ -93,7 +93,7 @@
 
   <!-- WhatsApp Nudge Modal -->
   <div id="wa-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true">
-    <div class="w-full sm:max-w-lg bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+    <div class="w-full sm:max-w-lg bg-[#1e293b] border border-slate-700 rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="px-4 py-3.5 border-b border-slate-700/80 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 class="text-sm sm:text-base font-extrabold text-sky-300 truncate">WhatsApp Nudge</h3>
@@ -102,7 +102,8 @@
         <button id="wa-modal-close" type="button" class="min-h-[38px] min-w-[38px] rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-lg font-bold">&times;</button>
       </div>
       <div class="p-4 space-y-3">
-        <textarea id="wa-modal-text" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
+        <div id="wa-modal-tpls" class="flex flex-wrap gap-1.5"></div>
+        <textarea id="wa-modal-text" aria-label="Message to send" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-[#0b1120] border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-emerald-400"></textarea>
         <div class="flex flex-wrap items-center justify-end gap-2">
           <button id="wa-modal-copy" type="button" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold bg-[#0b1120] text-sky-300 border border-slate-700">Copy Message</button>
           <a id="wa-modal-send" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="min-h-[42px] inline-flex items-center px-5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-[#052e16]">Send on WhatsApp</a>
@@ -246,11 +247,13 @@
     </div>
 
     <details id="wa-template-box" class="mb-3 bg-[#1e293b] border border-slate-700 rounded-xl px-3 py-2">
-      <summary class="cursor-pointer text-xs font-bold text-slate-300">WhatsApp message template</summary>
+      <summary class="cursor-pointer text-xs font-bold text-slate-300">WhatsApp message templates</summary>
+      <p class="mt-2 text-[11px] text-slate-400">The green one is sent by default. Tap another to switch.</p>
+      <div id="wa-tpl-list" class="mt-1.5 flex flex-wrap gap-1.5"></div>
       <textarea id="wa-template" rows="5" aria-label="WhatsApp message template" placeholder="Paste your message here. Example: Hello {name}, please share today’s progress." class="mt-2 w-full px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-700 text-sm text-white"></textarea>
       <div class="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-[11px] text-slate-400">Use {name}, {first}, {father} or {mother}</span>
-        <button id="wa-template-save" type="button" class="min-h-[34px] px-3 rounded-lg bg-sky-400 text-[#0f172a] text-[11px] font-extrabold">Save template</button>
+        <span class="text-[11px] text-slate-400">Use {first}, {name}, {father}, {mother}, {goal} or {due}</span>
+        <button id="wa-template-save" type="button" class="min-h-[34px] px-3 rounded-lg bg-sky-400 text-[#0f172a] text-[11px] font-extrabold">Save and use</button>
       </div>
     </details>
 
@@ -986,13 +989,6 @@
         </div>`;
     }
 
-    // Adds the saved message, with this student's details, to a WhatsApp link
-    function waText(s) {
-      const template = state.waTemplate.text || "";
-      if (!template) return "";
-      const values = { name: s.name, first: s.name.split(" ")[0], father: s.father || "", mother: s.mother || "" };
-      return "?text=" + encodeURIComponent(template.replace(/\{(name|first|father|mother)\}/gi, (_, k) => values[k.toLowerCase()]));
-    }
     // Temporary work labels: state.temp = { labels: { name: true }, marks: { name: { studentId: true } } }
     const tempNames = () => Object.keys(state.temp.labels || {});
     const isMarked = (name, id) => Boolean(state.temp.marks?.[name]?.[id]);
@@ -1168,7 +1164,7 @@
               <button type="button" data-open-goal="${s.id}" data-gtype="paper_analysis" class="min-h-[32px] px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/45 text-[11px] font-extrabold">+ Add Micro-Goal</button>
               ${s.fno ? `<button type="button" data-astra="${s.id}" title="Copy Form No. & open Astra Report" class="min-h-[32px] px-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 text-[10px] font-bold">Astra &#8599;</button>` : ""}
               ${primaryPhone ? `<a href="tel:+91${escapeHTML(primaryPhone.number)}" title="Call ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[10px] font-bold">Call ${escapeHTML(primaryPhone.label)}</a>` : ""}
-              ${primaryPhone ? `<a href="https://wa.me/91${escapeHTML(primaryPhone.number)}${waText(s)}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 border border-green-400/40 text-[10px] font-bold">WA ${escapeHTML(primaryPhone.label)}</a>` : ""}
+              ${primaryPhone ? `<a data-wa-stu="${escapeHTML(s.id)}" href="https://wa.me/91${escapeHTML(primaryPhone.number)}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(primaryPhone.number)} (${escapeHTML(primaryPhone.label)})" class="min-h-[32px] inline-flex items-center px-2.5 rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-300 border border-green-400/40 text-[10px] font-bold">WA ${escapeHTML(primaryPhone.label)}</a>` : ""}
             </div>
 
             ${tempNames().length ? `<div class="flex flex-wrap gap-1">${tempNames().map((name) => `<button type="button" data-mark="${escapeHTML(name)}" data-mark-id="${escapeHTML(s.id)}" aria-pressed="${isMarked(name, s.id)}" class="min-h-[28px] px-2 rounded-md text-[10px] font-bold border ${isMarked(name, s.id) ? "bg-teal-500/25 text-teal-200 border-teal-400/60" : "text-slate-500 border-dashed border-slate-700"}">${isMarked(name, s.id) ? "✓ " : ""}${escapeHTML(name)}</button>`).join("")}</div>` : ""}
@@ -1200,7 +1196,7 @@
                                 <button type="button" data-set-primary-id="${s.id}" data-set-primary-phone="${escapeHTML(p.number)}" class="px-2 py-0.5 rounded-md bg-[#0b1120] hover:bg-sky-500/20 text-slate-300 hover:text-sky-200 border border-slate-700 hover:border-sky-400/45 text-[10px] font-bold transition active:scale-95">Make Primary</button>
                               `}
                               <a href="tel:+91${escapeHTML(p.number)}" class="text-[10px] font-bold text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/30">Call</a>
-                              <a href="https://wa.me/91${escapeHTML(p.number)}${waText(s)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-green-300 px-1.5 py-0.5 rounded bg-green-500/10 border border-green-400/30">WA</a>
+                              <a data-wa-stu="${escapeHTML(s.id)}" href="https://wa.me/91${escapeHTML(p.number)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-green-300 px-1.5 py-0.5 rounded bg-green-500/10 border border-green-400/30">WA</a>
                               ${p.added ? `<button type="button" data-del-phone="${escapeHTML(p.number)}" data-del-phone-id="${escapeHTML(s.id)}" class="text-[10px] font-bold text-rose-300 px-1.5">Remove</button>` : ""}
                             </div>
                           </div>`;
@@ -1271,15 +1267,147 @@
       document.getElementById("goal-title").placeholder = goalModalType === "paper_analysis" ? "e.g. Minor Test 3" : goalModalType === "bundle" ? "e.g. L1 Q1-Q15" : goalModalType === "revision" ? "e.g. Formulas & Class Notes" : "Describe the micro-goal";
     }
 
+    // ---------- WhatsApp templates (Standard + 4 custom) ----------
+    const WA_STANDARD = "Micro-goal check for {name}: {goal} (Due: {due}). Reply with just a number: 1 = Done, 2 = Partial (send Q nos. if stuck), 3 = Not started.";
+    const WA_SLOTS = ["1", "2", "3", "4"];
+    let waEditSlot = "0";
+
+    // Moves a single template saved by the earlier version into a free slot
+    function normalizeWa() {
+      const t = state.waTemplate;
+      if (t.text === undefined) return;
+      const free = WA_SLOTS.find((n) => !t[n]);
+      if (t.text && free) {
+        t[free] = { name: `Template ${free}`, text: t.text };
+        if (!t.active) t.active = free;
+      }
+      delete t.text;
+    }
+
+    // One-time: bring over templates created in the other file in this browser
+    function importWaTemplates() {
+      if (!WA_SLOTS.some((n) => state.waTemplate[n])) {
+        const other = safeGetJSON(STORAGE_PREFIX + "wa_templates", {});
+        state.waTemplate = { ...state.waTemplate, ...other };
+      }
+      normalizeWa();
+      safeSetItem(KEYS.waTemplate, JSON.stringify(state.waTemplate));
+    }
+
+    function activeWaSlot() {
+      normalizeWa();
+      const a = state.waTemplate.active;
+      return a && state.waTemplate[a] ? a : "0";
+    }
+
+    function fillWaTemplate(values) {
+      const slot = activeWaSlot();
+      const body = slot === "0" ? WA_STANDARD : state.waTemplate[slot].text;
+      const all = { father: "", mother: "", ...values, first: String(values.name).trim().split(/\s+/)[0] };
+      return body.replace(/\{(first|name|father|mother|goal|due)\}/gi, (m, k) => all[k.toLowerCase()]);
+    }
+
+    function studentWaValues(id, goal) {
+      const s = state.students[id];
+      const g = goal || getActiveGoals(id)[0];
+      return { name: s.name, father: s.father || "", mother: s.mother || "", goal: g ? g.title : "your current task", due: (g && formatShortDate(g.deadline)) || "TBD" };
+    }
+
+    function waChip(list, label, on, editing, onClick) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", on);
+      b.className = `min-h-[34px] px-3 rounded-lg text-xs font-bold border ${on ? "bg-emerald-500 text-[#052e16]" : "bg-[#0b1120] text-slate-300"} ${editing ? "border-sky-400" : "border-slate-700"}`;
+      b.addEventListener("click", onClick);
+      list.appendChild(b);
+    }
+
+    function useWaSlot(slot) {
+      state.waTemplate = { ...state.waTemplate, active: slot };
+      commit("waTemplate");
+    }
+
+    // Template box on the main screen
+    function showWaEditor(slot = activeWaSlot()) {
+      waEditSlot = slot;
+      const active = activeWaSlot();
+      const list = document.getElementById("wa-tpl-list");
+      list.innerHTML = "";
+      ["0", ...WA_SLOTS].forEach((n) => {
+        const t = n === "0" ? { name: "Standard" } : state.waTemplate[n];
+        waChip(list, t ? t.name : `+ Template ${n}`, n === active, n === slot, () => {
+          if (t) useWaSlot(n);
+          showWaEditor(n);
+        });
+      });
+      const box = document.getElementById("wa-template");
+      box.value = slot === "0" ? WA_STANDARD : (state.waTemplate[slot]?.text || "");
+      box.readOnly = slot === "0";
+      document.getElementById("wa-template-save").classList.toggle("hidden", slot === "0");
+    }
+
+    function saveWaTemplate() {
+      const slot = waEditSlot;
+      if (slot === "0") return;
+      const text = document.getElementById("wa-template").value.trim();
+      const next = { ...state.waTemplate };
+      if (text) {
+        next[slot] = { name: next[slot]?.name || `Template ${slot}`, text };
+        next.active = slot;
+      } else {
+        if (!next[slot] || !confirm("Delete this template?")) return;
+        delete next[slot];
+        if (next.active === slot) delete next.active;
+      }
+      state.waTemplate = next;
+      commit("waTemplate");
+      showWaEditor(text ? slot : activeWaSlot());
+      showToast(text ? "Template saved" : "Template deleted");
+    }
+
+    // Template choice inside the WA Nudge popup
+    function applyWaTemplate() {
+      document.getElementById("wa-modal-text").value = fillWaTemplate(waTarget.values);
+      updateWaLink();
+      const active = activeWaSlot();
+      const list = document.getElementById("wa-modal-tpls");
+      list.innerHTML = "";
+      ["0", ...WA_SLOTS].forEach((n) => {
+        const t = n === "0" ? { name: "Standard" } : state.waTemplate[n];
+        if (t) waChip(list, t.name, n === active, false, () => { useWaSlot(n); applyWaTemplate(); showWaEditor(); });
+      });
+    }
+
+    // Card "WA" buttons: add the default template at the moment of the tap
+    function prefillWaLink(e) {
+      const link = e.target.closest("a[data-wa-stu]");
+      if (!link) return;
+      link.href = `${link.href.split("?")[0]}?text=${encodeURIComponent(fillWaTemplate(studentWaValues(link.dataset.waStu)))}`;
+    }
+
+    // Android: open WhatsApp links in WhatsApp Business (com.whatsapp.w4b), not personal WhatsApp
+    function openInWaBusiness(e) {
+      const link = e.target.closest('a[href^="https://wa.me/"]');
+      if (!link || !/Android/i.test(navigator.userAgent)) return;
+      e.preventDefault();
+      const url = new URL(link.href);
+      const params = [];
+      const phone = url.pathname.slice(1);
+      const text = url.searchParams.get("text");
+      if (phone) params.push(`phone=${phone}`);
+      if (text) params.push(`text=${encodeURIComponent(text)}`);
+      window.location.href = `intent://send?${params.join("&")}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+    }
+
     function openWaModal(stuId, goalId) {
       const s = state.students[stuId];
       const g = (state.microGoals[stuId] || {})[goalId];
       if (!s || !g) return;
       const ordered = getOrderedPhones(s);
-      waTarget = { phone: ordered[0] ? ordered[0].number : "" };
+      waTarget = { phone: ordered[0] ? ordered[0].number : "", values: studentWaValues(stuId, g) };
       document.getElementById("wa-modal-subtitle").textContent = `${s.name}${waTarget.phone ? ` (${waTarget.phone})` : " (No phone saved)"}`;
-      document.getElementById("wa-modal-text").value = `Micro-goal check for ${s.name}: ${g.title} (Due: ${formatShortDate(g.deadline) || "TBD"}). Reply with just a number: 1 = Done, 2 = Partial (send Q nos. if stuck), 3 = Not started.`;
-      updateWaLink();
+      applyWaTemplate();
       document.getElementById("wa-modal").classList.remove("hidden");
     }
 
@@ -1292,6 +1420,7 @@
     // ---------- Events ----------
     document.addEventListener("DOMContentLoaded", () => {
       loadLocal();
+      importWaTemplates();
       lastCommitted = getData();
       state.sort = safeGetJSON(STORAGE_PREFIX + "sort", "name");
       document.getElementById("filter-chips").addEventListener("change", (e) => {
@@ -1431,17 +1560,11 @@
           renderAll();
         }
       });
-      const templateBox = document.getElementById("wa-template");
-      templateBox.value = state.waTemplate.text || "";
-      document.getElementById("wa-template-box").addEventListener("toggle", (e) => {
-        if (e.target.open) templateBox.value = state.waTemplate.text || "";
-      });
-      document.getElementById("wa-template-save").addEventListener("click", () => {
-        state.waTemplate = { text: templateBox.value.trim() };
-        commit("waTemplate");
-        renderCards();
-        showToast(state.waTemplate.text ? "Template saved" : "Template cleared");
-      });
+      showWaEditor();
+      document.getElementById("wa-template-box").addEventListener("toggle", (e) => { if (e.target.open) showWaEditor(); });
+      document.getElementById("wa-template-save").addEventListener("click", saveWaTemplate);
+      document.addEventListener("click", prefillWaLink);
+      document.addEventListener("click", openInWaBusiness); // must stay after prefillWaLink
       document.getElementById("blank-grid").addEventListener("click", (e) => {
         const b = e.target.closest("[data-save-blank]");
         if (b) saveBlankCard(b.closest("[data-blank]"));
