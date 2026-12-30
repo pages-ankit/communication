@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-30T01:33:57.565Z",
+  "updatedAt": "2026-12-30T02:37:26.483Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -965,13 +965,14 @@
         "type": "bundle",
         "title": "HCV · Work Energy And Power (WEP Revision Practice)",
         "deadline": "2026-12-30",
-        "status": "active",
+        "status": "done",
         "extensions": 0,
         "steps": {
           "attempted": true
         },
         "createdAt": "2026-12-27",
-        "completedAt": null
+        "completedAt": "2026-12-30",
+        "doneNote": "Did HCV solved examples. He watched video lectures - donno why and from where?"
       }
     },
     "2460353788": {
