@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-30T06:26:42.921Z",
+  "updatedAt": "2026-12-30T06:27:43.327Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -1044,6 +1044,7 @@
     "2460263521": "Doing classes in the restart batch",
     "2460353788": "He sent me a long message promising many many things. He want to have a come back. Says that now he won't lie.",
     "2460365645": "Doing classes in the restart batch.",
+    "2460408019": "Now she's not coming for class.",
     "2460579038": "Doing classes in the restart batch.",
     "2460670906": "Has had few backlogs in fluid mechanics because of school exams towards the end of December."
   },
@@ -1331,7 +1332,9 @@
         "2460400978": true,
         "2460404742": true,
         "2460437873": true,
+        "2460493302": true,
         "2460503549": true,
+        "2460545162": true,
         "2460571447": true,
         "2460670906": true
       },
