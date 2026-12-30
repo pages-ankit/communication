@@ -230,6 +230,7 @@
       </button>
       <button id="btn-undo" type="button" disabled class="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-[#1e293b] text-sky-300 border border-slate-700 disabled:opacity-40">&#8630; Undo</button>
       <button id="toggle-backup-panel" type="button" class="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-[#1e293b] text-amber-200 border border-slate-700">Backup / Sync</button>
+      <button id="btn-export-report" type="button" class="min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold bg-[#1e293b] text-amber-200 border border-slate-700">AI Report (.md)</button>
     </div>
 
     <div id="backup-panel" class="hidden bg-[#1e293b] border border-slate-700 rounded-2xl p-3 space-y-2">
@@ -1492,6 +1493,106 @@
       document.getElementById("wa-modal-send").setAttribute("href", `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`);
     }
 
+    // ---------- AI Report ----------
+    function buildAiReport() {
+      // Only the students shown by the current filter and search, kept in serial order
+      const shown = new Set(getFilteredStudents().map((s) => s.id));
+      const all = getStudentsList();
+      const students = all.filter((s) => shown.has(s.id));
+      // One line per value; phone numbers and parent names typed into free text are removed
+      const clean = (text, s) => {
+        let out = String(text || "").replace(/\s+/g, " ").trim()
+          .replace(/(?<!\d)(?:\+?91[\s-]*|0)?[6-9](?:[\s-]?\d){9}(?!\d)/g, "[phone removed]");
+        [s.father, s.mother].forEach((parent) => {
+          const p = String(parent || "").trim();
+          if (p.length < 3 || p.toLowerCase() === String(s.name).trim().toLowerCase()) return;
+          const pattern = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+          out = out.replace(new RegExp(`(?<![\\p{L}])${pattern}(?![\\p{L}])`, "giu"), "[parent]");
+        });
+        return out;
+      };
+      const statusNames = { not_touched: "Untouched", in_progress: "Active", done: "Dormant" };
+      const lines = [
+        "# JEE Tracker Report", "",
+        `Generated: ${todayStr()}  `,
+        `Total students: ${students.length}${students.length < all.length ? ` (selected group out of ${all.length})` : ""}`, "",
+        "> Analyze this report and give me: (1) Students needing urgent follow-up today (overdue or stuck goals), (2) Common chapter/topic bottlenecks across the batch, and (3) A prioritized call-for-action list with suggested 1-line check-ins.", ""
+      ];
+      students.forEach((s) => {
+        const books = Object.entries(getBooks(s.id)).filter(([, on]) => on).map(([name]) => clean(name, s));
+        lines.push(`## ${s.sno ? `${s.sno}. ` : ""}${clean(s.name, s)}`, "", `- Batch: ${s.batch || "Not set"}`);
+        if (s.fno) lines.push(`- Form No.: ${s.fno}`);
+        lines.push(`- Reference books: ${books.join(", ") || "None"}`);
+
+        const active = getActiveGoals(s.id);
+        lines.push("", "### Active micro-goals");
+        if (!active.length) lines.push("- None");
+        active.forEach((g) => {
+          const d = daysFromToday(g.deadline);
+          const due = d === null ? "No deadline" : d < 0 ? `OVERDUE by ${-d}d` : d === 0 ? "Due today" : `Due in ${d}d`;
+          const ext = g.extensions > 0 ? `; extended ${g.extensions}x` : "";
+          const type = GOAL_TYPES[g.type] || GOAL_TYPES.custom;
+          lines.push(`- [${type.label}] ${clean(g.title, s)}: ${due}${ext}`);
+          if (type.steps.length) lines.push(`  - Steps: ${type.steps.map((st) => `${st.label} (${g.steps?.[st.k] ? "done" : "pending"})`).join(", ")}`);
+        });
+
+        const done = getDoneGoals(s.id);
+        if (done.length) {
+          lines.push("", `### Completed goals (${done.length}, newest first)`);
+          done.forEach((g) => {
+            const note = clean(g.doneNote, s);
+            lines.push(`- [${(GOAL_TYPES[g.type] || GOAL_TYPES.custom).label}] ${clean(g.title, s)} (${g.completedAt || "date not recorded"})`);
+            if (note) lines.push(`  - Completion note: ${note}`);
+          });
+        }
+
+        const chapterLines = [];
+        CHAPTERS.forEach((name) => {
+          const ch = getChapterData(s.id, name);
+          const note = clean(ch.note, s);
+          const refNote = clean(ch.refs.note, s);
+          const pills = (title, entries) => {
+            const marked = entries.filter(([, v]) => v !== "none").map(([k, v]) => `${k} ${v}`);
+            return marked.length ? `${title}: ${marked.join(", ")}` : "";
+          };
+          const work = [
+            pills("Theory", [["Notes", ch.theory.notes], ["Short Notes", ch.theory.shortNotes]]),
+            pills("Module", Object.entries(ch.module)),
+            pills("PYQs", [["Main", ch.pyqs.main], ["Adv", ch.pyqs.adv]]),
+            pills("Reference books", [["HCV", ch.refs.hcv], ["Cengage", ch.refs.cengage], ["SBT", ch.refs.sbt]])
+          ].filter(Boolean);
+          const raceStarted = ch.race.done > 0 || ch.race.total > 0;
+          if (ch.status === "not_touched" && !ch.strength && !note && !refNote && !work.length && !raceStarted) return;
+          const parts = [statusNames[ch.status] || ch.status];
+          if (ch.strength) parts.push(`Level: ${ch.strength}`);
+          if (raceStarted) parts.push(`RACE ${ch.race.done}/${ch.race.total}`);
+          parts.push(...work);
+          if (note) parts.push(`Note: ${note}`);
+          if (refNote && refNote !== note) parts.push(`Reference note: ${refNote}`);
+          chapterLines.push(`- ${name}: ${parts.join("; ")}`);
+        });
+        if (chapterLines.length) lines.push("", "### Chapters with progress", ...chapterLines);
+
+        const mentor = clean(state.notes[s.id], s);
+        if (mentor) lines.push("", `Mentor note: ${mentor}`);
+        lines.push("");
+      });
+      return lines.join("\n");
+    }
+
+    function downloadAiReport() {
+      if (!getFilteredStudents().length) { showToast("No students match the current filter"); return; }
+      const url = URL.createObjectURL(new Blob([buildAiReport()], { type: "text/markdown;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `jee-tracker-report-${todayStr()}.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Downloaded AI Report (.md)");
+    }
+
     // ---------- Events ----------
     document.addEventListener("DOMContentLoaded", () => {
       loadLocal();
@@ -1560,6 +1661,7 @@
       document.getElementById("wa-modal-copy").addEventListener("click", () => copyText(document.getElementById("wa-modal-text").value, "Copied message"));
 
       document.getElementById("btn-undo").addEventListener("click", undoLast);
+      document.getElementById("btn-export-report").addEventListener("click", downloadAiReport);
       document.getElementById("toggle-backup-panel").addEventListener("click", () => document.getElementById("backup-panel").classList.toggle("hidden"));
       document.getElementById("btn-backup-json").addEventListener("click", () => {
         const payload = { app: "class11-process-tracker", version: 1, updatedAt: state.updatedAt, ...getData() };
