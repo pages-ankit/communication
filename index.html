@@ -51,7 +51,7 @@
     <div class="w-full sm:max-w-lg bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-4 py-3.5 border-b border-[#432119] flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 id="wa-modal-title" class="text-sm sm:text-base font-extrabold text-[#fb923c] truncate">Custom WhatsApp Message</h3>
+          <h3 id="wa-modal-title" class="text-sm sm:text-base font-extrabold text-[#fb923c] truncate">WhatsApp Message</h3>
           <p id="wa-modal-subtitle" class="text-xs text-orange-200/65 truncate"></p>
         </div>
         <button id="wa-modal-close" type="button" aria-label="Close modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/65 hover:text-white border border-[#5a2b20]">
@@ -61,12 +61,11 @@
 
       <div class="p-4 space-y-3">
         <div>
-          <span class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1.5">Quick Presets</span>
           <div id="wa-modal-presets" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div>
-          <label for="wa-modal-text" class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1.5">Message</label>
+          <label for="wa-modal-text" class="sr-only">Message to send</label>
           <textarea
             id="wa-modal-text"
             rows="4"
@@ -310,7 +309,7 @@
     <div class="grid grid-cols-2 gap-2">
       <button id="toggle-wa-panel" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 transition active:scale-[0.98]">
         <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">WA</span>
-        <span class="truncate">WhatsApp Template</span>
+        <span class="truncate">WhatsApp Templates</span>
       </button>
       <button id="toggle-backup-panel" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold bg-orange-400/15 hover:bg-orange-400/25 text-orange-100 border border-orange-500/40 transition active:scale-[0.98]">
         <span class="text-orange-300 text-sm leading-none">&#8681;</span>
@@ -321,17 +320,21 @@
     <button id="btn-undo" type="button" disabled class="min-h-[34px] px-3 rounded-lg text-[11px] font-bold bg-[#2a1712] text-[#fb923c] border border-[#5a2b20] disabled:opacity-40">&#8630; Undo last change</button>
 
     <div id="wa-panel" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-3 space-y-2.5">
-      <span id="wa-template-status" class="text-[11px] text-orange-200/65 block truncate">Active: Exam Prep Check-in</span>
+      <span id="wa-template-status" class="text-[11px] text-orange-200/65 block truncate">Sending: Boards Balance</span>
       <div id="global-wa-presets" class="flex flex-wrap gap-1.5"></div>
+      <input id="wa-template-name" type="text" maxlength="30" aria-label="Template name" placeholder="Template name" class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-xs sm:text-sm font-bold text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400" />
       <textarea
         id="global-wa-template"
-        rows="3"
-        placeholder="Write a custom message template... Placeholders: {name}, {fno}, {srn}, {batch}, {mentor}"
+        rows="5"
+        aria-label="WhatsApp message template"
+        placeholder="Paste your message here. Example: Hello {name}, please share today’s progress."
         class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-xs sm:text-sm text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition"
       ></textarea>
-      <p class="text-[11px] text-orange-200/65">
-        Every <strong class="text-emerald-300">WA</strong> button uses this template. Tap <strong class="text-[#fb923c]">Msg</strong> next to any number to customize for one student, or <strong class="text-red-300">WA?</strong> to flag numbers not on WhatsApp.
-      </p>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span class="text-[11px] text-orange-200/65">Use {first}, {name}, {fno}, {srn}, {batch} or {mentor}</span>
+        <button id="wa-template-save" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#fb923c] text-[#140b09] text-[11px] font-extrabold">Save and use</button>
+      </div>
+      <p class="text-[11px] text-orange-200/65">The green template is sent by every <strong class="text-emerald-300">WA</strong> button. Tap another to switch. To delete one, clear its text and save.</p>
     </div>
 
     <div id="backup-panel" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-3 space-y-2">
@@ -461,33 +464,21 @@
     const ASTRA_REPORT_URL = "https://astra.allen.in/report-management/student-performance";
     const KEEP_LABEL_URL = "https://keep.google.com/#label/Enthuse%2520Mentee";
 
-    const WA_PRESETS = [
-      {
-        id: "prep",
-        label: "Exam Prep Check-in",
-        text: "Hello {name} ({batch}), this is PAC Sir. How is your preparation going for School Boards and JEE Main? Please share your recent mock score and any topic where you need help."
-      },
-      {
-        id: "boards",
-        label: "Boards Balance",
-        text: "Namaste Parent, this is PAC Sir (Mentor, {batch}) regarding {name}. Let's connect briefly today to check how {name} is balancing School Boards with JEE Main preparation."
-      },
-      {
-        id: "jm1",
-        label: "JEE Main R1 Review",
-        text: "Hi {name} ({batch}), let's review your JEE Main Round 1 preparation plan, test analysis, and revision schedule for the upcoming weeks. Share a good time to call."
-      },
-      {
-        id: "jm2_adv",
-        label: "Round 2 / Advanced",
-        text: "Hi {name} ({batch}), please share your update on JEE Main Round 2 / JEE Advanced revision and weak-chapter practice so we can plan your next target."
-      },
-      {
-        id: "blank",
-        label: "Blank Chat",
-        text: ""
-      }
-    ];
+    // WhatsApp templates: 4 editable slots
+    const WA_OLD_DEFAULT = "Hello {name} ({batch}), this is PAC Sir. How is your preparation going for School Boards and JEE Main? Please share your recent mock score and any topic where you need help.";
+    const WA_SLOTS = ["1", "2", "3", "4"];
+    const WA_DEFAULTS = {
+      1: { name: "Boards Balance", text: "Namaste Parent, this is PAC Sir (Mentor, {batch}) regarding {name}. Let's connect briefly today to check how {name} is balancing School Boards with JEE Main preparation." },
+      2: { name: "JEE Main R1 Review", text: "Hi {name} ({batch}), let's review your JEE Main Round 1 preparation plan, test analysis, and revision schedule for the upcoming weeks. Share a good time to call." },
+      3: { name: "Round 2 / Advanced", text: "Hi {name} ({batch}), please share your update on JEE Main Round 2 / JEE Advanced revision and weak-chapter practice so we can plan your next target." }
+    };
+
+    // Converts the single template saved by the earlier version
+    function waFromLegacy(text) {
+      if (!text || !text.trim() || text === WA_OLD_DEFAULT) return {};
+      const slot = Object.keys(WA_DEFAULTS).find((n) => WA_DEFAULTS[n].text === text);
+      return slot ? { active: slot } : { 4: { name: "Template 4", text }, active: "4" };
+    }
 
     const QUICK_TAGS = ["Called", "WA Sent", "Parent Spoken", "Follow-up", "Boards Check", "Mock Analyzed"];
     const PHONE_ROLES = ["Father", "Mother", "Student", "Guardian", "Else"];
@@ -505,7 +496,8 @@
       primaryPhones: STORAGE_PREFIX + "primary_phones_v1",
       phoneRoles: STORAGE_PREFIX + "phone_roles_v1",
       noWa: STORAGE_PREFIX + "no_wa_v1",
-      waTemplate: STORAGE_PREFIX + "wa_template_v1",
+      waTemplate: STORAGE_PREFIX + "wa_template_v1", // earlier single template, read once
+      waTemplates: STORAGE_PREFIX + "wa_templates_v2",
       priority: STORAGE_PREFIX + "priority_v1",
       lastContact: STORAGE_PREFIX + "last_contact_v1",
       nextFollowup: STORAGE_PREFIX + "next_followup_v1",
@@ -541,8 +533,7 @@
       updatedAt: "2026-01-01T00:00:00.000Z",
       editingRoleKey: null,
       addingPhoneFor: null,
-      waPresetId: "prep",
-      waTemplate: WA_PRESETS[0].text,
+      waTemplates: {},    // { active: "1", 1: { name, text } | false (deleted) }
       modalTarget: null
     };
 
@@ -598,16 +589,11 @@
       const savedUpdatedAt = localStorage.getItem(KEYS.updatedAt);
       if (savedUpdatedAt) state.updatedAt = savedUpdatedAt;
 
-      const savedWa = localStorage.getItem(KEYS.waTemplate);
-      if (savedWa !== null) {
-        state.waTemplate = savedWa;
-        const matched = WA_PRESETS.find((p) => p.text === savedWa);
-        state.waPresetId = matched ? matched.id : "custom";
-      }
+      state.waTemplates = safeGetJSON(KEYS.waTemplates, null) || waFromLegacy(localStorage.getItem(KEYS.waTemplate));
     } catch (e) {}
 
     // ---------- Merge core ----------
-    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplate"];
+    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplates"];
     const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
     const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
       : isObj(v) ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",")}}`
@@ -837,10 +823,7 @@
         clearTimeout(reload);
         reload = setTimeout(() => {
           DATA_KEYS.forEach((k) => {
-            if (k === "waTemplate") {
-              const t = localStorage.getItem(KEYS.waTemplate);
-              if (t !== null) state.waTemplate = t;
-            } else state[k] = safeGetJSON(KEYS[k], {});
+            state[k] = safeGetJSON(KEYS[k], {});
           });
           state.updatedAt = localStorage.getItem(KEYS.updatedAt) || state.updatedAt;
           lastCommitted = getData();
@@ -992,6 +975,7 @@
       if (!template || !template.trim()) return "";
       const fno = getFormNo(student) || "Pending";
       return template
+        .replace(/\{first\}/gi, student.name.trim().split(/\s+/)[0])
         .replace(/\{name\}/gi, student.name)
         .replace(/\{fno\}/gi, fno)
         .replace(/\{srn\}/gi, String(student.srn))
@@ -1106,7 +1090,7 @@
       safeSetItem(KEYS.callHistory, JSON.stringify(state.callHistory));
       safeSetItem(KEYS.examDates, JSON.stringify(state.examDates));
       safeSetItem(KEYS.temp, JSON.stringify(state.temp));
-      safeSetItem(KEYS.waTemplate, state.waTemplate);
+      safeSetItem(KEYS.waTemplates, JSON.stringify(state.waTemplates));
       safeSetItem(KEYS.updatedAt, state.updatedAt);
     }
 
@@ -1187,7 +1171,7 @@
         nextFollowup: state.nextFollowup,
         callHistory: state.callHistory,
         examDates: state.examDates,
-        waTemplate: state.waTemplate
+        waTemplates: state.waTemplates
       };
     }
 
@@ -1244,7 +1228,7 @@
       const grid = document.getElementById("cards-grid");
       const el = document.activeElement;
       updateSummaryBadges();
-      renderGlobalWaPresets();
+      showWaEditor();
       renderFilterChips();
       if (!document.getElementById("calls-modal").contains(el)) renderCallModal();
       // Do not rebuild the cards underneath someone who is typing
@@ -1258,10 +1242,6 @@
     function applyData(data) {
       DATA_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = clone(data[k]); });
       Object.keys(state.callHistory).forEach(refreshLastContact);
-      const matched = WA_PRESETS.find((p) => p.text === state.waTemplate);
-      state.waPresetId = matched ? matched.id : "custom";
-      const ta = document.getElementById("global-wa-template");
-      if (ta) ta.value = state.waTemplate;
       persistAllLocal();
       lastCommitted = getData();
       editBurst = null;
@@ -1613,39 +1593,85 @@
     }
 
     // ---------- UI Rendering ----------
-    function renderGlobalWaPresets() {
-      const container = document.getElementById("global-wa-presets");
-      const statusEl = document.getElementById("wa-template-status");
-      const activePreset = WA_PRESETS.find((p) => p.id === state.waPresetId);
-      statusEl.textContent = activePreset ? `Active: ${activePreset.label}` : "Active: Custom Template";
+    function waTemplateAt(slot) {
+      const saved = state.waTemplates[slot];
+      return saved === undefined ? WA_DEFAULTS[slot] : saved || undefined;
+    }
 
-      container.innerHTML = WA_PRESETS.map((p) => {
-        const active = state.waPresetId === p.id;
-        return `
-          <button
-            type="button"
-            data-global-preset="${p.id}"
-            class="${active
-              ? "min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-[#0f1f14] border border-emerald-400"
-              : "min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-semibold bg-[#2a1712] text-orange-200/85 hover:text-white border border-[#5a2b20]"} transition"
-          >
-            ${escapeHTML(p.label)}
-          </button>
-        `;
-      }).join("");
+    function activeWaSlot() {
+      const a = state.waTemplates.active;
+      return a && waTemplateAt(a) ? a : WA_SLOTS.find(waTemplateAt) || "";
+    }
 
-      container.querySelectorAll("[data-global-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const preset = WA_PRESETS.find((p) => p.id === btn.dataset.globalPreset);
-          if (!preset) return;
-          state.waPresetId = preset.id;
-          state.waTemplate = preset.text;
-          document.getElementById("global-wa-template").value = preset.text;
-          touchAndPersist(KEYS.waTemplate, state.waTemplate, true);
-          renderGlobalWaPresets();
-          renderCards();
+    function activeWaText() {
+      return waTemplateAt(activeWaSlot())?.text || "";
+    }
+
+    function waChip(list, label, on, editing, onClick) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.setAttribute("aria-pressed", on);
+      b.className = `min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-bold border transition ${on ? "bg-emerald-500 text-[#0f1f14]" : "bg-[#140b09] text-orange-100"} ${editing ? "border-[#fb923c] ring-1 ring-[#fb923c]" : "border-[#5a2b20]"}`;
+      b.addEventListener("click", onClick);
+      list.appendChild(b);
+    }
+
+    function useWaSlot(slot) {
+      state.waTemplates = { ...state.waTemplates, active: slot };
+      touchAndPersist(KEYS.waTemplates, state.waTemplates);
+      renderCards();
+    }
+
+    // Template box on the main screen
+    let waEditSlot = "1";
+    let waLoadedText = "";
+    let waLoadedName = "";
+
+    function showWaEditor(slot) {
+      const box = document.getElementById("global-wa-template");
+      // A redraw from sync or another tab must not wipe an unsaved draft
+      const nameBox = document.getElementById("wa-template-name");
+      const keepDraft = slot === undefined && (box.value !== waLoadedText || nameBox.value !== waLoadedName);
+      if (!keepDraft) waEditSlot = slot === undefined ? activeWaSlot() || "1" : slot;
+      const active = activeWaSlot();
+      const list = document.getElementById("global-wa-presets");
+      list.innerHTML = "";
+      WA_SLOTS.forEach((n) => {
+        const t = waTemplateAt(n);
+        waChip(list, t ? t.name : `+ Template ${n}`, n === active, n === waEditSlot, () => {
+          if (t) useWaSlot(n);
+          showWaEditor(n);
         });
       });
+      document.getElementById("wa-template-status").textContent = active ? `Sending: ${waTemplateAt(active).name}` : "No template: WA opens a blank chat";
+      if (!keepDraft) {
+        waLoadedText = waTemplateAt(waEditSlot)?.text || "";
+        box.value = waLoadedText;
+        waLoadedName = waTemplateAt(waEditSlot)?.name || `Template ${waEditSlot}`;
+        nameBox.value = waLoadedName;
+      }
+    }
+
+    function saveWaTemplate() {
+      const slot = waEditSlot;
+      const text = document.getElementById("global-wa-template").value.trim();
+      const current = waTemplateAt(slot);
+      const next = { ...state.waTemplates };
+      if (text) {
+        const name = document.getElementById("wa-template-name").value.trim() || `Template ${slot}`;
+        next[slot] = { name, text };
+        next.active = slot;
+      } else {
+        if (!current || !confirm("Delete this template?")) return;
+        next[slot] = false;
+        if (next.active === slot) delete next.active;
+      }
+      state.waTemplates = next;
+      touchAndPersist(KEYS.waTemplates, state.waTemplates);
+      renderCards();
+      showWaEditor(text ? slot : activeWaSlot() || slot);
+      showToast(text ? "Template saved" : "Template deleted");
     }
 
     function buildContactStatusHtml(student) {
@@ -1671,7 +1697,7 @@
     }
 
     function renderPhoneRow(student, item, isPrimary = false) {
-      const waMsg = formatWaMessage(state.waTemplate, student);
+      const waMsg = formatWaMessage(activeWaText(), student);
       const waHref = buildWaUrl(item.number, waMsg);
       const roleKey = `${student.key}_${item.label}`;
       const assignedRole = state.phoneRoles[roleKey] || "";
@@ -2039,7 +2065,7 @@
                   <span class="truncate">Call ${escapeHTML(callPhone.label)}</span>
                 </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-[11px] flex items-center justify-center">No number</span>`}
               ${waPhone ? `
-                <a href="${escapeHTML(buildWaUrl(waPhone.number, formatWaMessage(state.waTemplate, s)))}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(waPhone.number)}" class="min-h-[36px] px-2 rounded-xl bg-green-500/15 hover:bg-green-500/25 border border-green-400/40 text-green-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.98]">
+                <a href="${escapeHTML(buildWaUrl(waPhone.number, formatWaMessage(activeWaText(), s)))}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(waPhone.number)}" class="min-h-[36px] px-2 rounded-xl bg-green-500/15 hover:bg-green-500/25 border border-green-400/40 text-green-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.98]">
                   <span class="text-[10px] font-extrabold">WA</span>
                   <span class="truncate">${escapeHTML(waPhone.label)}</span>
                 </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-[11px] flex items-center justify-center">No WA</span>`}
@@ -2319,14 +2345,12 @@
             Object.entries(parsed[k] || {}).forEach(([srn, v]) => { state[k][srn] = { ...state[k][srn], ...v }; });
           });
           Object.keys(state.callHistory).forEach(refreshLastContact);
-          if (typeof parsed.waTemplate === "string") {
-            state.waTemplate = parsed.waTemplate;
-            document.getElementById("global-wa-template").value = state.waTemplate;
-          }
+          const wa = parsed.waTemplates || (typeof parsed.waTemplate === "string" ? waFromLegacy(parsed.waTemplate) : null);
+          if (wa) state.waTemplates = { ...state.waTemplates, ...wa };
           persistAllLocal();
           scheduleGitHubPush();
           updateSummaryBadges();
-          renderGlobalWaPresets();
+          showWaEditor();
           renderFilterChips();
           renderCards();
           showToast("Restored backup data successfully!");
@@ -2412,28 +2436,22 @@
       state.modalTarget = { student, phone, label };
       document.getElementById("wa-modal-subtitle").textContent = `${student.name} (${label}: ${phone})`;
       const modalText = document.getElementById("wa-modal-text");
-      modalText.value = formatWaMessage(state.waTemplate, student) || `Hello ${student.name}, `;
-
-      const presetsEl = document.getElementById("wa-modal-presets");
-      presetsEl.innerHTML = WA_PRESETS.filter((p) => p.id !== "blank").map((p) => `
-        <button type="button" data-modal-preset="${p.id}" class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#140b09] hover:bg-[#3a1f18] text-orange-100 border border-[#5a2b20] transition">
-          ${escapeHTML(p.label)}
-        </button>
-      `).join("");
-
-      presetsEl.querySelectorAll("[data-modal-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const preset = WA_PRESETS.find((p) => p.id === btn.dataset.modalPreset);
-          if (preset) {
-            modalText.value = formatWaMessage(preset.text, student);
-            updateModalSendLink();
-          }
-        });
-      });
-
-      updateModalSendLink();
+      applyWaTemplate();
       document.getElementById("wa-modal").classList.remove("hidden");
       modalText.focus();
+    }
+
+    // Template choice inside the popup; the one picked becomes the default
+    function applyWaTemplate() {
+      document.getElementById("wa-modal-text").value = formatWaMessage(activeWaText(), state.modalTarget.student);
+      updateModalSendLink();
+      const active = activeWaSlot();
+      const list = document.getElementById("wa-modal-presets");
+      list.innerHTML = "";
+      WA_SLOTS.forEach((n) => {
+        const t = waTemplateAt(n);
+        if (t) waChip(list, t.name, n === active, false, () => { useWaSlot(n); applyWaTemplate(); showWaEditor(n); });
+      });
     }
 
     function updateModalSendLink() {
@@ -2464,7 +2482,6 @@
     document.addEventListener("DOMContentLoaded", () => {
       const searchInput = document.getElementById("search-input");
       const clearSearchBtn = document.getElementById("clear-search-btn");
-      const globalWaTextarea = document.getElementById("global-wa-template");
       const cardsGrid = document.getElementById("cards-grid");
 
       document.getElementById("toggle-wa-panel").addEventListener("click", () => togglePanel("wa-panel"));
@@ -2488,15 +2505,7 @@
       });
       document.getElementById("fno-import-apply").addEventListener("click", applyBulkFormNumbers);
 
-      globalWaTextarea.value = state.waTemplate;
-      globalWaTextarea.addEventListener("input", (e) => {
-        state.waTemplate = e.target.value;
-        const matched = WA_PRESETS.find((p) => p.text === state.waTemplate);
-        state.waPresetId = matched ? matched.id : "custom";
-        touchAndPersist(KEYS.waTemplate, state.waTemplate, true);
-        renderGlobalWaPresets();
-        renderCards();
-      });
+      document.getElementById("wa-template-save").addEventListener("click", saveWaTemplate);
 
       searchInput.addEventListener("input", (e) => {
         state.search = e.target.value;
@@ -2991,7 +3000,7 @@
 
       // Initial render
       updateSummaryBadges();
-      renderGlobalWaPresets();
+      showWaEditor();
       renderFilterChips();
       renderCards();
 
