@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-30T10:49:50.791Z",
+  "updatedAt": "2026-12-31T01:22:06.342Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -417,7 +417,13 @@
     }
   },
   "examDates": {},
-  "waTemplate": "Hello {name} ({batch}), this is PAC Sir. How is your preparation going for School Boards and JEE Main? Please share your recent mock score and any topic where you need help.",
+  "waTemplates": {
+    "4": {
+      "name": "Template 4",
+      "text": "Hello {name}, is this your personal student phone number?? If not please share your number.\n\n-PAC sir"
+    },
+    "active": "4"
+  },
   "temp": {
     "labels": {
       "Stud-PNo": true
