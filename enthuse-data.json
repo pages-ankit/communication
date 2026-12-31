@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T05:01:12.531Z",
+  "updatedAt": "2026-12-31T05:04:58.960Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -442,7 +442,16 @@
     },
     "active": "2"
   },
-  "microGoals": {},
+  "microGoals": {
+    "19": {
+      "gmyb3nzjnk50i": {
+        "type": "custom",
+        "title": "Doing PYQ of Semiconductor, Fluids, SHM etc left out chapters.",
+        "deadline": "2027-01-02",
+        "status": "active"
+      }
+    }
+  },
   "temp": {
     "labels": {
       "Stud-PNo": true,
