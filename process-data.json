@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-31T11:23:36.515Z",
+  "updatedAt": "2026-12-31T15:43:14.331Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -1039,11 +1039,12 @@
         "type": "paper_analysis",
         "title": "Analyze Minor test on 20th Dec",
         "deadline": "2026-12-30",
-        "status": "active",
+        "status": "done",
         "extensions": 0,
         "steps": {},
         "createdAt": "2026-12-28",
-        "completedAt": null
+        "completedAt": "2026-12-31",
+        "doneNote": "Done"
       }
     },
     "2460404742": {
@@ -1149,7 +1150,7 @@
     "2460180605": "Her father is director of IIIT Bhopal. I have had word with him once. She too had message me once about the difficulty she is facing. She is very attentive in the class in focused. She is able to solve difficult question need to guide her properly. She per have solves from physics galaxy book.",
     "2460204713": "Not my mentee. But comes to ask doubts with good grasping ability.",
     "2460263521": "Doing classes in the restart batch",
-    "2460353788": "He sent me a long message promising many many things. He want to have a come back. Says that now he won't lie.",
+    "2460353788": "He sent me a long message promising many many things. He want to have a come back. Says that now he won't lie.\n\nHe seems to not be able to handle. He promised but not ",
     "2460365645": "Doing classes in the restart batch.",
     "2460408019": "Now she's not coming for class.",
     "2460437873": "He watches video lectures. He tends to forget things after class.",
