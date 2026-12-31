@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T08:07:26.615Z",
+  "updatedAt": "2026-12-31T08:07:51.383Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -225,7 +225,7 @@
     },
     "6": {
       "type": "Texted",
-      "date": "2026-12-20"
+      "date": "2026-12-31"
     },
     "7": {
       "type": "WA Sent",
@@ -332,6 +332,12 @@
         "who": "Student",
         "outcome": "Text discussion",
         "note": "short communication about the information. practical not announced yet."
+      },
+      "myba76tl70ej": {
+        "at": "2026-12-31T13:37",
+        "who": "Student",
+        "outcome": "Text discussion",
+        "note": "Enquiry about exam date"
       }
     },
     "8": {
