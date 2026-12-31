@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-31T03:25:59.503Z",
+  "updatedAt": "2026-12-31T03:27:00.767Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -1099,13 +1099,14 @@
         "type": "custom",
         "title": "JEE Main module fluid mechanics problems",
         "deadline": "2026-12-29",
-        "status": "active",
+        "status": "done",
         "extensions": 0,
         "steps": {
           "completed": false
         },
         "createdAt": "2026-12-27",
-        "completedAt": null
+        "completedAt": "2026-12-31",
+        "doneNote": "Some doubts remain"
       }
     },
     "2460670906": {
@@ -1129,6 +1130,7 @@
     "2460353788": "He sent me a long message promising many many things. He want to have a come back. Says that now he won't lie.",
     "2460365645": "Doing classes in the restart batch.",
     "2460408019": "Now she's not coming for class.",
+    "2460571447": "Some doubts remain.",
     "2460579038": "Doing classes in the restart batch.",
     "2460670906": "Has had few backlogs in fluid mechanics because of school exams towards the end of December."
   },
