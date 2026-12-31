@@ -40,6 +40,7 @@
       }
     }
   </style>
+<style>button .truncate,a .truncate{white-space:normal}</style>
 </head>
 <body class="bg-[#1a0f0c] text-[#fff1e6] font-sans antialiased selection:bg-[#fb923c]/25 selection:text-[#fb923c] min-h-screen flex flex-col overflow-x-hidden">
 
@@ -47,14 +48,28 @@
   <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
   <!-- Custom WhatsApp Message Modal -->
+  <div id="goal-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="goal-heading">
+    <div class="w-full sm:max-w-md bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl p-4 space-y-3">
+      <h3 id="goal-heading" class="text-[15px] font-extrabold text-[#fb923c] break-words"></h3>
+      <textarea id="goal-text" rows="3" aria-label="Goal details or completion note" class="w-full px-3 py-2.5 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-orange-50"></textarea>
+      <label id="goal-date-row" class="block text-sm font-semibold text-orange-200/90">Deadline
+        <input id="goal-date" type="date" style="color-scheme:dark" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-white" />
+      </label>
+      <div class="flex justify-end gap-2">
+        <button id="goal-cancel" type="button" class="min-h-[42px] px-4 rounded-xl text-sm font-semibold bg-[#140b09] text-orange-200/90 border border-[#5a2b20]">Cancel</button>
+        <button id="goal-save" type="button" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-[#fb923c] text-[#1a0f0c]"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="wa-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
     <div class="w-full sm:max-w-lg bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-4 py-3.5 border-b border-[#432119] flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 id="wa-modal-title" class="text-sm sm:text-base font-extrabold text-[#fb923c] truncate">WhatsApp Message</h3>
-          <p id="wa-modal-subtitle" class="text-xs text-orange-200/65 truncate"></p>
+          <h3 id="wa-modal-title" class="text-[15px] sm:text-base font-extrabold text-[#fb923c] truncate">WhatsApp Message</h3>
+          <p id="wa-modal-subtitle" class="text-sm text-orange-200/90 truncate"></p>
         </div>
-        <button id="wa-modal-close" type="button" aria-label="Close modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/65 hover:text-white border border-[#5a2b20]">
+        <button id="wa-modal-close" type="button" aria-label="Close modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/90 hover:text-white border border-[#5a2b20]">
           <span class="text-lg font-bold leading-none">&times;</span>
         </button>
       </div>
@@ -70,15 +85,15 @@
             id="wa-modal-text"
             rows="4"
             placeholder="Type your custom WhatsApp message..."
-            class="w-full px-3 py-2.5 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition"
+            class="w-full px-3 py-2.5 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-orange-50 placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition"
           ></textarea>
         </div>
 
         <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
-          <button id="wa-modal-copy" type="button" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#140b09] hover:bg-[#3a1f18] text-[#fb923c] border border-[#5a2b20] transition">
+          <button id="wa-modal-copy" type="button" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold bg-[#140b09] hover:bg-[#3a1f18] text-[#fb923c] border border-[#5a2b20] transition">
             Copy Message
           </button>
-          <a id="wa-modal-send" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-[#0f1f14] shadow-sm transition">
+          <a id="wa-modal-send" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-sm sm:text-[15px] font-extrabold bg-emerald-500 hover:bg-emerald-400 text-[#0f1f14] shadow-sm transition">
             <span>Send on WhatsApp</span>
           </a>
         </div>
@@ -91,10 +106,10 @@
     <div class="w-full sm:max-w-lg bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-4 py-3.5 border-b border-[#432119] flex items-center justify-between gap-3 shrink-0">
         <div class="min-w-0">
-          <h3 id="gh-modal-title" class="text-sm sm:text-base font-extrabold text-[#fb923c] truncate">GitHub Auto-Sync</h3>
-          <p id="gh-modal-status-line" class="text-xs text-orange-200/65 truncate">Sync changes automatically across phone &amp; computer</p>
+          <h3 id="gh-modal-title" class="text-[15px] sm:text-base font-extrabold text-[#fb923c] truncate">GitHub Auto-Sync</h3>
+          <p id="gh-modal-status-line" class="text-sm text-orange-200/90 truncate">Sync changes automatically across phone &amp; computer</p>
         </div>
-        <button id="gh-modal-close" type="button" aria-label="Close GitHub Sync modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/65 hover:text-white border border-[#5a2b20]">
+        <button id="gh-modal-close" type="button" aria-label="Close GitHub Sync modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/90 hover:text-white border border-[#5a2b20]">
           <span class="text-lg font-bold leading-none">&times;</span>
         </button>
       </div>
@@ -102,54 +117,54 @@
       <div class="p-4 space-y-3 overflow-y-auto">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="gh-owner" class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1">GitHub Username</label>
-            <input id="gh-owner" type="text" placeholder="e.g. ankitchouhan" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
+            <label for="gh-owner" class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider block mb-1">GitHub Username</label>
+            <input id="gh-owner" type="text" placeholder="e.g. ankitchouhan" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
           </div>
           <div>
-            <label for="gh-repo" class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1">Repository Name</label>
-            <input id="gh-repo" type="text" placeholder="e.g. enthuse-mentees" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
+            <label for="gh-repo" class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider block mb-1">Repository Name</label>
+            <input id="gh-repo" type="text" placeholder="e.g. enthuse-mentees" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label for="gh-branch" class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1">Branch</label>
-            <input id="gh-branch" type="text" value="main" placeholder="main" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
+            <label for="gh-branch" class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider block mb-1">Branch</label>
+            <input id="gh-branch" type="text" value="main" placeholder="main" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
           </div>
           <div>
-            <label for="gh-path" class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1">Data File Path</label>
-            <input id="gh-path" type="text" value="enthuse-data.json" placeholder="enthuse-data.json" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
+            <label for="gh-path" class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider block mb-1">Data File Path</label>
+            <input id="gh-path" type="text" value="enthuse-data.json" placeholder="enthuse-data.json" autocomplete="off" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
           </div>
         </div>
 
         <div>
-          <label for="gh-token" class="text-[11px] font-semibold text-orange-200/65 uppercase tracking-wider block mb-1">Personal Access Token (Fine-grained PAT)</label>
+          <label for="gh-token" class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider block mb-1">Personal Access Token (Fine-grained PAT)</label>
           <div class="relative">
-            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full min-h-[42px] pl-3 pr-16 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
-            <button id="gh-toggle-token" type="button" class="absolute inset-y-0 right-1.5 my-1 px-2.5 rounded-lg text-[11px] font-semibold text-orange-200/65 hover:text-white bg-[#2a1712]">Show</button>
+            <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" class="w-full min-h-[42px] pl-3 pr-16 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c]" />
+            <button id="gh-toggle-token" type="button" class="absolute inset-y-0 right-1.5 my-1 px-2.5 rounded-lg text-sm font-semibold text-orange-200/90 hover:text-white bg-[#2a1712]">Show</button>
           </div>
-          <p class="text-[11px] text-orange-200/65 mt-1.5 leading-relaxed">
+          <p class="text-sm text-orange-200/90 mt-1.5 leading-relaxed">
             Stored <strong>only</strong> in this browser's local storage. Create a Fine-Grained Token on GitHub with <strong>Contents: Read and write</strong> access to this repository. The file <code class="text-[#fb923c]">enthuse-data.json</code> will be created automatically on first sync.
           </p>
         </div>
 
-        <div id="gh-last-sync-box" class="hidden px-3 py-2 rounded-xl bg-[#140b09] border border-[#432119] text-[11px] text-orange-200/85"></div>
+        <div id="gh-last-sync-box" class="hidden px-3 py-2 rounded-xl bg-[#140b09] border border-[#432119] text-sm text-orange-200/85"></div>
 
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2 pt-1">
           <div class="col-span-2 sm:col-span-1 flex items-center gap-2">
-            <button id="gh-btn-pull" type="button" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-orange-400/15 hover:bg-orange-400/25 text-orange-300 border border-orange-500/40 transition">
+            <button id="gh-btn-pull" type="button" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-sm font-semibold bg-orange-400/15 hover:bg-orange-400/25 text-orange-300 border border-orange-500/40 transition">
               Pull Now
             </button>
-            <button id="gh-btn-push" type="button" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+            <button id="gh-btn-push" type="button" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
               Push Now
             </button>
           </div>
 
           <div class="col-span-2 sm:col-span-1 flex items-center justify-end gap-2">
-            <button id="gh-btn-disconnect" type="button" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 transition">
+            <button id="gh-btn-disconnect" type="button" class="min-h-[42px] px-3 py-2 rounded-xl text-sm font-semibold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 transition">
               Disconnect
             </button>
-            <button id="gh-btn-save" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#fb923c] hover:bg-[#f97316] text-[#1a0f0c] shadow-sm transition">
+            <button id="gh-btn-save" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-sm sm:text-[15px] font-extrabold bg-[#fb923c] hover:bg-[#f97316] text-[#1a0f0c] shadow-sm transition">
               Save &amp; Sync
             </button>
           </div>
@@ -162,7 +177,7 @@
   <div id="calls-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="calls-modal-title">
     <div class="w-full sm:max-w-lg max-h-[88vh] flex flex-col bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl">
       <div class="px-4 py-3 border-b border-[#432119] flex items-center justify-between gap-3">
-        <h3 id="calls-modal-title" class="text-sm font-extrabold text-[#fb923c] truncate"></h3>
+        <h3 id="calls-modal-title" class="text-[15px] font-extrabold text-[#fb923c] truncate"></h3>
         <button id="calls-modal-close" type="button" aria-label="Close communication history" class="min-h-[40px] min-w-[40px] rounded-xl bg-[#140b09] border border-[#5a2b20] text-lg font-bold">&times;</button>
       </div>
       <div id="calls-modal-body" class="p-4 overflow-y-auto"></div>
@@ -174,16 +189,16 @@
     <div class="w-full sm:max-w-lg bg-[#2a1712] border border-[#5a2b20] rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-4 py-3.5 border-b border-[#432119] flex items-center justify-between gap-3">
         <div class="min-w-0">
-          <h3 id="fno-import-title" class="text-sm sm:text-base font-extrabold text-[#fb923c] truncate">Bulk Add / Update Form Numbers</h3>
-          <p class="text-xs text-orange-200/65 truncate">Paste one entry per line (SRN or Student Name + Form No.)</p>
+          <h3 id="fno-import-title" class="text-[15px] sm:text-base font-extrabold text-[#fb923c] truncate">Bulk Add / Update Form Numbers</h3>
+          <p class="text-sm text-orange-200/90 truncate">Paste one entry per line (SRN or Student Name + Form No.)</p>
         </div>
-        <button id="fno-import-close" type="button" aria-label="Close modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/65 hover:text-white border border-[#5a2b20]">
+        <button id="fno-import-close" type="button" aria-label="Close modal" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#140b09] text-orange-200/90 hover:text-white border border-[#5a2b20]">
           <span class="text-lg font-bold leading-none">&times;</span>
         </button>
       </div>
 
       <div class="p-4 space-y-3">
-        <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2.5 text-[11px] text-orange-200/65 font-mono leading-relaxed">
+        <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2.5 text-sm text-orange-200/90 font-mono leading-relaxed">
           Accepted formats (comma, tab, or pipe separated):<br />
           <span class="text-[#fb923c]">1, 2460123456</span><br />
           <span class="text-[#fb923c]">Anay Bhavsar, 2460987654</span>
@@ -193,16 +208,16 @@
           id="fno-import-text"
           rows="7"
           placeholder="1, 2460123456&#10;2, 2460234567&#10;..."
-          class="w-full px-3 py-2.5 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm font-mono text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c] transition"
+          class="w-full px-3 py-2.5 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[15px] font-mono text-orange-50 placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c] transition"
         ></textarea>
 
-        <div id="fno-import-feedback" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+        <div id="fno-import-feedback" class="hidden text-sm px-3 py-2 rounded-xl border"></div>
 
         <div class="flex items-center justify-end gap-2 pt-1">
-          <button id="fno-import-cancel" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#140b09] hover:bg-[#3a1f18] text-orange-200/85 border border-[#5a2b20] transition">
+          <button id="fno-import-cancel" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-sm font-semibold bg-[#140b09] hover:bg-[#3a1f18] text-orange-200/85 border border-[#5a2b20] transition">
             Cancel
           </button>
-          <button id="fno-import-apply" type="button" class="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#fb923c] hover:bg-[#f97316] text-[#1a0f0c] shadow-sm transition">
+          <button id="fno-import-apply" type="button" class="min-h-[42px] px-5 py-2 rounded-xl text-sm sm:text-[15px] font-extrabold bg-[#fb923c] hover:bg-[#f97316] text-[#1a0f0c] shadow-sm transition">
             Import &amp; Sync
           </button>
         </div>
@@ -213,62 +228,62 @@
   <!-- Top section: scrolls away with the page -->
   <div class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 pt-2.5 pb-2 space-y-2">
     <div class="flex flex-wrap items-center gap-1.5">
-      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
         Mentor: PAC SIR
       </span>
-      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/20 text-orange-200 border border-orange-400/45">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-sm font-bold bg-orange-500/20 text-orange-200 border border-orange-400/45">
         BITE-I6-M01
       </span>
-      <span id="showing-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#2a1712] text-[#fb923c] border border-[#fb923c]/30">
+      <span id="showing-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-sm font-extrabold bg-[#2a1712] text-[#fb923c] border border-[#fb923c]/30">
         Showing 21 of 21
       </span>
-      <span id="fno-summary-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+      <span id="fno-summary-badge" class="inline-flex items-center px-2 py-0.5 rounded-md text-sm font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
         Form No: 0/21
       </span>
     </div>
 
-    <h1 class="text-sm sm:text-xl font-extrabold tracking-tight text-[#fb923c] truncate">
+    <h1 class="text-[15px] sm:text-xl font-extrabold tracking-tight text-[#fb923c] truncate">
       Enthuse Exam Prep &amp; Mentee Directory
     </h1>
 
     <!-- Exam Milestone Progress Strip -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" aria-label="Batch exam milestone summary">
       <div class="bg-[#2a1712] border border-[#432119] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <span class="text-[10px] font-semibold text-orange-200/65 uppercase tracking-wider truncate">Boards</span>
-        <span id="stat-boards" class="text-[11px] font-extrabold text-amber-300 shrink-0">0/21</span>
+        <span class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider truncate">Boards</span>
+        <span id="stat-boards" class="text-sm font-extrabold text-amber-300 shrink-0">0/21</span>
       </div>
       <div class="bg-[#2a1712] border border-[#432119] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <span class="text-[10px] font-semibold text-orange-200/65 uppercase tracking-wider truncate">JEE M1</span>
-        <span id="stat-jm1" class="text-[11px] font-extrabold text-orange-300 shrink-0">0/21</span>
+        <span class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider truncate">JEE M1</span>
+        <span id="stat-jm1" class="text-sm font-extrabold text-orange-300 shrink-0">0/21</span>
       </div>
       <div class="bg-[#2a1712] border border-[#432119] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <span class="text-[10px] font-semibold text-orange-200/65 uppercase tracking-wider truncate">JEE M2</span>
-        <span id="stat-jm2" class="text-[11px] font-extrabold text-red-300 shrink-0">0/21</span>
+        <span class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider truncate">JEE M2</span>
+        <span id="stat-jm2" class="text-sm font-extrabold text-red-300 shrink-0">0/21</span>
       </div>
       <div class="bg-[#2a1712] border border-[#432119] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-        <span class="text-[10px] font-semibold text-orange-200/65 uppercase tracking-wider truncate">JEE Adv</span>
-        <span id="stat-jadv" class="text-[11px] font-extrabold text-emerald-300 shrink-0">0/21</span>
+        <span class="text-sm font-semibold text-orange-200/90 uppercase tracking-wider truncate">JEE Adv</span>
+        <span id="stat-jadv" class="text-sm font-extrabold text-emerald-300 shrink-0">0/21</span>
       </div>
     </div>
 
     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
-      <a href="https://astra.allen.in/mentorship-project/students" target="_blank" rel="noopener noreferrer" title="Open Astra Mentorship Students page" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] leading-none font-bold bg-orange-400/15 hover:bg-orange-400/25 text-orange-200 border border-orange-400/45 transition active:scale-[0.98]">
+      <a href="https://astra.allen.in/mentorship-project/students" target="_blank" rel="noopener noreferrer" title="Open Astra Mentorship Students page" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-sm leading-none font-bold bg-orange-400/15 hover:bg-orange-400/25 text-orange-200 border border-orange-400/45 transition active:scale-[0.98]">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
         </svg>
         <span class="truncate">Astra Students</span>
       </a>
-      <button id="btn-gh-sync" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] leading-none font-bold bg-[#2a1712] hover:bg-[#49251c] text-orange-200/85 border border-[#5a2b20] transition active:scale-[0.98]">
+      <button id="btn-gh-sync" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-sm leading-none font-bold bg-[#2a1712] hover:bg-[#49251c] text-orange-200/85 border border-[#5a2b20] transition active:scale-[0.98]">
         <span id="gh-sync-dot" class="w-2 h-2 rounded-full bg-orange-400/50 shrink-0"></span>
         <span id="gh-sync-label" class="truncate">GitHub Sync</span>
       </button>
-      <button id="btn-copy-summary" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] leading-none font-semibold bg-[#2a1712] hover:bg-[#49251c] text-[#fb923c] border border-[#5a2b20] transition active:scale-[0.98]">
+      <button id="btn-copy-summary" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-sm leading-none font-semibold bg-[#2a1712] hover:bg-[#49251c] text-[#fb923c] border border-[#5a2b20] transition active:scale-[0.98]">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
         </svg>
         <span class="truncate">Copy Summary</span>
       </button>
-      <button id="btn-export-csv" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] leading-none font-extrabold bg-[#fb923c] hover:bg-[#f97316] text-[#1a0f0c] shadow-sm transition active:scale-[0.98]">
+      <button id="btn-export-csv" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-sm leading-none font-extrabold bg-[#fb923c] hover:bg-[#f97316] text-[#1a0f0c] shadow-sm transition active:scale-[0.98]">
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
         </svg>
@@ -282,17 +297,17 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 space-y-2">
       <div class="relative">
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <svg class="w-4 h-4 text-orange-200/65" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-orange-200/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
         <input
           id="search-input"
           type="text"
-          placeholder="Search name, SRN, Form No., mobile, exam status, note..."
-          class="w-full min-h-[40px] pl-9 pr-10 py-1.5 bg-[#140b09] border border-[#5a2b20]/80 rounded-xl text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c] transition"
+          placeholder="Search name, label, goal, SRN, Form No., note..."
+          class="w-full min-h-[40px] pl-9 pr-10 py-1.5 bg-[#140b09] border border-[#5a2b20]/80 rounded-xl text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c] transition"
         />
-        <button id="clear-search-btn" type="button" aria-label="Clear search" class="hidden absolute inset-y-0 right-0 w-10 flex items-center justify-center text-orange-200/65 hover:text-white">
+        <button id="clear-search-btn" type="button" aria-label="Clear search" class="hidden absolute inset-y-0 right-0 w-10 flex items-center justify-center text-orange-200/90 hover:text-white">
           <span class="text-lg font-bold leading-none">&times;</span>
         </button>
       </div>
@@ -307,54 +322,54 @@
 
     <!-- Collapsible Utility Panels: WhatsApp template + Data & Form No. Tools -->
     <div class="grid grid-cols-2 gap-2">
-      <button id="toggle-wa-panel" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 transition active:scale-[0.98]">
-        <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">WA</span>
+      <button id="toggle-wa-panel" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-sm font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 transition active:scale-[0.98]">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-emerald-500/20 text-emerald-300 text-sm font-extrabold">WA</span>
         <span class="truncate">WhatsApp Templates</span>
       </button>
-      <button id="toggle-backup-panel" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold bg-orange-400/15 hover:bg-orange-400/25 text-orange-100 border border-orange-500/40 transition active:scale-[0.98]">
-        <span class="text-orange-300 text-sm leading-none">&#8681;</span>
+      <button id="toggle-backup-panel" type="button" class="min-h-[34px] inline-flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg text-sm font-bold bg-orange-400/15 hover:bg-orange-400/25 text-orange-100 border border-orange-500/40 transition active:scale-[0.98]">
+        <span class="text-orange-300 text-[15px] leading-none">&#8681;</span>
         <span class="truncate">Form No. &amp; JSON Backup</span>
       </button>
     </div>
 
-    <button id="btn-undo" type="button" disabled class="min-h-[34px] px-3 rounded-lg text-[11px] font-bold bg-[#2a1712] text-[#fb923c] border border-[#5a2b20] disabled:opacity-40">&#8630; Undo last change</button>
+    <button id="btn-undo" type="button" disabled class="min-h-[34px] px-3 rounded-lg text-sm font-bold bg-[#2a1712] text-[#fb923c] border border-[#5a2b20] disabled:opacity-40">&#8630; Undo last change</button>
 
     <div id="wa-panel" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-3 space-y-2.5">
-      <span id="wa-template-status" class="text-[11px] text-orange-200/65 block truncate">Sending: Boards Balance</span>
+      <span id="wa-template-status" class="text-sm text-orange-200/90 block truncate">Sending: Boards Balance</span>
       <div id="global-wa-presets" class="flex flex-wrap gap-1.5"></div>
-      <input id="wa-template-name" type="text" maxlength="30" aria-label="Template name" placeholder="Template name" class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-xs sm:text-sm font-bold text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400" />
+      <input id="wa-template-name" type="text" maxlength="30" aria-label="Template name" placeholder="Template name" class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm sm:text-[15px] font-bold text-orange-50 placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400" />
       <textarea
         id="global-wa-template"
         rows="5"
         aria-label="WhatsApp message template"
         placeholder="Paste your message here. Example: Hello {name}, please share today’s progress."
-        class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-xs sm:text-sm text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition"
+        class="w-full px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm sm:text-[15px] text-orange-50 placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition"
       ></textarea>
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-[11px] text-orange-200/65">Use {first}, {name}, {fno}, {srn}, {batch} or {mentor}</span>
-        <button id="wa-template-save" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#fb923c] text-[#140b09] text-[11px] font-extrabold">Save and use</button>
+        <span class="text-sm text-orange-200/90">Use {first}, {name}, {fno}, {srn}, {batch}, {mentor}, {goal} or {due}</span>
+        <button id="wa-template-save" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#fb923c] text-[#140b09] text-sm font-extrabold">Save and use</button>
       </div>
-      <p class="text-[11px] text-orange-200/65">The green template is sent by every <strong class="text-emerald-300">WA</strong> button. Tap another to switch. To delete one, clear its text and save.</p>
+      <p class="text-sm text-orange-200/90">The green template is sent by every <strong class="text-emerald-300">WA</strong> button. Tap another to switch. To delete one, clear its text and save.</p>
     </div>
 
     <div id="backup-panel" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-3 space-y-2">
       <div class="flex flex-wrap items-center gap-2">
-        <select id="version-select" aria-label="Saved versions on this device" class="min-h-[34px] flex-1 min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-[11px] text-orange-50"></select>
-        <button id="btn-restore-version" type="button" class="min-h-[34px] px-3 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">Restore version</button>
+        <select id="version-select" aria-label="Saved versions on this device" class="min-h-[34px] flex-1 min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-sm text-orange-50"></select>
+        <button id="btn-restore-version" type="button" class="min-h-[34px] px-3 rounded-lg text-sm font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">Restore version</button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-open-fno-import" type="button" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition active:scale-[0.98]">
+        <button id="btn-open-fno-import" type="button" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition active:scale-[0.98]">
           Bulk Import Form Numbers
         </button>
-        <button id="btn-backup-json" type="button" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition active:scale-[0.98]">
+        <button id="btn-backup-json" type="button" class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition active:scale-[0.98]">
           Backup Data (JSON)
         </button>
-        <label class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-orange-400/15 hover:bg-orange-400/25 text-orange-300 border border-orange-500/40 transition cursor-pointer active:scale-[0.98]">
+        <label class="min-h-[34px] inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-semibold bg-orange-400/15 hover:bg-orange-400/25 text-orange-300 border border-orange-500/40 transition cursor-pointer active:scale-[0.98]">
           Restore Backup
           <input id="input-restore-json" type="file" accept=".json,application/json" class="hidden" />
         </label>
       </div>
-      <p class="text-[11px] text-orange-200/65">
+      <p class="text-sm text-orange-200/90">
         All notes, phone labels, and exam prep records are linked to each student's permanent <strong>SRN</strong>, so adding or updating Form Numbers later will never erase any saved progress.
       </p>
     </div>
@@ -362,8 +377,8 @@
     <!-- Student Cards Grid -->
     <section aria-label="Student Directory Cards">
       <div class="mb-3 flex flex-wrap items-center gap-1.5">
-        <input id="temp-name" type="text" maxlength="30" placeholder="New temporary label" aria-label="New temporary label" class="min-h-[34px] w-44 px-2.5 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-xs text-white" />
-        <button id="temp-add" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-[11px] font-bold text-teal-200">Add label</button>
+        <input id="temp-name" type="text" maxlength="30" placeholder="New temporary label" aria-label="New temporary label" class="min-h-[34px] w-44 px-2.5 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-sm text-white" />
+        <button id="temp-add" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-sm font-bold text-teal-200">Add label</button>
         <div id="temp-list" class="contents"></div>
       </div>
       <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start"></div>
@@ -371,8 +386,8 @@
       <!-- Empty Filter State -->
       <div id="empty-state" class="hidden bg-[#2a1712] border border-[#432119] rounded-2xl p-8 sm:p-12 text-center">
         <h2 class="text-base font-bold text-[#fb923c]">No matching students found</h2>
-        <p class="text-xs sm:text-sm text-orange-200/65 mt-1">Try clearing your search or selecting All students.</p>
-        <button id="reset-btn" type="button" class="mt-4 min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#fb923c] text-[#1a0f0c] hover:bg-[#f97316] transition">
+        <p class="text-sm sm:text-[15px] text-orange-200/90 mt-1">Try clearing your search or selecting All students.</p>
+        <button id="reset-btn" type="button" class="mt-4 min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#fb923c] text-[#1a0f0c] hover:bg-[#f97316] transition">
           Reset Filters (Show All 21)
         </button>
       </div>
@@ -439,7 +454,7 @@
 
     const BOARD_TYPES = ["CBSE", "ICSE", "MP"];
     const BOARD_STATUSES = [
-      { value: "not_started", label: "Not Started", short: "—", cls: "bg-[#140b09] text-orange-200/65 border-[#5a2b20]" },
+      { value: "not_started", label: "Not Started", short: "—", cls: "bg-[#140b09] text-orange-200/90 border-[#5a2b20]" },
       { value: "pre_board_done", label: "Pre Board Done", short: "PB Done", cls: "bg-sky-500/15 text-sky-300 border-sky-400/40" },
       { value: "upcoming_preboard", label: "Upcoming Preboard", short: "Upc PB", cls: "bg-orange-500/15 text-orange-200 border-orange-400/40" },
       { value: "needs_attention", label: "Needs Attention", short: "Attn", cls: "bg-red-500/20 text-red-300 border-red-500/45" },
@@ -449,10 +464,10 @@
     ];
 
     const JEE_STATUSES = [
-      { value: "not_started", label: "Not Started", short: "—", cls: "bg-[#140b09] text-orange-200/65 border-[#5a2b20]" },
+      { value: "not_started", label: "Not Started", short: "—", cls: "bg-[#140b09] text-orange-200/90 border-[#5a2b20]" },
       { value: "need_chapter_prep", label: "Need Chapter Prep", short: "Ch Prep", cls: "bg-red-500/20 text-red-300 border-red-500/45" },
       { value: "writing_mock", label: "Writing Mock", short: "Mock", cls: "bg-orange-400/15 text-orange-300 border-orange-500/40" },
-      { value: "not_to_target", label: "Not to Target", short: "Skip", cls: "bg-[#1f1310] text-orange-200/45 border-[#432119]" },
+      { value: "not_to_target", label: "Not to Target", short: "Skip", cls: "bg-[#1f1310] text-orange-200/90 border-[#432119]" },
       { value: "main_goal", label: "Main Goal", short: "Main", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/45" },
       { value: "side_goal", label: "Side Goal", short: "Side", cls: "bg-amber-400/15 text-amber-300 border-amber-400/40" }
     ];
@@ -480,7 +495,6 @@
       return slot ? { active: slot } : { 4: { name: "Template 4", text }, active: "4" };
     }
 
-    const QUICK_TAGS = ["Called", "WA Sent", "Parent Spoken", "Follow-up", "Boards Check", "Mock Analyzed"];
     const PHONE_ROLES = ["Father", "Mother", "Student", "Guardian", "Else"];
     const STALE_DAYS = 5;
     const STAMP_TAGS = ["Called", "WA Sent", "Parent Spoken"];
@@ -504,6 +518,7 @@
       callHistory: STORAGE_PREFIX + "call_history_v1",
       examDates: STORAGE_PREFIX + "exam_dates_v1",
       temp: STORAGE_PREFIX + "temp_labels_v1",
+      microGoals: STORAGE_PREFIX + "micro_goals_v1",
       versions: STORAGE_PREFIX + "versions_v1",
       syncBase: STORAGE_PREFIX + "sync_base_v1",
       updatedAt: STORAGE_PREFIX + "updated_at_v1",
@@ -526,6 +541,7 @@
       nextFollowup: {},   // { [srn]: "YYYY-MM-DD" }
       callHistory: {},    // { [srn]: { [id]: { at, who, outcome, note } } }
       examDates: {},      // { [srn]: { jm1: "YYYY-MM-DD", jm2: "..." } }
+      microGoals: {},     // { [studentKey]: { [goalId]: goal } }
       temp: {},           // { labels: { name: true }, marks: { name: { [srn]: true } } }
       callDrafts: {},
       expandedKey: null,
@@ -585,6 +601,7 @@
       state.callHistory = safeGetJSON(KEYS.callHistory, {});
       state.examDates = safeGetJSON(KEYS.examDates, {});
       state.temp = safeGetJSON(KEYS.temp, {});
+      state.microGoals = safeGetJSON(KEYS.microGoals, {});
 
       const savedUpdatedAt = localStorage.getItem(KEYS.updatedAt);
       if (savedUpdatedAt) state.updatedAt = savedUpdatedAt;
@@ -593,7 +610,7 @@
     } catch (e) {}
 
     // ---------- Merge core ----------
-    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplates"];
+    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplates", "microGoals"];
     const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
     const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
       : isObj(v) ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",")}}`
@@ -692,7 +709,7 @@
       if (st.id !== "jm1" && st.id !== "jm2") return "";
       const date = getExamDate(student, st.id);
       return `
-        <label class="flex items-center gap-2 text-[11px] text-orange-200/65">
+        <label class="flex items-center gap-2 text-sm text-orange-200/90">
           <span class="font-semibold shrink-0">Exam date</span>
           <input type="date" value="${escapeHTML(date)}" data-exam-date-key="${student.key}" data-exam-stage="${st.id}" aria-label="${st.label} exam date for ${escapeHTML(student.name)}" style="color-scheme:dark" class="min-w-0 flex-1 min-h-[34px] px-2 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-orange-50" />
           <select data-exam-shift-key="${student.key}" data-exam-stage="${st.id}" aria-label="${st.label} shift for ${escapeHTML(student.name)}" class="min-h-[34px] px-1 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-orange-50 font-bold shrink-0">
@@ -708,10 +725,10 @@
       return `
         <div class="pt-2 border-t border-[#432119] flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-xs font-bold text-[#fb923c]">Communication History (${calls.length})</div>
-            <div class="truncate text-[11px] text-orange-200/65">${last ? escapeHTML([formatShortDate(String(last.at).slice(0, 10)), last.who, last.outcome, last.note].filter(Boolean).join(" · ")) : "No communication logged"}</div>
+            <div class="text-sm font-bold text-[#fb923c]">Communication History (${calls.length})</div>
+            <div class="truncate text-sm text-orange-200/90">${last ? escapeHTML([formatShortDate(String(last.at).slice(0, 10)), last.who, last.outcome, last.note].filter(Boolean).join(" · ")) : "No communication logged"}</div>
           </div>
-          <button type="button" data-open-calls="${student.key}" class="shrink-0 min-h-[36px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[#fb923c] text-[11px] font-bold">Log / View all</button>
+          <button type="button" data-open-calls="${student.key}" class="shrink-0 min-h-[36px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-[#fb923c] text-sm font-bold">Log / View all</button>
         </div>`;
     }
 
@@ -730,24 +747,24 @@
       const key = student.key;
       const calls = getCalls(key);
       const draft = state.callDrafts[key] || {};
-      const field = "min-h-[36px] w-full min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-xs text-orange-50";
+      const field = "min-h-[36px] w-full min-w-0 px-2 rounded-lg bg-[#140b09] border border-[#5a2b20] text-sm text-orange-50";
       const select = (name, label, options) => `<select data-draft-key="${key}" data-draft-field="${name}" aria-label="${label}" class="${field}">${options.map((o) => `<option ${draft[name] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`;
       return `
         <div class="space-y-1.5">
-          <span class="text-xs font-bold text-[#fb923c]">Communication History (${calls.length})</span>
+          <span class="text-sm font-bold text-[#fb923c]">Communication History (${calls.length})</span>
           <div class="grid grid-cols-2 gap-1.5">
             ${select("who", "Who you communicated with", CALL_WHO)}
             ${select("outcome", "Type or outcome", CALL_OUTCOMES)}
           </div>
           <input type="datetime-local" value="${escapeHTML(draft.at || nowLocal())}" data-draft-key="${key}" data-draft-field="at" aria-label="Date and time" style="color-scheme:dark" class="${field}" />
           <input type="text" value="${escapeHTML(draft.note || "")}" data-draft-key="${key}" data-draft-field="note" placeholder="What was discussed? (optional)" aria-label="Communication note" class="${field}" />
-          <button type="button" data-log-call="${key}" class="w-full min-h-[38px] rounded-xl bg-[#fb923c] text-[#1a0f0c] text-xs font-extrabold">Log communication</button>
+          <button type="button" data-log-call="${key}" class="w-full min-h-[38px] rounded-xl bg-[#fb923c] text-[#1a0f0c] text-sm font-extrabold">Log communication</button>
           <div class="space-y-1">
             ${calls.map((c) => `
-              <div class="flex items-start justify-between gap-2 bg-[#140b09] border border-[#432119] rounded-lg px-2 py-1.5 text-[11px]">
+              <div class="flex items-start justify-between gap-2 bg-[#140b09] border border-[#432119] rounded-lg px-2 py-1.5 text-sm">
                 <div class="min-w-0 break-words">
                   <div class="text-orange-100 font-semibold">${escapeHTML(formatShortDate(String(c.at).slice(0, 10)))} ${escapeHTML(String(c.at).slice(11))} · ${escapeHTML([c.who, c.outcome].filter(Boolean).join(" · "))}</div>
-                  ${c.note ? `<div class="text-orange-200/65">${escapeHTML(c.note)}</div>` : ""}
+                  ${c.note ? `<div class="text-orange-200/90">${escapeHTML(c.note)}</div>` : ""}
                 </div>
                 <button type="button" data-delete-call="${key}" data-call-id="${escapeHTML(c.id)}" aria-label="Delete this entry" class="shrink-0 px-2 text-red-300 font-bold">&times;</button>
               </div>`).join("")}
@@ -757,6 +774,7 @@
 
     function wireExtras() {
       wireTempLabels();
+      wireGoals();
       const grid = document.getElementById("cards-grid");
       const saveDraft = (e) => {
         const el = e.target.closest("[data-draft-key]");
@@ -975,6 +993,8 @@
       if (!template || !template.trim()) return "";
       const fno = getFormNo(student) || "Pending";
       return template
+        .replace(/\{goal\}/gi, () => activeGoals(student.key)[0]?.title || "your current task")
+        .replace(/\{due\}/gi, () => formatShortDate(activeGoals(student.key)[0]?.deadline) || "TBD")
         .replace(/\{first\}/gi, student.name.trim().split(/\s+/)[0])
         .replace(/\{name\}/gi, student.name)
         .replace(/\{fno\}/gi, fno)
@@ -982,6 +1002,8 @@
         .replace(/\{batch\}/gi, student.batch)
         .replace(/\{mentor\}/gi, student.mentor);
     }
+
+    const shownPhones = new Set(); // numbers revealed with the eye; hidden again on reload
 
     function buildWaUrl(phone, message) {
       const base = `https://wa.me/91${phone}`;
@@ -1032,7 +1054,7 @@
     function showToast(message) {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
-      toast.className = "pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl bg-[#2a1712] text-[#fb923c] text-xs sm:text-sm font-semibold border border-[#fb923c]/35 shadow-2xl transform transition-all duration-200 translate-y-2 opacity-0 max-w-md";
+      toast.className = "pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl bg-[#2a1712] text-[#fb923c] text-sm sm:text-[15px] font-semibold border border-[#fb923c]/35 shadow-2xl transform transition-all duration-200 translate-y-2 opacity-0 max-w-md";
       toast.innerHTML = `
         <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -1090,6 +1112,7 @@
       safeSetItem(KEYS.callHistory, JSON.stringify(state.callHistory));
       safeSetItem(KEYS.examDates, JSON.stringify(state.examDates));
       safeSetItem(KEYS.temp, JSON.stringify(state.temp));
+      safeSetItem(KEYS.microGoals, JSON.stringify(state.microGoals));
       safeSetItem(KEYS.waTemplates, JSON.stringify(state.waTemplates));
       safeSetItem(KEYS.updatedAt, state.updatedAt);
     }
@@ -1111,7 +1134,7 @@
       const lastSyncBox = document.getElementById("gh-last-sync-box");
       if (!btn || !dot || !label) return;
 
-      btn.className = "min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] leading-none font-bold border transition active:scale-[0.98] ";
+      btn.className = "min-h-[34px] inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-sm leading-none font-bold border transition active:scale-[0.98] ";
       dot.className = "w-2 h-2 rounded-full shrink-0 ";
 
       if (status === "unconfigured") {
@@ -1171,7 +1194,8 @@
         nextFollowup: state.nextFollowup,
         callHistory: state.callHistory,
         examDates: state.examDates,
-        waTemplates: state.waTemplates
+        waTemplates: state.waTemplates,
+        microGoals: state.microGoals
       };
     }
 
@@ -1429,9 +1453,15 @@
         { key: "HAS_NO_WA", label: `No WA Flag (${noWaCount})`, accent: "rose" }
       ];
 
+      chips.splice(1, 0,
+        { key: "GOAL_OVERDUE", label: `Goal overdue (${STUDENTS.filter((s) => activeGoals(s.key).some((g) => goalDays(g) < 0)).length})`, accent: "rose" },
+        { key: "GOAL_SOON", label: `Goal due ≤ 2d (${STUDENTS.filter((s) => activeGoals(s.key).some(isDueSoon)).length})`, accent: "amber" },
+        { key: "GOAL_NONE", label: `No active goal (${STUDENTS.filter((s) => !activeGoals(s.key).length).length})`, accent: "sky" }
+      );
+
       container.innerHTML = chips.map((c) => {
         const isActive = state.filter === c.key;
-        const base = "shrink-0 min-h-[32px] px-3 py-1.5 rounded-lg text-[11px] transition ";
+        const base = "shrink-0 min-h-[32px] px-3 py-1.5 rounded-lg text-sm transition ";
         let cls = "";
         if (isActive) {
           cls = base + "font-extrabold bg-[#fb923c] text-[#1a0f0c] border border-[#fb923c] shadow-sm";
@@ -1450,6 +1480,19 @@
         return `<button type="button" data-filter-key="${c.key}" class="${cls}">${escapeHTML(c.label)}</button>`;
       }).join("");
 
+      const option = (value, text) => `<option value="${escapeHTML(value)}" ${state.filter === value ? "selected" : ""}>${escapeHTML(text)}</option>`;
+      const count = (fn) => STUDENTS.filter(fn).length;
+      container.firstElementChild.insertAdjacentHTML("afterend", `<select data-label-filter aria-label="Filter by label" class="shrink-0 min-h-[32px] px-2 rounded-lg bg-[#2a1712] border border-teal-400/45 text-sm font-bold text-teal-200">
+        <option value="ALL">Label: any</option>
+        ${[1, 2, 3, 4].map((t) => option("TYPE_" + String.fromCharCode(64 + t), `${getStudentTypeLabel(t)} (${count((s) => getStudentType(s) === t)})`)).join("")}
+        ${tempNames().map((name) => option("TAG_" + name, `${name}: ticked (${count((s) => isMarked(name, s.key))})`) + option("PENDING_" + name, `${name}: not ticked (${count((s) => !isMarked(name, s.key))})`)).join("")}
+      </select>`);
+      container.querySelector("[data-label-filter]").addEventListener("change", (e) => {
+        state.filter = e.target.value;
+        renderFilterChips();
+        renderCards();
+      });
+
       container.querySelectorAll("[data-filter-key]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.filter = btn.dataset.filterKey;
@@ -1459,12 +1502,137 @@
       });
     }
 
+    // ---------- Micro-goals (custom type) ----------
+    const allGoals = (key) => Object.entries(state.microGoals[key] || {}).map(([id, g]) => ({ ...g, id }));
+    const activeGoals = (key) => allGoals(key).filter((g) => g.status !== "done").sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
+    const goalDays = (g) => daysFromToday(g.deadline);
+    const isDueSoon = (g) => goalDays(g) >= 0 && goalDays(g) <= 2;
+    const openGoalArchive = new Set();
+    let goalDialog = null; // { key, id } ; no id means a new goal
+
+    function isoDate(daysAhead, from) {
+      const d = from ? new Date(from + "T00:00:00") : new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function dueText(g) {
+      const d = goalDays(g);
+      return d < 0 ? `Overdue ${-d}d` : d === 0 ? "Due today" : d === 1 ? "Due tomorrow" : `Due ${formatShortDate(g.deadline)}`;
+    }
+
+    function renderGoalBar(key) {
+      const list = activeGoals(key);
+      const top = list[0];
+      return `<div class="flex items-center justify-between gap-2">
+        <div class="min-w-0 text-sm truncate ${top && goalDays(top) < 0 ? "text-red-300 font-bold" : "text-orange-200/90"}">${top ? `🎯 ${escapeHTML(top.title)} · ${dueText(top)}${list.length > 1 ? ` (+${list.length - 1})` : ""}` : "No active goal"}</div>
+        <button type="button" data-goal-new="${key}" class="shrink-0 min-h-[32px] px-3 rounded-lg bg-[#fb923c]/20 text-orange-200 border border-[#fb923c]/45 text-sm font-extrabold">+ Goal</button>
+      </div>`;
+    }
+
+    function renderGoalSection(student) {
+      const key = student.key;
+      const phone = getStudentAllNumbers(student).find((p) => !state.noWa[`${key}_${p.number}`]);
+      const btn = (attr, id, text, cls) => `<button type="button" ${attr}="${key}" data-gid="${id}" class="min-h-[32px] px-2.5 rounded-lg border text-sm font-bold ${cls}">${text}</button>`;
+      const active = activeGoals(key).map((g) => {
+        const message = `Micro-goal check for ${student.name}: ${g.title} (Due: ${formatShortDate(g.deadline)}). Reply with just a number: 1 = Done, 2 = Partial, 3 = Not started.`;
+        return `<div class="bg-[#140b09] border ${goalDays(g) < 0 ? "border-red-500/60" : isDueSoon(g) ? "border-amber-400/60" : "border-[#432119]"} rounded-xl p-2.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0"><div class="text-sm font-bold text-orange-50 break-words">${escapeHTML(g.title)}</div>
+            <div class="text-sm text-orange-200/90">${dueText(g)}${g.extensions ? ` · Extended ${g.extensions}x` : ""}</div></div>
+            ${btn("data-goal-del", g.id, "&times;", "border-transparent text-red-300")}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${btn("data-goal-done", g.id, "Mark Done", "bg-emerald-500/20 text-emerald-300 border-emerald-500/45")}
+            ${btn("data-goal-ext", g.id, "+2 Days", "bg-amber-400/15 text-amber-300 border-amber-400/40")}
+            ${phone ? `<a href="${escapeHTML(buildWaUrl(phone.number, message))}" target="_blank" rel="noopener noreferrer" class="min-h-[32px] px-2.5 inline-flex items-center rounded-lg border border-emerald-500/30 text-emerald-300 text-sm font-bold">WA Nudge</a>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+      const done = allGoals(key).filter((g) => g.status === "done").sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)));
+      const archive = done.length ? `<button type="button" data-goal-arch="${key}" class="min-h-[30px] text-sm font-semibold text-orange-200/90">Past Goals (${done.length}) ${openGoalArchive.has(key) ? "▲" : "▼"}</button>
+        ${openGoalArchive.has(key) ? done.map((g) => `<div class="flex justify-between gap-2 bg-[#140b09] border border-[#432119] rounded-lg px-2.5 py-1.5 text-sm text-orange-200/90">
+          <div class="min-w-0 break-words">✓ ${escapeHTML(g.title)} · ${formatShortDate(g.completedAt)}${g.doneNote ? `<div class="text-orange-200/90">${escapeHTML(g.doneNote)}</div>` : ""}</div>
+          ${btn("data-goal-del", g.id, "&times;", "border-transparent text-red-300")}</div>`).join("") : ""}` : "";
+      return `<div class="space-y-1.5">${active}${archive}</div>`;
+    }
+
+    function openGoalDialog(key, id) {
+      goalDialog = { key, id };
+      const goal = id && state.microGoals[key][id];
+      const student = STUDENTS.find((s) => s.key === key);
+      document.getElementById("goal-heading").textContent = `${id ? "Complete goal" : "New custom goal"} · ${student.name}`;
+      const text = document.getElementById("goal-text");
+      text.value = "";
+      text.placeholder = id ? `Completion note for "${goal.title}" (optional)` : "What should be done? e.g. Physics L1 Q1-15";
+      document.getElementById("goal-date").value = isoDate(2);
+      document.getElementById("goal-date-row").classList.toggle("hidden", Boolean(id));
+      document.getElementById("goal-save").textContent = id ? "Mark Done" : "Create Goal";
+      document.getElementById("goal-modal").classList.remove("hidden");
+      text.focus();
+    }
+
+    function commitGoals() {
+      touchAndPersist(KEYS.microGoals, state.microGoals);
+      renderFilterChips();
+      renderCards();
+    }
+
+    function saveGoalDialog() {
+      const { key, id } = goalDialog;
+      const text = document.getElementById("goal-text").value.trim();
+      const goals = { ...state.microGoals[key] };
+      if (id) {
+        if (!goals[id]) { showToast("This goal no longer exists"); return; }
+        goals[id] = { ...goals[id], status: "done", completedAt: isoDate(0), doneNote: text };
+      } else {
+        if (!text) { showToast("Type the goal"); return; }
+        goals["g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)] = {
+          type: "custom", title: text, deadline: document.getElementById("goal-date").value || isoDate(2), status: "active"
+        };
+      }
+      state.microGoals = { ...state.microGoals, [key]: goals };
+      document.getElementById("goal-modal").classList.add("hidden");
+      commitGoals();
+      showToast(id ? "Goal completed" : "Goal created");
+    }
+
+    function wireGoals() {
+      document.getElementById("goal-save").addEventListener("click", saveGoalDialog);
+      document.getElementById("goal-cancel").addEventListener("click", () => document.getElementById("goal-modal").classList.add("hidden"));
+      document.getElementById("cards-grid").addEventListener("click", (e) => {
+        const el = e.target.closest("[data-goal-new],[data-goal-done],[data-goal-ext],[data-goal-del],[data-goal-arch]");
+        if (!el) return;
+        const d = el.dataset;
+        if (d.goalNew) openGoalDialog(d.goalNew);
+        else if (d.goalDone) openGoalDialog(d.goalDone, d.gid);
+        else if (d.goalArch) {
+          if (!openGoalArchive.delete(d.goalArch)) openGoalArchive.add(d.goalArch);
+          renderCards();
+        } else {
+          const key = d.goalExt || d.goalDel;
+          const goals = { ...state.microGoals[key] };
+          if (d.goalDel) {
+            if (!confirm("Delete this goal?")) return;
+            delete goals[d.gid];
+          } else {
+            const g = goals[d.gid];
+            const from = goalDays(g) < 0 ? isoDate(0) : g.deadline;
+            goals[d.gid] = { ...g, deadline: isoDate(2, from), extensions: (g.extensions || 0) + 1 };
+          }
+          state.microGoals = { ...state.microGoals, [key]: goals };
+          commitGoals();
+        }
+      });
+    }
+
     // ---------- Temporary work labels ----------
     const tempNames = () => Object.keys(state.temp.labels || {});
     const isMarked = (name, key) => Boolean(state.temp.marks?.[name]?.[key]);
 
     function saveTemp() {
       touchAndPersist(KEYS.temp, state.temp);
+      renderFilterChips();
       renderCards();
     }
 
@@ -1473,14 +1641,14 @@
         const done = STUDENTS.filter((s) => isMarked(name, s.key)).length;
         const active = state.filter === "PENDING_" + name;
         return `<span class="inline-flex items-center rounded-lg border ${active ? "border-teal-300 bg-teal-500/20" : "border-[#5a2b20] bg-[#140b09]"}">
-          <button type="button" data-temp-pending="${escapeHTML(name)}" aria-pressed="${active}" class="min-h-[30px] px-2 text-[11px] font-bold text-teal-200">${escapeHTML(name)} ${done}/${STUDENTS.length}</button>
-          <button type="button" data-temp-remove="${escapeHTML(name)}" aria-label="Remove label ${escapeHTML(name)}" class="min-h-[30px] px-2 text-sm text-orange-200/65">&times;</button></span>`;
+          <button type="button" data-temp-pending="${escapeHTML(name)}" aria-pressed="${active}" class="min-h-[30px] px-2 text-sm font-bold text-teal-200">${escapeHTML(name)} ${done}/${STUDENTS.length}</button>
+          <button type="button" data-temp-remove="${escapeHTML(name)}" aria-label="Remove label ${escapeHTML(name)}" class="min-h-[30px] px-2 text-[15px] text-orange-200/90">&times;</button></span>`;
       }).join("");
     }
 
     function renderMarkButtons(key) {
       if (!tempNames().length) return "";
-      return `<div class="flex flex-wrap gap-1">${tempNames().map((name) => `<button type="button" data-mark="${escapeHTML(name)}" data-mark-key="${key}" aria-pressed="${isMarked(name, key)}" class="min-h-[28px] px-2 rounded-md text-[10px] font-bold border ${isMarked(name, key) ? "bg-teal-500/25 text-teal-200 border-teal-400/60" : "text-orange-200/50 border-dashed border-[#5a2b20]"}">${isMarked(name, key) ? "✓ " : ""}${escapeHTML(name)}</button>`).join("")}</div>`;
+      return `<div class="flex flex-wrap gap-1">${tempNames().map((name) => `<button type="button" data-mark="${escapeHTML(name)}" data-mark-key="${key}" aria-pressed="${isMarked(name, key)}" class="min-h-[28px] px-2 rounded-md text-sm font-bold border ${isMarked(name, key) ? "bg-teal-500/25 text-teal-200 border-teal-400/60" : "text-orange-200/50 border-dashed border-[#5a2b20]"}">${isMarked(name, key) ? "✓ " : ""}${escapeHTML(name)}</button>`).join("")}</div>`;
     }
 
     function wireTempLabels() {
@@ -1505,7 +1673,7 @@
           const labels = { ...state.temp.labels }, marks = { ...state.temp.marks };
           delete labels[name]; delete marks[name];
           state.temp = { labels, marks };
-          if (state.filter === "PENDING_" + name) { state.filter = "ALL"; renderFilterChips(); }
+          if (state.filter === "PENDING_" + name || state.filter === "TAG_" + name) state.filter = "ALL";
           saveTemp();
         }
       });
@@ -1530,6 +1698,10 @@
         let matchFilter = true;
         if (state.filter === "NEEDS_FOCUS") matchFilter = hasAnyNeedsFocus(s);
         else if (state.filter === "DUE") matchFilter = isFollowupDue(s);
+        else if (state.filter.startsWith("TAG_")) matchFilter = isMarked(state.filter.slice(4), s.key);
+        else if (state.filter === "GOAL_OVERDUE") matchFilter = activeGoals(s.key).some((g) => goalDays(g) < 0);
+        else if (state.filter === "GOAL_SOON") matchFilter = activeGoals(s.key).some(isDueSoon);
+        else if (state.filter === "GOAL_NONE") matchFilter = !activeGoals(s.key).length;
         else if (state.filter === "STALE") matchFilter = isContactStale(s);
         else if (state.filter === "TO_BE_CALLED") matchFilter = !isStudentCalled(s);
         else if (state.filter === "BOARDS_READY") matchFilter = isStageProgressed(s, "boards");
@@ -1575,7 +1747,13 @@
           (hasNoWa && ("no wa".includes(q) || "nowa".includes(q)));
 
         if (state.filter.startsWith("PENDING_") && isMarked(state.filter.slice(8), s.key)) return false;
-        return matchFilter && matchQuery;
+        const extraText = [
+          ...tempNames().filter((name) => isMarked(name, s.key)),
+          getStudentType(s) ? getStudentTypeLabel(getStudentType(s)) : "",
+          ...activeGoals(s.key).map((g) => g.title)
+        ].join(" | ").toLowerCase();
+
+        return matchFilter && (matchQuery || extraText.includes(q));
       });
 
       if (state.filter === "DUE") {
@@ -1612,7 +1790,7 @@
       b.type = "button";
       b.textContent = label;
       b.setAttribute("aria-pressed", on);
-      b.className = `min-h-[34px] px-3 py-1 rounded-lg text-[11px] font-bold border transition ${on ? "bg-emerald-500 text-[#0f1f14]" : "bg-[#140b09] text-orange-100"} ${editing ? "border-[#fb923c] ring-1 ring-[#fb923c]" : "border-[#5a2b20]"}`;
+      b.className = `min-h-[34px] px-3 py-1 rounded-lg text-sm font-bold border transition ${on ? "bg-emerald-500 text-[#0f1f14]" : "bg-[#140b09] text-orange-100"} ${editing ? "border-[#fb923c] ring-1 ring-[#fb923c]" : "border-[#5a2b20]"}`;
       b.addEventListener("click", onClick);
       list.appendChild(b);
     }
@@ -1682,7 +1860,7 @@
         const stale = since !== null && since >= STALE_DAYS;
         parts.push(`<span class="${stale ? "text-amber-300" : "text-orange-200/85"}">${escapeHTML(lc.type || "Contacted")} ${escapeHTML(relativeDaysAgo(lc.date))}</span>`);
       } else {
-        parts.push(`<span class="text-red-200/55">No contact logged</span>`);
+        parts.push(`<span class="text-red-200/90">No contact logged</span>`);
       }
       const nf = state.nextFollowup[student.key];
       if (nf) {
@@ -1707,14 +1885,14 @@
 
       const rolePickerHtml = isEditingRole ? `
         <div class="flex flex-wrap items-center gap-1.5 pt-2 mt-1.5 border-t border-[#432119]/80">
-          <span class="text-[10px] font-semibold text-orange-200/65 mr-0.5">Label ${escapeHTML(item.label)}:</span>
+          <span class="text-sm font-semibold text-orange-200/90 mr-0.5">Label ${escapeHTML(item.label)}:</span>
           ${PHONE_ROLES.map((r) => `
             <button
               type="button"
               data-set-role-key="${student.key}"
               data-set-role-label="${escapeHTML(item.label)}"
               data-set-role-val="${r}"
-              class="min-h-[30px] px-2.5 py-0.5 rounded-lg text-[11px] font-bold border transition ${assignedRole === r ? "bg-[#fb923c] text-[#1a0f0c] border-[#fb923c]" : "bg-[#2a1712] text-orange-100 hover:text-[#fb923c] border-[#5a2b20]"}"
+              class="min-h-[30px] px-2.5 py-0.5 rounded-lg text-sm font-bold border transition ${assignedRole === r ? "bg-[#fb923c] text-[#1a0f0c] border-[#fb923c]" : "bg-[#2a1712] text-orange-100 hover:text-[#fb923c] border-[#5a2b20]"}"
             >
               ${r}
             </button>
@@ -1725,7 +1903,7 @@
               data-set-role-key="${student.key}"
               data-set-role-label="${escapeHTML(item.label)}"
               data-set-role-val=""
-              class="min-h-[30px] px-2 py-0.5 rounded-lg text-[11px] font-semibold text-red-300 bg-red-500/15 border border-red-500/35 transition"
+              class="min-h-[30px] px-2 py-0.5 rounded-lg text-sm font-semibold text-red-300 bg-red-500/15 border border-red-500/35 transition"
             >
               Clear
             </button>
@@ -1736,7 +1914,7 @@
       const waActionHtml = isNoWa ? `
         <span
           title="Flagged as NOT on WhatsApp"
-          class="min-h-[36px] px-2 inline-flex items-center justify-center rounded-lg bg-[#341b15]/70 text-red-200/55 border border-[#432119] text-[11px] font-bold line-through select-none"
+          class="min-h-[36px] px-2 inline-flex items-center justify-center rounded-lg bg-[#341b15]/70 text-red-200/90 border border-[#432119] text-sm font-bold line-through select-none"
         >
           WA
         </span>
@@ -1745,21 +1923,11 @@
           href="${escapeHTML(waHref)}"
           target="_blank"
           rel="noopener noreferrer"
-          title="WhatsApp ${escapeHTML(item.number)}"
-          class="min-h-[36px] px-2.5 inline-flex items-center justify-center rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-extrabold transition"
+          title="WhatsApp"
+          class="min-h-[36px] px-2.5 inline-flex items-center justify-center rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-sm font-extrabold transition"
         >
           WA
         </a>
-        <button
-          type="button"
-          data-custom-wa-key="${student.key}"
-          data-custom-wa-phone="${escapeHTML(item.number)}"
-          data-custom-wa-label="${escapeHTML(item.label)}"
-          title="Custom WhatsApp Message"
-          class="min-h-[36px] px-2 inline-flex items-center justify-center rounded-lg bg-[#2a1712] hover:bg-[#49251c] text-[#fb923c] border border-[#5a2b20] text-[11px] font-semibold transition"
-        >
-          Msg
-        </button>
       `;
 
       return `
@@ -1771,39 +1939,43 @@
                 data-toggle-role-key="${student.key}"
                 data-toggle-role-label="${escapeHTML(item.label)}"
                 title="Tap to label ${escapeHTML(item.label)}"
-                class="shrink-0 min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-bold border transition active:scale-95 cursor-pointer ${roleBadgeCls}"
+                class="shrink-0 min-h-[30px] px-2 py-0.5 rounded-md text-sm font-bold border transition active:scale-95 cursor-pointer ${roleBadgeCls}"
               >
                 ${escapeHTML(item.label)}${assignedRole ? ` · ${escapeHTML(assignedRole)}` : ""}
               </button>
+              <span class="font-mono text-sm sm:text-[15px] font-bold ${isNoWa ? "text-orange-200/90" : "text-orange-50"} truncate">${shownPhones.has(`${student.key}_${item.number}`) ? escapeHTML(item.number) : ""}</span>
               <button
                 type="button"
-                data-copy-phone="${escapeHTML(item.number)}"
-                class="text-left font-mono text-xs sm:text-sm font-bold ${isNoWa ? "text-orange-200/65" : "text-orange-50"} hover:text-[#fb923c] truncate cursor-pointer"
+                data-eye="${escapeHTML(`${student.key}_${item.number}`)}"
+                aria-label="${shownPhones.has(`${student.key}_${item.number}`) ? "Hide" : "Show"} ${escapeHTML(item.label)} number"
+                aria-pressed="${shownPhones.has(`${student.key}_${item.number}`)}"
+                class="shrink-0 min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-orange-200/85 hover:text-[#fb923c]"
               >
-                ${escapeHTML(item.number)}
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${shownPhones.has(`${student.key}_${item.number}`) ? '<path d="M4 4l16 16"/>' : ""}</svg>
               </button>
             </div>
 
             <div class="flex items-center gap-1 shrink-0 ml-auto">
               ${isPrimary ? `
-                <span class="min-h-[30px] px-2 inline-flex items-center justify-center rounded-lg bg-orange-400/20 text-orange-300 border border-orange-400/45 text-[10px] font-extrabold select-none" title="Current primary number used for Call & WA on the collapsed card">
-                  Primary
+                <span role="img" aria-label="Primary number" title="Primary number for Call &amp; WA" class="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-orange-400/20 text-orange-300 border border-orange-400/45">
+                  <svg class="w-4 h-4" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 4 4v3H6v-3l4-4z"/></svg>
                 </span>
               ` : `
                 <button
                   type="button"
                   data-set-primary-key="${student.key}"
                   data-set-primary-phone="${escapeHTML(item.number)}"
-                  title="Make ${escapeHTML(item.number)} the primary number for Call & WA"
-                  class="min-h-[30px] px-2 inline-flex items-center justify-center rounded-lg bg-[#2a1712] hover:bg-orange-400/20 text-orange-200/75 hover:text-orange-200 border border-[#5a2b20] hover:border-orange-400/45 text-[10px] font-bold transition active:scale-95"
+                  aria-label="Make ${escapeHTML(item.label)} the primary number"
+                  title="Make this the primary number for Call &amp; WA"
+                  class="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#2a1712] hover:bg-orange-400/20 text-orange-200/90 hover:text-orange-200 border border-[#5a2b20] transition active:scale-95"
                 >
-                  Make Primary
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 4 4v3H6v-3l4-4z"/></svg>
                 </button>
               `}
               <button
                 type="button"
                 data-copy-phone="${escapeHTML(item.number)}"
-                title="Copy ${escapeHTML(item.number)}"
+                title="Copy number"
                 class="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg bg-[#2a1712] hover:bg-[#49251c] text-orange-200/85 border border-[#5a2b20] transition"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1813,8 +1985,8 @@
 
               <a
                 href="tel:+91${escapeHTML(item.number)}"
-                title="Call ${escapeHTML(item.number)}"
-                class="min-h-[36px] min-w-[36px] px-2 inline-flex items-center justify-center gap-1 rounded-lg bg-orange-400/15 hover:bg-orange-400/25 text-orange-300 border border-orange-500/35 text-[11px] font-bold transition"
+                title="Call"
+                class="min-h-[36px] min-w-[36px] px-2 inline-flex items-center justify-center gap-1 rounded-lg bg-orange-400/15 hover:bg-orange-400/25 text-orange-300 border border-orange-500/35 text-sm font-bold transition"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -1824,14 +1996,16 @@
 
               ${waActionHtml}
 
-              <button
-                type="button"
-                data-toggle-nowa-key="${student.key}"
-                data-toggle-nowa-phone="${escapeHTML(item.number)}"
-                class="min-h-[36px] px-2 inline-flex items-center justify-center rounded-lg border text-[11px] font-bold transition active:scale-95 ${isNoWa ? "bg-red-500/25 text-red-300 border-red-400/50 hover:bg-red-500/35" : "bg-[#2a1712] text-orange-200/65 hover:text-red-300 border-[#5a2b20]"}"
-              >
-                ${isNoWa ? "No WA" : "WA?"}
-              </button>
+              ${isNoWa ? `
+                <button
+                  type="button"
+                  data-toggle-nowa-key="${student.key}"
+                  data-toggle-nowa-phone="${escapeHTML(item.number)}"
+                  class="min-h-[36px] px-2 inline-flex items-center justify-center rounded-lg border text-sm font-bold transition active:scale-95 bg-red-500/25 text-red-300 border-red-400/50 hover:bg-red-500/35"
+                >
+                  No WA
+                </button>
+              ` : ""}
 
               ${item.isExtra ? `
                 <button
@@ -1839,7 +2013,7 @@
                   data-remove-phone-key="${student.key}"
                   data-remove-phone-num="${escapeHTML(item.number)}"
                   title="Remove added number"
-                  class="min-h-[36px] min-w-[30px] inline-flex items-center justify-center rounded-lg text-red-200/55 hover:text-red-300 hover:bg-red-500/15 transition"
+                  class="min-h-[36px] min-w-[30px] inline-flex items-center justify-center rounded-lg text-red-200/90 hover:text-red-300 hover:bg-red-500/15 transition"
                 >
                   &times;
                 </button>
@@ -1900,23 +2074,23 @@
 
         // Compact 4-stage pill strip (always visible)
         const stageStripHtml = `
-          <div class="grid grid-cols-4 gap-1">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
             ${EXAM_STAGES.map((st) => {
               const entry = getExamEntry(s, st.id);
               const meta = getStatusMeta(entry.status, st.id);
               const boardTag = st.id === "boards" ? getBoardType(s) : "";
               return `
                 <div class="rounded-lg border px-1.5 py-1 text-center ${meta.cls}" title="${escapeHTML(st.label)}${boardTag ? " [" + escapeHTML(boardTag) + "]" : ""}: ${escapeHTML(meta.label)}${entry.score ? " (" + escapeHTML(entry.score) + ")" : ""}">
-                  <div class="text-[9px] font-bold uppercase tracking-wide opacity-80 truncate">${escapeHTML(boardTag ? boardTag : st.short)}</div>
-                  <div class="text-[10px] font-extrabold truncate">${escapeHTML(entry.score ? entry.score : meta.short)}</div>
-                  ${st.id === "jm1" || st.id === "jm2" ? `<div id="pill-date-${s.key}-${st.id}" class="text-[9px] opacity-80 truncate">${escapeHTML(examLabel(s, st.id))}</div>` : ""}
+                  <div class="text-sm font-bold uppercase tracking-wide opacity-80 truncate">${escapeHTML(boardTag ? boardTag : st.short)}</div>
+                  <div class="text-sm font-extrabold truncate">${escapeHTML(entry.score ? entry.score : meta.short)}</div>
+                  ${st.id === "jm1" || st.id === "jm2" ? `<div id="pill-date-${s.key}-${st.id}" class="text-sm opacity-80 truncate">${escapeHTML(examLabel(s, st.id))}</div>` : ""}
                 </div>
               `;
             }).join("")}
           </div>
         `;
 
-        const typeButtonsHtml = `<span class="text-[9px] font-bold uppercase tracking-wide text-orange-200/55 mr-0.5">Type</span>` + [1, 2, 3, 4].map((type) => {
+        const typeButtonsHtml = `<span class="text-sm font-bold uppercase tracking-wide text-orange-200/90 mr-0.5">Type</span>` + [1, 2, 3, 4].map((type) => {
           const isSelected = studentType === type;
           const activeClasses = {
             1: "bg-sky-500 text-[#081521] border-sky-400 shadow-sm",
@@ -1938,19 +2112,11 @@
               data-set-type-val="${type}"
               aria-label="Set ${getStudentTypeLabel(type)} for ${escapeHTML(s.name)}"
               title="Set ${getStudentTypeLabel(type)} (tap again to clear)"
-              class="min-h-[30px] min-w-[30px] px-1.5 rounded-lg text-[10px] font-extrabold border transition active:scale-95 ${isSelected ? activeClasses[type] : idleClasses[type]}"
+              class="min-h-[30px] min-w-[30px] px-1.5 rounded-lg text-sm font-extrabold border transition active:scale-95 ${isSelected ? activeClasses[type] : idleClasses[type]}"
             >
               ${typeLetter}
             </button>
           `;
-        }).join("");
-
-        const quickTagsHtml = QUICK_TAGS.map((tag) => {
-          const isActive = noteText.toLowerCase().includes(tag.toLowerCase());
-          const btnClass = isActive
-            ? "min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#fb923c] text-[#1a0f0c] border border-[#fb923c] transition active:scale-95"
-            : "min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#140b09] text-orange-200/85 hover:text-[#fb923c] border border-[#5a2b20]/80 transition active:scale-95";
-          return `<button id="tag-${s.key}-${tag.replace(/\s+/g, "-")}" type="button" data-tag-key="${s.key}" data-tag-name="${escapeHTML(tag)}" class="${btnClass}">+ ${escapeHTML(tag)}</button>`;
         }).join("");
 
         const isExamOpen = !!state.openExamTrackers[s.key];
@@ -1962,10 +2128,10 @@
               aria-expanded="${isExamOpen}"
               class="w-full min-h-[38px] px-3 py-2 rounded-xl bg-[#140b09] hover:bg-[#1f110d] border ${isExamOpen ? "border-[#fb923c]/45" : "border-[#432119]"} flex items-center justify-between gap-2 transition active:scale-[0.99]"
             >
-              <span class="text-xs font-bold text-[#fb923c]">Exam Preparation Tracker</span>
+              <span class="text-sm font-bold text-[#fb923c]">Exam Preparation Tracker</span>
               <span class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[10px] text-orange-200/55">${isExamOpen ? "Hide" : "Expand"}</span>
-                <svg class="w-4 h-4 text-orange-200/65 transition-transform ${isExamOpen ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <span class="text-sm text-orange-200/90">${isExamOpen ? "Hide" : "Expand"}</span>
+                <svg class="w-4 h-4 text-orange-200/90 transition-transform ${isExamOpen ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </span>
@@ -1978,22 +2144,22 @@
                   const selectedBoard = st.id === "boards" ? getBoardType(s) : "";
                   const boardSelectorHtml = st.id === "boards" ? `
                     <div class="flex items-center gap-1.5" role="group" aria-label="Select School Board">
-                      <span class="text-[10px] font-semibold text-orange-200/65 mr-0.5">Board:</span>
+                      <span class="text-sm font-semibold text-orange-200/90 mr-0.5">Board:</span>
                       ${BOARD_TYPES.map((bt) => {
                         const active = selectedBoard === bt;
-                        return `<button type="button" data-board-key="${s.key}" data-board-val="${bt}" class="min-h-[28px] px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border transition active:scale-95 ${active ? "bg-orange-400 text-[#1a0f0c] border-orange-300 shadow-sm" : "bg-[#2a1712] text-orange-200/80 hover:text-orange-100 border-[#5a2b20]"}">${bt}</button>`;
+                        return `<button type="button" data-board-key="${s.key}" data-board-val="${bt}" class="min-h-[28px] px-2.5 py-0.5 rounded-lg text-sm font-extrabold border transition active:scale-95 ${active ? "bg-orange-400 text-[#1a0f0c] border-orange-300 shadow-sm" : "bg-[#2a1712] text-orange-200/80 hover:text-orange-100 border-[#5a2b20]"}">${bt}</button>`;
                       }).join("")}
                     </div>
                   ` : "";
                   return `
                     <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold text-orange-100">${escapeHTML(st.label)}</span>
+                        <span class="text-sm font-bold text-orange-100">${escapeHTML(st.label)}</span>
                         <select
                           data-exam-status-key="${s.key}"
                           data-exam-stage="${st.id}"
                           aria-label="${escapeHTML(st.label)} status for ${escapeHTML(s.name)}"
-                          class="min-h-[32px] px-2 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-[11px] font-semibold text-orange-50 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/50"
+                          class="min-h-[32px] px-2 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-sm font-semibold text-orange-50 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/50"
                         >
                           ${stageStatuses.map((opt) => `<option value="${opt.value}" ${entry.status === opt.value ? "selected" : ""}>${escapeHTML(opt.label)}</option>`).join("")}
                         </select>
@@ -2007,7 +2173,7 @@
                         data-exam-stage="${st.id}"
                         placeholder="${escapeHTML(st.placeholder)}"
                         aria-label="${escapeHTML(st.label)} score or target for ${escapeHTML(s.name)}"
-                        class="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20]/80 text-xs text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/40 focus:border-[#fb923c]/60 transition"
+                        class="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[#2a1712] border border-[#5a2b20]/80 text-sm text-orange-50 placeholder-orange-200/90 focus:outline-none focus:ring-1 focus:ring-[#fb923c]/40 focus:border-[#fb923c]/60 transition"
                       />
                     </div>
                   `;
@@ -2022,7 +2188,7 @@
             <!-- Card Header -->
             <div data-toggle-card-key="${s.key}" role="button" tabindex="0" aria-expanded="${isExpanded}" class="flex items-start justify-between gap-2 cursor-pointer select-none">
               <div class="flex items-start gap-2.5 min-w-0">
-                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-[#140b09] text-[#fb923c] border border-[#5a2b20] shrink-0 mt-0.5">
+                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-sm font-extrabold bg-[#140b09] text-[#fb923c] border border-[#5a2b20] shrink-0 mt-0.5">
                   #${snoStr}
                 </span>
                 <div class="min-w-0">
@@ -2031,79 +2197,82 @@
                       ${escapeHTML(s.name)}
                     </h2>
                     ${studentType ? `
-                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${getTypeBadgeStyle(studentType)}">
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-sm font-extrabold border ${getTypeBadgeStyle(studentType)}">
                         ${getStudentTypeLabel(studentType)}
                       </span>
                     ` : ""}
-                    <span id="note-badge-${s.key}" class="${hasNote ? "" : "hidden"} inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                    <span id="note-badge-${s.key}" class="${hasNote ? "" : "hidden"} inline-flex items-center px-1.5 py-0.5 rounded text-sm font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
                       NOTE
                     </span>
                   </div>
-                  <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-orange-200/65 flex-wrap">
+                  <div class="flex items-center gap-1.5 mt-0.5 text-sm text-orange-200/90 flex-wrap">
                     ${fno ? `<span class="font-mono text-orange-200/85">Fno: ${escapeHTML(fno)}</span>` : `<span class="text-amber-300/80">Fno: Not added</span>`}
                   </div>
                 </div>
               </div>
 
               <div class="flex items-center gap-1 shrink-0 mt-0.5">
-                <svg class="w-4 h-4 text-orange-200/65 transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-orange-200/90 transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </div>
             </div>
 
+            ${renderGoalBar(s.key)}
+
             <!-- 4-Stage Exam Progress Strip -->
-            ${stageStripHtml}
+            ${isExpanded ? stageStripHtml : ""}
 
             ${renderMarkButtons(s.key)}
 
             <!-- Call/WA + Next Follow-up Date -->
-            <div class="grid grid-cols-[1fr_1fr_1.7fr] gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.7fr] gap-1.5">
               ${callPhone ? `
-                <a href="tel:+91${escapeHTML(callPhone.number)}" title="Call ${escapeHTML(callPhone.number)}" class="min-h-[36px] px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.98]">
+                <a href="tel:+91${escapeHTML(callPhone.number)}" title="Call" class="min-h-[36px] px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold text-sm flex items-center justify-center gap-1 transition active:scale-[0.98]">
                   <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
                   <span class="truncate">Call ${escapeHTML(callPhone.label)}</span>
-                </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-[11px] flex items-center justify-center">No number</span>`}
+                </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-sm flex items-center justify-center">No number</span>`}
               ${waPhone ? `
-                <a href="${escapeHTML(buildWaUrl(waPhone.number, formatWaMessage(activeWaText(), s)))}" target="_blank" rel="noopener noreferrer" title="WhatsApp ${escapeHTML(waPhone.number)}" class="min-h-[36px] px-2 rounded-xl bg-green-500/15 hover:bg-green-500/25 border border-green-400/40 text-green-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.98]">
-                  <span class="text-[10px] font-extrabold">WA</span>
+                <a href="${escapeHTML(buildWaUrl(waPhone.number, formatWaMessage(activeWaText(), s)))}" target="_blank" rel="noopener noreferrer" title="WhatsApp" class="min-h-[36px] px-2 rounded-xl bg-green-500/15 hover:bg-green-500/25 border border-green-400/40 text-green-200 font-bold text-sm flex items-center justify-center gap-1 transition active:scale-[0.98]">
+                  <span class="text-sm font-extrabold">WA</span>
                   <span class="truncate">${escapeHTML(waPhone.label)}</span>
-                </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-[11px] flex items-center justify-center">No WA</span>`}
-              <label class="min-h-[36px] flex items-center gap-1 pl-2 pr-1 rounded-xl bg-[#140b09] border ${nextDate && daysFromToday(nextDate) <= 0 ? "border-red-500/70" : "border-[#5a2b20]"}" title="Next follow-up date">
-                <span class="text-[10px] font-bold text-orange-200/65 shrink-0">Next</span>
-                <input type="date" value="${escapeHTML(nextDate)}" data-next-followup-key="${s.key}" aria-label="Next follow-up date for ${escapeHTML(s.name)}" style="color-scheme:dark;font-size:12px !important" class="min-w-0 flex-1 bg-transparent text-orange-50 focus:outline-none" />
+                </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-sm flex items-center justify-center">No WA</span>`}
+              <label class="col-span-2 sm:col-span-1 min-h-[36px] flex items-center gap-1 pl-2 pr-1 rounded-xl bg-[#140b09] border ${nextDate && daysFromToday(nextDate) <= 0 ? "border-red-500/70" : "border-[#5a2b20]"}" title="Next follow-up date">
+                <span class="text-sm font-bold text-orange-200/90 shrink-0">Next</span>
+                <input type="date" value="${escapeHTML(nextDate)}" data-next-followup-key="${s.key}" aria-label="Next follow-up date for ${escapeHTML(s.name)}" style="color-scheme:dark;font-size:14px !important" class="min-w-0 flex-1 bg-transparent text-orange-50 focus:outline-none" />
               </label>
             </div>
 
             <!-- Last contacted / next follow-up / note preview -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-[11px] leading-snug space-y-0.5 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-sm leading-snug space-y-0.5 min-w-0 flex-1">
                 <div class="flex flex-wrap items-center">${statusHtml}</div>
-                ${(notePreview && !isExpanded) ? `<div class="truncate text-red-200/55">${escapeHTML(notePreview)}</div>` : ""}
+                ${(notePreview && !isExpanded) ? `<div class="truncate text-red-200/90">${escapeHTML(notePreview)}</div>` : ""}
               </div>
-              <div class="flex items-center gap-1 shrink-0" role="group" aria-label="Student type classification">
+              <div class="flex items-center gap-1 shrink-0" role="group" aria-label="Student type classification" style="flex-wrap:wrap">
                 ${typeButtonsHtml}
               </div>
             </div>
 
             ${isExpanded ? `
               <div class="space-y-3 pt-2.5 border-t border-[#432119]">
+                ${renderGoalSection(s)}
                 <!-- Editable Form Number & Father Name -->
                 <div class="grid grid-cols-1 gap-2">
                   <div class="bg-[#140b09] border border-[#432119] rounded-xl p-2 flex items-center gap-2">
-                    <label for="fno-input-${s.key}" class="text-[11px] font-bold text-orange-200/65 shrink-0">Fno:</label>
+                    <label for="fno-input-${s.key}" class="text-sm font-bold text-orange-200/90 shrink-0">Fno:</label>
                     <input
                       id="fno-input-${s.key}"
                       type="text"
                       value="${escapeHTML(fno)}"
                       data-fno-input-key="${s.key}"
                       placeholder="Add Form Number..."
-                      class="min-w-0 flex-1 bg-transparent font-mono text-xs sm:text-sm font-bold text-white placeholder-orange-200/40 focus:outline-none"
+                      class="min-w-0 flex-1 bg-transparent font-mono text-sm sm:text-[15px] font-bold text-white placeholder-orange-200/90 focus:outline-none"
                     />
                     <button
                       type="button"
                       data-copy-fno-key="${s.key}"
-                      class="min-h-[30px] px-2.5 rounded-lg bg-[#2a1712] hover:bg-[#49251c] text-[#fb923c] border border-[#5a2b20] text-[11px] font-semibold transition shrink-0"
+                      class="min-h-[30px] px-2.5 rounded-lg bg-[#2a1712] hover:bg-[#49251c] text-[#fb923c] border border-[#5a2b20] text-sm font-semibold transition shrink-0"
                     >
                       Copy
                     </button>
@@ -2113,7 +2282,7 @@
                       rel="noopener noreferrer"
                       data-astra-key="${s.key}"
                       title="${fno ? `Copy Fno ${escapeHTML(fno)} & open Astra Report` : "Add Form Number first, then open Astra Report"}"
-                      class="min-h-[30px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-orange-400/15 hover:bg-orange-400/25 text-orange-200 border border-orange-400/45 text-[11px] font-bold transition shrink-0"
+                      class="min-h-[30px] px-2.5 inline-flex items-center justify-center gap-1 rounded-lg bg-orange-400/15 hover:bg-orange-400/25 text-orange-200 border border-orange-400/45 text-sm font-bold transition shrink-0"
                     >
                       <span>Astra &#8599;</span>
                     </a>
@@ -2126,7 +2295,7 @@
                   <button
                     type="button"
                     data-copy-details-key="${s.key}"
-                    class="min-h-[40px] px-2 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.99]"
+                    class="min-h-[40px] px-2 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold text-sm flex items-center justify-center gap-1 transition active:scale-[0.99]"
                   >
                     <span class="truncate">Copy Info</span>
                   </button>
@@ -2136,14 +2305,14 @@
                     rel="noopener noreferrer"
                     data-astra-key="${s.key}"
                     title="${fno ? `Copy Fno ${escapeHTML(fno)} & open Astra Performance Report` : "Open Astra Performance Report (add Form No. first to auto-copy)"}"
-                    class="min-h-[40px] px-2 py-1.5 rounded-xl bg-orange-400/15 hover:bg-orange-400/25 border border-orange-400/45 text-orange-100 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.99]"
+                    class="min-h-[40px] px-2 py-1.5 rounded-xl bg-orange-400/15 hover:bg-orange-400/25 border border-orange-400/45 text-orange-100 font-bold text-sm flex items-center justify-center gap-1 transition active:scale-[0.99]"
                   >
                     <span class="truncate">Astra Report &#8599;</span>
                   </a>
                   <button
                     type="button"
                     data-keep-key="${s.key}"
-                    class="min-h-[40px] px-2 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 font-bold text-[11px] flex items-center justify-center gap-1 transition active:scale-[0.99]"
+                    class="min-h-[40px] px-2 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 font-bold text-sm flex items-center justify-center gap-1 transition active:scale-[0.99]"
                   >
                     <span class="truncate">Keep Note</span>
                   </button>
@@ -2157,11 +2326,11 @@
                 <!-- Mobile Numbers -->
                 <div class="pt-2 border-t border-[#432119] space-y-1.5">
                   <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="text-xs font-bold text-[#fb923c]">Mobile Numbers</span>
+                    <span class="text-sm font-bold text-[#fb923c]">Mobile Numbers</span>
                     <button
                       type="button"
                       data-add-phone-key="${s.key}"
-                      class="min-h-[30px] px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-[#140b09] hover:bg-[#3a1f18] text-[#fb923c] border border-[#5a2b20] transition"
+                      class="min-h-[30px] px-2.5 py-0.5 rounded-lg text-sm font-bold bg-[#140b09] hover:bg-[#3a1f18] text-[#fb923c] border border-[#5a2b20] transition"
                     >
                       + Add Phone
                     </button>
@@ -2178,10 +2347,10 @@
                         maxlength="13"
                         placeholder="10-digit mobile..."
                         data-new-phone-key="${s.key}"
-                        class="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-[#140b09] border border-[#fb923c]/50 text-sm text-white placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40"
+                        class="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-[#140b09] border border-[#fb923c]/50 text-[15px] text-white placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40"
                       />
-                      <button type="button" data-save-phone-key="${s.key}" class="min-h-[42px] px-3.5 rounded-xl bg-[#fb923c] text-[#1a0f0c] text-xs font-extrabold hover:bg-[#f97316] transition">Save</button>
-                      <button type="button" data-cancel-phone-key="${s.key}" class="min-h-[42px] px-2.5 rounded-xl bg-[#140b09] text-orange-200/65 border border-[#5a2b20] text-xs font-semibold">Cancel</button>
+                      <button type="button" data-save-phone-key="${s.key}" class="min-h-[42px] px-3.5 rounded-xl bg-[#fb923c] text-[#1a0f0c] text-sm font-extrabold hover:bg-[#f97316] transition">Save</button>
+                      <button type="button" data-cancel-phone-key="${s.key}" class="min-h-[42px] px-2.5 rounded-xl bg-[#140b09] text-orange-200/90 border border-[#5a2b20] text-sm font-semibold">Cancel</button>
                     </div>
                   ` : ""}
                 </div>
@@ -2189,23 +2358,22 @@
                 <!-- Short Notes & Quick Tags -->
                 <div class="pt-3 border-t border-[#432119] space-y-2">
                   <div class="flex items-center justify-between gap-2">
-                    <label for="note-input-${s.key}" class="text-xs font-bold text-[#fb923c]">Short Notes</label>
+                    <label for="note-input-${s.key}" class="text-sm font-bold text-[#fb923c]">Short Notes</label>
                     <button
                       id="clear-note-btn-${s.key}"
                       type="button"
                       data-clear-note-key="${s.key}"
-                      class="${hasNote ? "" : "hidden"} min-h-[28px] px-2 py-0.5 rounded-lg text-[11px] font-semibold text-red-300 hover:bg-red-500/20 border border-red-500/30 transition"
+                      class="${hasNote ? "" : "hidden"} min-h-[28px] px-2 py-0.5 rounded-lg text-sm font-semibold text-red-300 hover:bg-red-500/20 border border-red-500/30 transition"
                     >
                       Clear
                     </button>
                   </div>
-                  <div class="flex flex-wrap gap-1.5">${quickTagsHtml}</div>
                   <textarea
                     id="note-input-${s.key}"
                     rows="1"
                     data-note-key="${s.key}"
                     placeholder="Type short note (auto-saves)..."
-                    class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20]/80 text-sm text-orange-50 placeholder-orange-200/40 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c] resize-none overflow-hidden leading-snug transition"
+                    class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#140b09] border border-[#5a2b20]/80 text-[15px] text-orange-50 placeholder-orange-200/90 focus:outline-none focus:ring-2 focus:ring-[#fb923c]/40 focus:border-[#fb923c] resize-none overflow-hidden leading-snug transition"
                   >${escapeHTML(noteText)}</textarea>
                 </div>
               </div>
@@ -2345,6 +2513,7 @@
             Object.entries(parsed[k] || {}).forEach(([srn, v]) => { state[k][srn] = { ...state[k][srn], ...v }; });
           });
           Object.keys(state.callHistory).forEach(refreshLastContact);
+          Object.entries(parsed.microGoals || {}).forEach(([k, goals]) => { state.microGoals[k] = { ...state.microGoals[k], ...goals }; });
           const wa = parsed.waTemplates || (typeof parsed.waTemplate === "string" ? waFromLegacy(parsed.waTemplate) : null);
           if (wa) state.waTemplates = { ...state.waTemplates, ...wa };
           persistAllLocal();
@@ -2366,7 +2535,7 @@
       const feedback = document.getElementById("fno-import-feedback");
       const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (!lines.length) {
-        feedback.className = "text-xs px-3 py-2 rounded-xl border bg-red-500/15 text-red-300 border-red-500/40";
+        feedback.className = "text-sm px-3 py-2 rounded-xl border bg-red-500/15 text-red-300 border-red-500/40";
         feedback.textContent = "Paste at least one line first.";
         feedback.classList.remove("hidden");
         return;
@@ -2412,11 +2581,11 @@
 
       feedback.classList.remove("hidden");
       if (unmatched.length === 0) {
-        feedback.className = "text-xs px-3 py-2 rounded-xl border bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
+        feedback.className = "text-sm px-3 py-2 rounded-xl border bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
         feedback.textContent = `Updated ${updated} Form Number(s) successfully.`;
         showToast(`Imported ${updated} Form Number(s)`);
       } else {
-        feedback.className = "text-xs px-3 py-2 rounded-xl border bg-amber-500/15 text-amber-200 border-amber-500/40";
+        feedback.className = "text-sm px-3 py-2 rounded-xl border bg-amber-500/15 text-amber-200 border-amber-500/40";
         feedback.textContent = `Updated ${updated}. Unmatched (${unmatched.length}): ${unmatched.slice(0, 3).join("; ")}${unmatched.length > 3 ? "..." : ""}`;
       }
     }
@@ -2434,7 +2603,7 @@
       const student = STUDENTS.find((s) => s.key === key);
       if (!student) return;
       state.modalTarget = { student, phone, label };
-      document.getElementById("wa-modal-subtitle").textContent = `${student.name} (${label}: ${phone})`;
+      document.getElementById("wa-modal-subtitle").textContent = `${student.name} (${label})`;
       const modalText = document.getElementById("wa-modal-text");
       applyWaTemplate();
       document.getElementById("wa-modal").classList.remove("hidden");
@@ -2704,14 +2873,22 @@
           if (!student) return;
           state.primaryPhones[key] = phone;
           touchAndPersist(KEYS.primaryPhones, state.primaryPhones);
-          showToast(`Set ${phone} as primary for ${student.name}`);
+          showToast(`Primary number set for ${student.name}`);
+          renderCards();
+          return;
+        }
+
+        const eyeBtn = e.target.closest("[data-eye]");
+        if (eyeBtn) {
+          const id = eyeBtn.dataset.eye;
+          if (!shownPhones.delete(id)) shownPhones.add(id);
           renderCards();
           return;
         }
 
         const copyPhoneBtn = e.target.closest("[data-copy-phone]");
         if (copyPhoneBtn) {
-          copyTextToClipboard(copyPhoneBtn.dataset.copyPhone, `Copied ${copyPhoneBtn.dataset.copyPhone}`);
+          copyTextToClipboard(copyPhoneBtn.dataset.copyPhone, "Number copied");
           return;
         }
 
