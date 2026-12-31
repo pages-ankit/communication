@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T06:14:07.221Z",
+  "updatedAt": "2026-12-31T06:14:10.330Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -182,7 +182,8 @@
     "16_M2": "Student",
     "15_M3": "Student",
     "18_M2": "Student",
-    "2_M1": "Student"
+    "2_M1": "Student",
+    "12_E1": "Student"
   },
   "noWa": {},
   "priority": {
