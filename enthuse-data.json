@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T08:08:52.347Z",
+  "updatedAt": "2026-12-31T08:09:07.080Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -281,7 +281,7 @@
     },
     "20": {
       "type": "Texted",
-      "date": "2026-12-20"
+      "date": "2026-12-31"
     },
     "21": {
       "type": "Parent Spoken",
@@ -466,6 +466,12 @@
         "who": "Student",
         "outcome": "Text discussion",
         "note": "He will take the mathongo test series soon. practical dates not disclosed yet."
+      },
+      "myba8tbtkj5x": {
+        "at": "2026-12-31T13:39",
+        "who": "Student",
+        "outcome": "Text discussion",
+        "note": "Enquiry about exam date"
       }
     },
     "21": {
