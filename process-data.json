@@ -1,7 +1,7 @@
 {
   "app": "class11-process-tracker",
   "version": 1,
-  "updatedAt": "2026-12-31T01:11:38.409Z",
+  "updatedAt": "2026-12-31T01:12:38.552Z",
   "students": {
     "2460052636": {
       "id": "2460052636",
@@ -1388,7 +1388,7 @@
       "name": "Template 3",
       "text": "Hi {first},\nWhat is your study plan for today in terms of micro-goals?\n\nA micro-goal is a quantifiable and achievable target you can finish in one sitting—for example, \"solve 15 Friction PYQs\" or \"complete paper analysis of the last test\" instead of just \"study Physics.\"\n\nReply with your specific targets for today and roughly by what time you plan finish them.\n\n– PAC Sir"
     },
-    "active": "1"
+    "active": "2"
   },
   "temp": {
     "labels": {
