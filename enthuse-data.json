@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T06:07:43.299Z",
+  "updatedAt": "2026-12-31T06:11:52.089Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -205,6 +205,10 @@
     "21": 2
   },
   "lastContact": {
+    "2": {
+      "type": "Texted",
+      "date": "2026-12-31"
+    },
     "3": {
       "type": "Called",
       "date": "2026-12-20"
@@ -280,6 +284,14 @@
   },
   "nextFollowup": {},
   "callHistory": {
+    "2": {
+      "myb620zu59ed": {
+        "at": "2026-12-31T11:41",
+        "who": "Student",
+        "outcome": "Text discussion",
+        "note": "Exam date and school board. Pre boards done. Exam Prep Karo site se mock - govt site"
+      }
+    },
     "3": {
       "my1i1a7wykhv": {
         "at": "2026-12-20T17:18",
