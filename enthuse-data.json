@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T05:25:06.007Z",
+  "updatedAt": "2026-12-31T05:25:53.735Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -438,7 +438,7 @@
     },
     "3": {
       "name": "City and Date JM",
-      "text": "Hi {name}, is your JEE City and Exam date out. Could you please let me know.\n\n-PAC sir"
+      "text": "Hi {first}, is your JEE City and Exam date out. Could you please let me know.\n\n-PAC sir"
     },
     "4": {
       "name": "Template 4",
