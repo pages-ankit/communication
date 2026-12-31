@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2026-12-31T01:25:24.184Z",
+  "updatedAt": "2026-12-31T01:25:31.564Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -435,6 +435,10 @@
     },
     "marks": {
       "Stud-PNo": {
+        "20": true
+      },
+      "Dec30": {
+        "17": true,
         "20": true
       }
     }
