@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Enthuse Mentees 2026-27 — Exam Prep Directory (21 Students)</title>
+  <title>Enthuse Mentees 2026-27 — Exam Prep Directory</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -380,6 +380,21 @@
         <button id="temp-add" type="button" class="min-h-[34px] px-3 rounded-lg bg-[#2a1712] border border-[#5a2b20] text-[11px] font-bold text-teal-200">Add label</button>
         <div id="temp-list" class="contents"></div>
       </div>
+      <button type="button" onclick="openStudentForm()" class="mb-3 w-full min-h-[40px] rounded-xl bg-[#fb923c] text-[#1a0f0c] text-sm font-extrabold">+ Add student</button>
+      <dialog id="student-dialog" aria-labelledby="student-dialog-title" class="m-auto w-[92%] max-w-sm rounded-2xl bg-[#2a1712] border border-[#5a2b20] p-4 text-orange-50">
+        <form class="space-y-3" onsubmit="event.preventDefault(); saveStudentForm();">
+          <h2 id="student-dialog-title" class="text-base font-extrabold"></h2>
+          <label class="block text-xs font-semibold">Name<input id="sf-name" type="text" autocomplete="off" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white" /></label>
+          <label class="block text-xs font-semibold">Phone 1 (M1)<input id="sf-m1" type="tel" autocomplete="off" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white" /></label>
+          <label class="block text-xs font-semibold">Phone 2 (M2)<input id="sf-m2" type="tel" autocomplete="off" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white" /></label>
+          <label class="block text-xs font-semibold">Phone 3 (M3)<input id="sf-m3" type="tel" autocomplete="off" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-[#140b09] border border-[#5a2b20] text-sm text-white" /></label>
+          <p id="sf-error" role="alert" class="text-xs text-red-300"></p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="this.closest('dialog').close()" class="min-h-[42px] px-4 rounded-xl text-xs font-semibold border border-[#5a2b20]">Cancel</button>
+            <button type="submit" class="min-h-[42px] px-5 rounded-xl text-xs font-extrabold bg-[#fb923c] text-[#1a0f0c]">Save student</button>
+          </div>
+        </form>
+      </dialog>
       <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start"></div>
 
       <!-- Empty Filter State -->
@@ -387,7 +402,7 @@
         <h2 class="text-base font-bold text-[#fb923c]">No matching students found</h2>
         <p class="text-xs sm:text-sm text-orange-200/90 mt-1">Try clearing your search or selecting All students.</p>
         <button id="reset-btn" type="button" class="mt-4 min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-extrabold bg-[#fb923c] text-[#1a0f0c] hover:bg-[#f97316] transition">
-          Reset Filters (Show All 21)
+          Reset Filters (Show All)
         </button>
       </div>
     </section>
@@ -443,6 +458,71 @@
       m2: s.m2,
       m3: s.m3
     }));
+
+    // Students added in the app sit after the built-in list
+    const BASE_COUNT = STUDENTS.length;
+    function rebuildStudents() {
+      STUDENTS.length = BASE_COUNT;
+      const used = new Set(STUDENTS.map((s) => s.srn));
+      Object.keys(state.students || {}).sort().forEach((key) => {
+        const a = state.students[key];
+        if (!a || a.deleted) return;
+        let srn = a.srn;
+        while (used.has(srn)) srn++;   // two devices may have picked the same number
+        used.add(srn);
+        STUDENTS.push({ srn, key, name: a.name, batch: BATCH_CODE, mentor: MENTOR_NAME, m1: a.m1, m2: a.m2, m3: a.m3, added: true });
+      });
+    }
+
+    function openStudentForm(key) {
+      const a = key ? state.students[key] : null;
+      const dlg = document.getElementById("student-dialog");
+      dlg.dataset.key = key || "";
+      document.getElementById("student-dialog-title").textContent = a ? "Edit student" : "Add student";
+      document.getElementById("sf-name").value = a ? a.name : "";
+      ["m1", "m2", "m3"].forEach((f) => { document.getElementById(`sf-${f}`).value = a && a[f] !== "0" ? a[f] : ""; });
+      document.getElementById("sf-error").textContent = "";
+      dlg.showModal();
+    }
+
+    function saveStudentForm() {
+      const dlg = document.getElementById("student-dialog");
+      const fail = (msg) => { document.getElementById("sf-error").textContent = msg; };
+      const name = toTitleCase(document.getElementById("sf-name").value.replace(/[<>"`&\\]/g, "").trim());
+      if (!name) return fail("Enter the student's name.");
+      const phones = {};
+      for (const [i, f] of ["m1", "m2", "m3"].entries()) {
+        let d = document.getElementById(`sf-${f}`).value.replace(/\D/g, "");
+        if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+        if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+        if (d && d.length !== 10) return fail(`Phone ${i + 1} needs 10 digits, or leave it blank.`);
+        phones[f] = d || "0";
+      }
+      const key = dlg.dataset.key || `new${Date.now()}`;
+      const srn = state.students[key] ? state.students[key].srn : Math.max(0, ...STUDENTS.map((s) => s.srn), ...Object.values(state.students).map((a) => a.srn)) + 1;
+      state.students = { ...state.students, [key]: { srn, name, ...phones } };
+      dlg.close();
+      finishStudentChange(dlg.dataset.key ? "Student updated" : "Student added", key);
+    }
+
+    function removeStudent(key) {
+      const a = state.students[key];
+      if (!a || !confirm(`Remove ${a.name}? You can bring the student back with Undo last change.`)) return;
+      state.students = { ...state.students, [key]: { ...a, deleted: true } };
+      finishStudentChange("Student removed", null);
+    }
+
+    function finishStudentChange(message, key) {
+      rebuildStudents();
+      touchAndPersist(KEYS.students, state.students);
+      state.expandedKey = key;
+      updateSummaryBadges();
+      renderFilterChips();
+      renderCards();
+      const card = key && document.getElementById(`student-card-${key}`);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(message);
+    }
 
     const EXAM_STAGES = [
       { id: "boards", label: "School Boards", short: "Boards", placeholder: "e.g. 92% / Pre-board 85%", accent: "amber" },
@@ -521,7 +601,8 @@
       versions: STORAGE_PREFIX + "versions_v1",
       syncBase: STORAGE_PREFIX + "sync_base_v1",
       updatedAt: STORAGE_PREFIX + "updated_at_v1",
-      ghConfig: STORAGE_PREFIX + "gh_config_v1"
+      ghConfig: STORAGE_PREFIX + "gh_config_v1",
+      students: STORAGE_PREFIX + "added_students_v1"
     };
 
     let state = {
@@ -543,6 +624,7 @@
       microGoals: {},     // { [studentKey]: { [goalId]: goal } }
       temp: {},           // { labels: { name: true }, marks: { name: { [srn]: true } } }
       callDrafts: {},
+      students: {},       // students added in the app: { [key]: { srn, name, m1, m2, m3, deleted } }
       expandedKey: null,
       openExamTrackers: {},
       updatedAt: "2026-01-01T00:00:00.000Z",
@@ -601,6 +683,8 @@
       state.examDates = safeGetJSON(KEYS.examDates, {});
       state.temp = safeGetJSON(KEYS.temp, {});
       state.microGoals = safeGetJSON(KEYS.microGoals, {});
+      state.students = safeGetJSON(KEYS.students, {});
+      rebuildStudents();
 
       const savedUpdatedAt = localStorage.getItem(KEYS.updatedAt);
       if (savedUpdatedAt) state.updatedAt = savedUpdatedAt;
@@ -609,7 +693,7 @@
     } catch (e) {}
 
     // ---------- Merge core ----------
-    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplates", "microGoals"];
+    const DATA_KEYS = ["formNumbers", "boardTypes", "examPrep", "notes", "extraPhones", "primaryPhones", "phoneRoles", "noWa", "priority", "lastContact", "nextFollowup", "callHistory", "examDates", "temp", "waTemplates", "microGoals", "students"];
     const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
     const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
       : isObj(v) ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",")}}`
@@ -1112,6 +1196,7 @@
       safeSetItem(KEYS.examDates, JSON.stringify(state.examDates));
       safeSetItem(KEYS.temp, JSON.stringify(state.temp));
       safeSetItem(KEYS.microGoals, JSON.stringify(state.microGoals));
+      safeSetItem(KEYS.students, JSON.stringify(state.students));
       safeSetItem(KEYS.waTemplates, JSON.stringify(state.waTemplates));
       safeSetItem(KEYS.updatedAt, state.updatedAt);
     }
@@ -1194,7 +1279,8 @@
         callHistory: state.callHistory,
         examDates: state.examDates,
         waTemplates: state.waTemplates,
-        microGoals: state.microGoals
+        microGoals: state.microGoals,
+        students: state.students
       };
     }
 
@@ -1264,6 +1350,7 @@
 
     function applyData(data) {
       DATA_KEYS.forEach((k) => { if (data[k] !== undefined) state[k] = clone(data[k]); });
+      rebuildStudents();
       Object.keys(state.callHistory).forEach(refreshLastContact);
       persistAllLocal();
       lastCommitted = getData();
@@ -2319,6 +2406,10 @@
                   </button>
                 </div>
 
+                ${s.added ? `<div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="openStudentForm('${s.key}')" class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#5a2b20] text-xs font-bold text-[#fb923c]">Edit student</button>
+                  <button type="button" onclick="removeStudent('${s.key}')" class="min-h-[36px] rounded-xl bg-red-500/15 border border-red-500/35 text-xs font-bold text-red-300">Remove student</button>
+                </div>` : ""}
                 <!-- Exam Preparation Tracker -->
                 ${examEditorHtml}
 
@@ -2513,6 +2604,8 @@
           ["callHistory", "examDates"].forEach((k) => {
             Object.entries(parsed[k] || {}).forEach(([srn, v]) => { state[k][srn] = { ...state[k][srn], ...v }; });
           });
+          state.students = { ...state.students, ...parsed.students };
+          rebuildStudents();
           Object.keys(state.callHistory).forEach(refreshLastContact);
           Object.entries(parsed.microGoals || {}).forEach(([k, goals]) => { state.microGoals[k] = { ...state.microGoals[k], ...goals }; });
           const wa = parsed.waTemplates || (typeof parsed.waTemplate === "string" ? waFromLegacy(parsed.waTemplate) : null);
