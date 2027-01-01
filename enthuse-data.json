@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2027-01-01T11:22:41.599Z",
+  "updatedAt": "2027-01-01T11:22:53.890Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -603,7 +603,9 @@
       },
       "Jan01": {
         "22": true,
-        "23": true
+        "23": true,
+        "24": true,
+        "25": true
       }
     }
   }
