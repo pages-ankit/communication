@@ -412,7 +412,7 @@
     const BATCH_CODE = "BITE-I6-M01";
     const MENTOR_NAME = "PAC SIR";
 
-    // Complete 21-student dataset from Enthusiast Mentorwise List (BITE-I6-M01)
+    // Student dataset from Enthusiast Mentorwise List (BITE-I6-M01)
     // Form numbers are intentionally left blank so they can be added individually or in bulk later.
     const RAW_STUDENTS = [
       { srn: 1, name: "KARTIKEYA KOURAV", m1: "7000487259", m2: "0", m3: "7000487259" },
@@ -435,7 +435,12 @@
       { srn: 18, name: "KARTIK CHOUDHARY", m1: "9926368017", m2: "9584478290", m3: "9926368017" },
       { srn: 19, name: "NISHCHAY WADHWANI", m1: "9981988694", m2: "9424459300", m3: "9981988694" },
       { srn: 20, name: "KARTIK RAGHUVANSHI", m1: "9993337194", m2: "7000861894", m3: "9993337194" },
-      { srn: 21, name: "PRIYANSH RAGHUWANSHI", m1: "9993744542", m2: "6265945961", m3: "6261723441" }
+      { srn: 21, name: "PRIYANSH RAGHUWANSHI", m1: "9993744542", m2: "6265945961", m3: "6261723441" },
+      { srn: 22, name: "VAIBHAV MISHRA", type: 5, batch: "BITE-I6-ACMSRG", m1: "9755711888", m2: "9109446088", m3: "0" },
+      { srn: 23, name: "ROHAN JACOB THOMAS", type: 5, batch: "BITE-I6-E01", m1: "9828455268", m2: "9785285206", m3: "0" },
+      { srn: 24, name: "SHIULEE MANDAL", type: 5, batch: "BITE-I6-E01", m1: "7974846105", m2: "9826677797", m3: "0" },
+      { srn: 25, name: "DAKSH", type: 5, batch: "BITE-I6-ACME", m1: "7999684127", m2: "9425010199", m3: "0" },
+      { srn: 26, name: "TANUSH SAHU", type: 5, batch: "BITE-I6-ACME", m1: "9893200969", m2: "9009989488", m3: "0" }
     ];
 
     function toTitleCase(str) {
@@ -452,7 +457,8 @@
       srn: s.srn,
       key: String(s.srn),
       name: toTitleCase(s.name),
-      batch: BATCH_CODE,
+      batch: s.batch || BATCH_CODE,
+      defaultType: s.type,
       mentor: MENTOR_NAME,
       m1: s.m1,
       m2: s.m2,
@@ -1000,17 +1006,18 @@
     }
 
     function getStudentType(student) {
-      const raw = state.priority[student.key];
+      const raw = state.priority[student.key] ?? student.defaultType;
       const letter = String(raw || "").trim().toUpperCase();
       const val = /^[A-D]$/.test(letter) ? letter.charCodeAt(0) - 64 : Number(raw);
-      return [1, 2, 3, 4].includes(val) ? val : 0;
+      return [1, 2, 3, 4, 5].includes(val) ? val : 0;
     }
 
     function getStudentTypeLabel(type) {
-      return type ? `Type ${String.fromCharCode(64 + type)}` : "";
+      return type ? `Type ${type === 5 ? "A+" : String.fromCharCode(64 + type)}` : "";
     }
 
     function getTypeBadgeStyle(type) {
+      if (type === 5) return "bg-rose-500/20 text-rose-300 border-rose-400/40";
       if (type === 1) return "bg-sky-500/20 text-sky-300 border-sky-400/40";
       if (type === 2) return "bg-emerald-500/20 text-emerald-300 border-emerald-400/40";
       if (type === 3) return "bg-amber-500/20 text-amber-300 border-amber-400/40";
@@ -1502,6 +1509,7 @@
       const toBeCalledCount = STUDENTS.filter((s) => !isStudentCalled(s)).length;
       const focusCount = STUDENTS.filter((s) => hasAnyNeedsFocus(s)).length;
       const missingFnoCount = STUDENTS.filter((s) => !getFormNo(s)).length;
+      const aPlusCount = STUDENTS.filter((s) => getStudentType(s) === 5).length;
       const typeCounts = [1, 2, 3, 4].map((type) =>
         STUDENTS.filter((s) => getStudentType(s) === type).length
       );
@@ -1519,6 +1527,7 @@
 
       const chips = [
         { key: "ALL", label: `All (${STUDENTS.length})` },
+        { key: "TYPE_A+", label: `Type A+ (${aPlusCount})`, accent: "rose" },
         { key: "TYPE_A", label: `Type A (${typeCounts[0]})`, accent: "sky" },
         { key: "TYPE_B", label: `Type B (${typeCounts[1]})`, accent: "emerald" },
         { key: "TYPE_C", label: `Type C (${typeCounts[2]})`, accent: "amber" },
@@ -1570,7 +1579,7 @@
       const count = (fn) => STUDENTS.filter(fn).length;
       container.firstElementChild.insertAdjacentHTML("afterend", `<select data-label-filter aria-label="Filter by label" class="shrink-0 min-h-[32px] px-2 rounded-lg bg-[#2a1712] border border-teal-400/45 text-[11px] font-bold text-teal-200">
         <option value="ALL">Label: any</option>
-        ${[1, 2, 3, 4].map((t) => option("TYPE_" + String.fromCharCode(64 + t), `${getStudentTypeLabel(t)} (${count((s) => getStudentType(s) === t)})`)).join("")}
+        ${[5, 1, 2, 3, 4].map((t) => option("TYPE_" + (t === 5 ? "A+" : String.fromCharCode(64 + t)), `${getStudentTypeLabel(t)} (${count((s) => getStudentType(s) === t)})`)).join("")}
         ${tempNames().map((name) => option("TAG_" + name, `${name}: ticked (${count((s) => isMarked(name, s.key))})`) + option("PENDING_" + name, `${name}: not ticked (${count((s) => !isMarked(name, s.key))})`)).join("")}
       </select>`);
       container.querySelector("[data-label-filter]").addEventListener("change", (e) => {
@@ -1797,6 +1806,7 @@
         else if (state.filter === "JM1_READY") matchFilter = isStageProgressed(s, "jm1");
         else if (state.filter === "JM2_READY") matchFilter = isStageProgressed(s, "jm2");
         else if (state.filter === "JADV_READY") matchFilter = isStageProgressed(s, "jadv");
+        else if (state.filter === "TYPE_A+") matchFilter = studentType === 5;
         else if (state.filter === "TYPE_A") matchFilter = studentType === 1;
         else if (state.filter === "TYPE_B") matchFilter = studentType === 2;
         else if (state.filter === "TYPE_C") matchFilter = studentType === 3;
@@ -1851,7 +1861,7 @@
       } else {
         // In the full directory, group students by Type A-D; unassigned students appear last.
         filtered.sort((a, b) =>
-          (getStudentType(a) || 99) - (getStudentType(b) || 99) || a.srn - b.srn);
+          (getStudentType(a) % 5 + (getStudentType(a) ? 0 : 99)) - (getStudentType(b) % 5 + (getStudentType(b) ? 0 : 99)) || a.srn - b.srn);
       }
       return filtered;
     }
@@ -2176,21 +2186,23 @@
           </div>
         `;
 
-        const typeButtonsHtml = `<span class="text-[9px] font-bold uppercase tracking-wide text-orange-200/90 mr-0.5">Type</span>` + [1, 2, 3, 4].map((type) => {
+        const typeButtonsHtml = `<span class="text-[9px] font-bold uppercase tracking-wide text-orange-200/90 mr-0.5">Type</span>` + [5, 1, 2, 3, 4].map((type) => {
           const isSelected = studentType === type;
           const activeClasses = {
+            5: "bg-rose-500 text-white border-rose-400 shadow-sm",
             1: "bg-sky-500 text-[#081521] border-sky-400 shadow-sm",
             2: "bg-emerald-500 text-[#071b12] border-emerald-400 shadow-sm",
             3: "bg-amber-400 text-[#1a0f0c] border-amber-300 shadow-sm",
             4: "bg-violet-500 text-white border-violet-400 shadow-sm"
           };
           const idleClasses = {
+            5: "bg-[#140b09] text-rose-300/85 hover:text-rose-100 border-[#5a2b20]",
             1: "bg-[#140b09] text-sky-300/85 hover:text-sky-100 border-[#5a2b20]",
             2: "bg-[#140b09] text-emerald-300/85 hover:text-emerald-100 border-[#5a2b20]",
             3: "bg-[#140b09] text-amber-300/85 hover:text-amber-100 border-[#5a2b20]",
             4: "bg-[#140b09] text-violet-300/85 hover:text-violet-100 border-[#5a2b20]"
           };
-          const typeLetter = String.fromCharCode(64 + type);
+          const typeLetter = type === 5 ? "A+" : String.fromCharCode(64 + type);
           return `
             <button
               type="button"
@@ -2813,9 +2825,10 @@
           const key = typeBtn.dataset.setTypeKey;
           const type = Number(typeBtn.dataset.setTypeVal);
           const student = STUDENTS.find((s) => s.key === key);
-          if (!student || ![1, 2, 3, 4].includes(type)) return;
+          if (!student || ![1, 2, 3, 4, 5].includes(type)) return;
           if (getStudentType(student) === type) {
-            delete state.priority[key];
+            if (student.defaultType) state.priority[key] = 0;
+            else delete state.priority[key];
             showToast(`Cleared Type for ${student.name}`);
           } else {
             state.priority[key] = type;
@@ -3280,6 +3293,24 @@
       } else {
         setGhStatusUI("unconfigured", "Configure GitHub repo & token to enable auto-sync");
       }
+    });
+  </script>
+  <script>
+    // On Android, open every WhatsApp link in WhatsApp Business (com.whatsapp.w4b).
+    function businessWaUrl(href) {
+      const url = new URL(href);
+      const phone = url.pathname.replace(/\D/g, "");
+      if (url.hostname !== "wa.me" || !phone) return "";
+      const text = url.searchParams.get("text");
+      return `intent://send/?phone=${phone}${text ? `&text=${encodeURIComponent(text)}` : ""}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+    }
+    window.addEventListener("click", (e) => {
+      if (!/Android/i.test(navigator.userAgent)) return;
+      const link = e.target.closest && e.target.closest('a[href^="https://wa.me/"]');
+      const target = link && businessWaUrl(link.href);
+      if (!target) return;
+      e.preventDefault();
+      window.location.href = target;
     });
   </script>
 </body>
