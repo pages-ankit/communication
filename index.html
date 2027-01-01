@@ -2236,10 +2236,12 @@
                   <span class="text-[10px] font-extrabold">WA</span>
                   <span class="truncate">${escapeHTML(waPhone.label)}</span>
                 </a>` : `<span class="min-h-[36px] rounded-xl bg-[#140b09] border border-[#432119] text-red-300/40 text-[11px] flex items-center justify-center">No WA</span>`}
-              <label class="min-h-[36px] flex items-center gap-1 pl-2 pr-1 rounded-xl bg-[#140b09] border ${nextDate && daysFromToday(nextDate) <= 0 ? "border-red-500/70" : "border-[#5a2b20]"}" title="Next follow-up date">
+              ${isExpanded ? `<label class="min-h-[36px] flex items-center gap-1 pl-2 pr-1 rounded-xl bg-[#140b09] border ${nextDate && daysFromToday(nextDate) <= 0 ? "border-red-500/70" : "border-[#5a2b20]"}" title="Next follow-up date">
                 <span class="text-[10px] font-bold text-orange-200/90 shrink-0">Next</span>
                 <input type="date" value="${escapeHTML(nextDate)}" data-next-followup-key="${s.key}" aria-label="Next follow-up date for ${escapeHTML(s.name)}" style="color-scheme:dark;font-size:12px !important" class="min-w-0 flex-1 bg-transparent text-orange-50 focus:outline-none" />
-              </label>
+              </label>` : `<div class="min-h-[36px] px-2 rounded-xl bg-[#140b09] border border-[#5a2b20] flex items-center justify-center gap-1.5 text-[11px] min-w-0" title="JEE Main Round 1 exam date">
+                <span class="font-extrabold text-amber-300 truncate">JM ${escapeHTML(formatShortDate(getExamDate(s, "jm1")).replace(/ \d{4}$/, ""))}</span>
+              </div>`}
             </div>
 
             <!-- Last contacted / next follow-up / note preview -->
