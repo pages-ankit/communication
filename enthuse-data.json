@@ -2,7 +2,7 @@
   "app": "enthuse-exam-prep-directory",
   "batch": "BITE-I6-M01",
   "version": 1,
-  "updatedAt": "2027-01-01T02:35:55.100Z",
+  "updatedAt": "2027-01-01T02:37:05.655Z",
   "formNumbers": {
     "1": "2460224050",
     "2": "2460162492",
@@ -555,7 +555,15 @@
       }
     }
   },
-  "students": {},
+  "students": {
+    "new1798771023307": {
+      "srn": 22,
+      "name": "Dummy Myself",
+      "m1": "9547891963",
+      "m2": "7595925712",
+      "m3": "0"
+    }
+  },
   "temp": {
     "labels": {
       "Stud-PNo": true,
@@ -578,6 +586,7 @@
         "8": true,
         "10": true,
         "13": true,
+        "16": true,
         "17": true,
         "19": true,
         "20": true
